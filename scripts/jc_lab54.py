@@ -188,10 +188,53 @@ def capture(a):
     print(f"[lab54:{a.set}] done: {n} items in {(time.perf_counter() - t_all) / 60:.1f} min", flush=True)
 
 
+AUGS = {"n1": (1, False), "n2": (2, False), "flip": (0, True)}
+
+
+def capture_aug(a):
+    """Lab addition (exploratory, after lab 10): extra passes per item, noise seeds 1, 2 and a horizontally flipped photo
+    (noise 0). Saves target CA, both gates and the 3 decoder 64 x 64 attn1 q/k, in the pass's own frame
+    (flip back after propagation). -> <W>/<set>/aug/<id>.pt"""
+    import torch
+    from PIL import Image
+    import jc_ours44 as O44
+    R, R37, G36, M = O44.R, O44.R37, O44.G36, O44.M
+    pipe, rec = R.load(); Wm = R.word_map()
+    P42 = torch.load(O44.O.WORK / "fit.pt", weights_only=False)["fit"]["20"]
+    P44 = torch.load(O44.WORK / "fit44.pt", weights_only=False)["fit"]
+    PC = M.to_dev({"mo": {**P42["mo"], **P44["mo"]}, "neg": {**P42["neg"], **P44["neg"]}})
+    PO = M.to_dev({"mo": dict(P42["mo"]), "neg": dict(P42["neg"])})
+    UP = [f"up_blocks.3.attentions.{i}.transformer_blocks.0.attn1" for i in range(3)]
+    X = json.loads((W / a.set / "items.json").read_text())[a.shard::a.num_shards]
+    if a.limit:
+        X = X[:a.limit]
+    od = W / a.set / "aug"; od.mkdir(parents=True, exist_ok=True)
+    with torch.no_grad():
+        for x in X:
+            o = od / f"{x['id']}.pt"
+            if o.exists():
+                continue
+            t0 = time.perf_counter(); col = x["col"]; key, word = O44.keyword(col, x["name"], Wm); P = PC if col == "context" else PO
+            img0 = np.asarray(Image.open(ROOT / x["path"]).convert("RGB")); out = {}
+            for nm, (ns, fl) in AUGS.items():
+                R.NOISE_SEED = ns
+                R.one_pass(pipe, rec, np.ascontiguousarray(img0[:, ::-1]) if fl else img0, f"A photograph of a {word}", word)
+                Q = R.qbar(rec); res = {m: math.isqrt(q.shape[0]) for m, q in Q.items()}
+                base = {m: g for m, q in Q.items() if (g := R37.g_mk4(P, key, m, q)) is not None}
+                gL = R37.powered(G36.consensus(base, {m: (1.0 if res[m] < 64 else 0.0) for m in base}), Q, 1.0) if base else None
+                out[nm] = {"ca": half({m: rec.ca[m] for m in rec.ca_order}), "ga": half(gL),
+                           "pair": half({m: rec.pair_qk[m] for m in UP}), "flip": fl, "noise": ns}
+                rec.clear()
+            R.NOISE_SEED = 0
+            tmp = o.with_suffix(".tmp"); torch.save(out, tmp); os.replace(tmp, o)
+            print(f"[lab54aug:{a.set}] {x['id']} {time.perf_counter() - t0:.1f}s", flush=True)
+            torch.cuda.empty_cache()
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["items", "capture"])
+    ap.add_argument("cmd", choices=["items", "capture", "capture_aug"])
     ap.add_argument("--set", choices=["dev", "conf"], required=True)
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
-    a = ap.parse_args(); {"items": items, "capture": capture}[a.cmd](a)
+    a = ap.parse_args(); {"items": items, "capture": capture, "capture_aug": capture_aug}[a.cmd](a)
