@@ -8432,3 +8432,17 @@ SCLIP queries, common rather than per-class scaling, and exclusive raw/refined
 label maps. This is exploratory, has no pixel GT, and does not change frozen
 BRACE or promote geometric fusion. Keep the earlier selection/results. Run
 unattended with automatic rendering/reporting, then leave it running.
+
+### 140. Paper 2 propagation switched to D1 (28 November 2026)
+
+The owner replaces paper 2's two-step fine-only propagation (V0) with D1. D1 is a walk with restart on the
+mean of the three decoder 64×64 self-attention layers: τ 0.6, α 0.9, 60 steps, head-wise.
+- **Evidence:**
+  - designed on run 54's dev train photos;
+  - confirmed on fresh train photos in run 56 (+0.025; pooled with run 54's conf, +0.020);
+  - on the real benchmarks in run 57: VOC +0.014, Context +0.013, COCO-Object +0.034; all intervals above zero; second use of those benchmarks.
+- **Generated-benchmark rows** for Table 2 come from run 58 (pre-registered, same regeneration as run 43).
+- **What this changes:** only paper 2's method.
+- **What it does not change:**
+  - BRACE stays frozen (A3, V3, R2, 0.55) with its Section 135 owner-override provenance.
+  - Earlier V0 results stay as recorded.
