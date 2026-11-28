@@ -232,10 +232,50 @@ def capture_aug(a):
             torch.cuda.empty_cache()
 
 
+def capture_diff(a):
+    """Lab addition (run 55, exploratory): DiffEdit-style noise difference |eps(z_t, word prompt) - eps(z_t, "")|,
+    channel mean, at 64 x 64, for t in (100, 300, 500) x noise seeds 0-3. -> <W>/<set>/diff/<id>.npz  d [3, 4, 64, 64]"""
+    import torch
+    import torch.nn.functional as F
+    from PIL import Image
+    import jc_ours44 as O44
+    R, DEV = O44.R, O44.DEV
+    pipe, rec = R.load(); Wm = R.word_map(); TS, NS = (100, 300, 500), (0, 1, 2, 3)
+    X = json.loads((W / a.set / "items.json").read_text())[a.shard::a.num_shards]
+    if a.limit:
+        X = X[:a.limit]
+    od = W / a.set / "diff"; od.mkdir(parents=True, exist_ok=True); enc = {}
+    ac = pipe.scheduler.alphas_cumprod.to(DEV)
+    with torch.no_grad():
+        pn, _ = pipe.encode_prompt(prompt="", device=DEV, num_images_per_prompt=1, do_classifier_free_guidance=False)
+        for x in X:
+            o = od / f"{x['id']}.npz"
+            if o.exists():
+                continue
+            t0 = time.perf_counter(); key, word = O44.keyword(x["col"], x["name"], Wm); prompt = f"A photograph of a {word}"
+            pw, _ = pipe.encode_prompt(prompt=prompt, device=DEV, num_images_per_prompt=1, do_classifier_free_guidance=False)
+            if x["img"] not in enc:
+                img = np.asarray(Image.open(ROOT / x["path"]).convert("RGB"))
+                z = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1)[None].float().to(DEV) / 127.5 - 1
+                z = F.interpolate(z, size=(R.PX, R.PX), mode="bicubic", align_corners=False).clamp(-1, 1)
+                enc = {x["img"]: pipe.vae.encode(z).latent_dist.mean * pipe.vae.config.scaling_factor}
+            z0 = enc[x["img"]]; out = np.zeros((len(TS), len(NS), 64, 64), np.float16)
+            rec.target = (1,)
+            for i, t in enumerate(TS):
+                for j, n in enumerate(NS):
+                    eps = torch.randn(z0.shape, generator=torch.Generator(device="cpu").manual_seed(n)).to(DEV, z0.dtype)
+                    zt = ac[t].sqrt() * z0 + (1 - ac[t]).sqrt() * eps; tt = torch.tensor(t, device=DEV)
+                    ew = pipe.unet(zt, tt, encoder_hidden_states=pw.float(), return_dict=False)[0]
+                    en = pipe.unet(zt, tt, encoder_hidden_states=pn.float(), return_dict=False)[0]
+                    out[i, j] = (ew - en).abs().mean(1)[0].cpu().numpy(); rec.clear()
+            tmp = o.with_name(o.stem + ".tmp.npz"); np.savez(tmp, d=out); os.replace(tmp, o)
+            print(f"[lab54diff:{a.set}] {x['id']} {time.perf_counter() - t0:.1f}s", flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["items", "capture", "capture_aug"])
+    ap.add_argument("cmd", choices=["items", "capture", "capture_aug", "capture_diff"])
     ap.add_argument("--set", choices=["dev", "conf", "conf2"], required=True)
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
-    a = ap.parse_args(); {"items": items, "capture": capture, "capture_aug": capture_aug}[a.cmd](a)
+    a = ap.parse_args(); {"items": items, "capture": capture, "capture_aug": capture_aug, "capture_diff": capture_diff}[a.cmd](a)
