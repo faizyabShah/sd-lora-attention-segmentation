@@ -8446,3 +8446,11 @@ mean of the three decoder 64×64 self-attention layers: τ 0.6, α 0.9, 60 steps
 - **What it does not change:**
   - BRACE stays frozen (A3, V3, R2, 0.55) with its Section 135 owner-override provenance.
   - Earlier V0 results stay as recorded.
+
+### 141. Paper 2 propagation reverted to V0 (28 November 2026)
+
+After run 58 (D1 − V0 on generated images: VOC-Sim −0.020 [−0.027, −0.014], COCO-Cap −0.002), the owner reverts
+Section 140: paper 2's method is again the two-step fine-only propagation V0.
+- Table 2 keeps D1 as indented "walk propagation" variant rows (run 58); Table 3 holds run 44's V0 rows, with D1's run 57 rows in comments only.
+- Run 59 (lab refining D1) continues as research. The owner asked for an investigation of why D1 fails on generated images and whether it can be fixed; that work is exploratory unless separately pre-registered.
+- BRACE remains frozen as before.

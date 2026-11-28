@@ -3,10 +3,12 @@
 % Single .tex file. Figures go in figures/. Bibliography in refs.bib.
 %
 % Method assumed: CA seed with uniform module weights -> low-resolution
-% consensus of negative-contrast gates (internally MK4-LR) -> random walk with
-% restart on the mean of the three decoder 64x64 self-attention layers
-% (internally D1; replaced the two-step fine-only propagation V0 by owner
-% decision 2026-11-28 after runs/54, /56, /57) -> threshold (+ DenseCRF).
+% consensus of negative-contrast gates (internally MK4-LR) -> fine-only 64x64
+% self-attention propagation (internally V0) -> threshold (+ DenseCRF).
+% The walk variant D1 (random walk with restart on the mean of the three
+% decoder 64x64 self-attention layers) was adopted on 2026-11-28 and reverted
+% the same day by owner decision after runs/58 (D1 loses on generated images);
+% it is kept as a reported variant (Table 2) only. Protocol section 141.
 % No capped hierarchy, no SA-guided module weights.
 %
 % Conventions
@@ -97,7 +99,7 @@
 
 \begin{figure}[t]
 \centering
-\figbox{Method overview: one noising pass; cross-attention seed; reference profiles from captioned photos; per-module negative-contrast gates; low-resolution consensus; random walk on the averaged decoder self-attention; threshold.}{4cm}
+\figbox{Method overview: one noising pass; cross-attention seed; reference profiles from captioned photos; per-module negative-contrast gates; low-resolution consensus; fine self-attention propagation; threshold.}{4cm}
 % FILE: figures/method.pdf
 \caption{}
 \label{fig:method}
@@ -126,16 +128,11 @@
 
 \subsection{Propagation and read-out}
 \label{sec:propagation}
-% Random walk with restart: G = mean over the three 64x64 decoder self-attention
-% layers (up_blocks.3.attentions.0/1/2 attn1) of softmax(q k^T / (0.6 sqrt(d))),
-% per head; r = sum_{n=1..60} 0.9^n G^n s from the gated seed s, head mean;
-% min-max, threshold 0.55, optional DenseCRF. On generated images the 11
-% denoising calls of the capture window are averaged into G as well.
-% Chosen on train photos only (runs/54 dev); confirmed on two fresh train-photo
-% sets (runs/54 conf +0.013, runs/56 conf2 +0.025 over two steps) and on the
-% real benchmarks (runs/57: +0.014 / +0.013 / +0.034).
-% Ablation: replacing the walk by two head-wise steps on one layer (the earlier
-% propagation) loses 0.013-0.034 (runs/57).
+% Two 64x64 self-attention steps, threshold, optional DenseCRF.
+% Variant (reported, not the method): random walk with restart on the mean of
+% the three decoder 64x64 self-attention layers, softmax(q k^T / (0.6 sqrt d)),
+% r = sum_{n=1..60} 0.9^n G^n s. Real photos: +0.014 / +0.013 / +0.034 vs the
+% two steps (runs/57); generated images: -0.020 VOC-Sim, -0.002 COCO-Cap (runs/58).
 
 % =============================================================================
 \section{Experimental Protocol}
@@ -196,7 +193,7 @@ COCO-Object (COCO val2017)\citeneeded & real & 80 & 4,571 & 9,816 & evaluation (
 
 \begin{table}[t]
 \centering
-\caption{Class-word segmentation on the generated benchmarks (mIoU, \%). The last two columns split COCO-Cap by whether the queried class word appears in the generation prompt (465 / 242 images). Published rows are quoted from~\cite{marcosmanchon2024ovam} and report only the full sets; $^\dagger$~re-run by us, as released, on the same images as our method. Our maps use a fixed threshold of 0.55, determined empirically in earlier experiments and not tuned here; bold marks the best method that uses no annotated masks.}
+\caption{Class-word segmentation on the generated benchmarks (mIoU, \%). The last two columns split COCO-Cap by whether the queried class word appears in the generation prompt (465 / 242 images). Published rows are quoted from~\cite{marcosmanchon2024ovam} and report only the full sets; $^\dagger$~re-run by us, as released, on the same images as our method. Our maps use a fixed threshold of 0.55, determined empirically in earlier experiments and not tuned here. Indented rows replace our two-step propagation by a random walk on the averaged decoder self-attention (Sec.~\ref{sec:propagation}). Bold marks the best method that uses no annotated masks.}
 % Comparison with published class-word results on the OVAM benchmarks (mIoU).
 % Last two columns: COCO-Cap split by whether the class word is in the
 % generation prompt (OVAM's word_included; the OVAM sense of querying a word
@@ -207,12 +204,11 @@ COCO-Object (COCO val2017)\citeneeded & real & 80 & 4,571 & 9,816 & evaluation (
 %   as OVAM words it; it came from VOC-Sim for the earlier pipeline: say so).
 %   Profiles from the other half of each set (no image in its own profile).
 % SRC: published rows quoted from OVAM Table 1; NERVE and SCLIP rows runs/43;
-%      ours and no-gate rows runs/58 (D1, same images regenerated). The runs/43
-%      rows of the earlier two-step propagation were: no gate 78.2 / 66.2 / 67.3 /
-%      63.9, raw 80.1 / 73.6 / 74.6 / 71.7, + DenseCRF 80.5 / 74.4 / 75.3 / 72.8.
+%      ours and no-gate rows runs/43 (two-step propagation). Walk-variant rows
+%      runs/58 (D1, same images regenerated; its V0 matches runs/43 to 1.7e-3).
 %      runs/58: the walk LOSES to the two steps on generated images: VOC-Sim
 %      -2.0 [-2.7, -1.4], COCO-Cap -0.2 [-1.0, +0.7], word not in prompt -1.2
-%      [-2.3, -0.1] (raw). Must be stated in the text (runs/58 PREREG 4).
+%      [-2.3, -0.1] (raw); no-gate walk rows were 75.3 / 65.8 / 67.7 / 62.4.
 \label{tab:generated}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -231,9 +227,11 @@ Grounded Diffusion~\cite{li2023groundeddiffusion} & yes & 62.1 & 50.2 & -- & -- 
 DatasetDM~\cite{wu2023datasetdm}         & yes & 80.3 & 59.3 & -- & -- \\
 OVAM + token opt.~\cite{marcosmanchon2024ovam} & 1 mask/cls & 82.5 & 69.2 & -- & -- \\
 \midrule
-No gate (ours, ablation)                 & no  & 75.3 & 65.8 & 67.7 & 62.4 \\
-\method{} (raw)                          & no  & 78.0 & 73.4 & 74.6 & 70.5 \\
-\method{} + DenseCRF                     & no  & 78.8 & \textbf{74.6} & \textbf{75.8} & \textbf{71.9} \\
+No gate (ours, ablation)                 & no  & 78.2 & 66.2 & 67.3 & 63.9 \\
+\method{} (raw)                          & no  & 80.1 & 73.6 & 74.6 & 71.7 \\
+\method{} + DenseCRF                     & no  & \textbf{80.5} & 74.4 & 75.3 & 72.8 \\
+\quad walk propagation (raw)             & no  & 78.0 & 73.4 & 74.6 & 70.5 \\
+\quad walk propagation + DenseCRF        & no  & 78.8 & \textbf{74.6} & \textbf{75.8} & \textbf{71.9} \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -249,11 +247,10 @@ No gate (ours, ablation)                 & no  & 75.3 & 65.8 & 67.7 & 62.4 \\
 %   DiffSegmenter, FreeDA; also the first three of NERVE/NACLIP/SCLIP). Their datasets, OUR protocol
 %   (class word given), so published multi-class numbers are NOT comparable; every row is re-run (runs/44).
 % Every row re-run by us with the same items, thresholds rule and bootstrap.
-% SRC: baselines runs/44 (result.md, main table); ours runs/57 (D1, same items,
-%      profiles and pass as runs/44; uL|D1 raw and crf).
-%      runs/44's earlier two-step propagation: raw 71.3 / 44.7 / 48.6,
-%      + DenseCRF 70.2 / 43.7 / 48.2.
-%      Ours - NERVE: -2.2 [-3.8, -0.5] / -4.1 [-5.0, -2.4] / +1.8 [+0.5, +3.7].
+% SRC: baselines and ours runs/44 (result.md, main table; two-step propagation).
+%      Walk variant D1, runs/57 (same items, profiles and pass): raw 72.7 / 46.0 /
+%      52.0, + DenseCRF 71.4 / 44.9 / 51.3; D1 - NERVE: -2.2 [-3.8, -0.5] /
+%      -4.1 [-5.0, -2.4] / +1.8 [+0.5, +3.7]. Not in the table (owner, 2026-11-28).
 \label{tab:real}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}llccc@{}}
@@ -273,13 +270,13 @@ Family & Method & (20) & (59) & (80) \\
  & NACLIP\citeneeded                   & 67.7 & 47.0 & 44.4 \\
  & ProxyCLIP\citeneeded                & 64.5 & 45.9 & 43.8 \\
 \midrule
-Random walk & NERVE~\cite{mahatha2025nerve} & \textbf{75.0} & \textbf{50.1} & 50.2 \\
+Random walk & NERVE~\cite{mahatha2025nerve} & \textbf{75.0} & \textbf{50.1} & \textbf{50.2} \\
 \midrule
 Prototypes & OVDiff~\cite{karazija2024ovdiff} & 70.0 & 36.6 & 46.5 \\
 \midrule
 \multirow{2}{*}{Ours}
- & \method{} (raw)                     & 72.7 & 46.0 & \textbf{52.0} \\
- & \method{} + DenseCRF                & 71.4 & 44.9 & 51.3 \\
+ & \method{} (raw)                     & 71.3 & 44.7 & 48.6 \\
+ & \method{} + DenseCRF                & 70.2 & 43.7 & 48.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -388,7 +385,7 @@ Low-res.\ consensus, 100 photos     & \x & \x  & \x & \x \\
 Configuration & VOC-Sim & COCO-Cap & VOC cl. & other & VOC val \\
 \midrule
 Cross-attention seed                      & \x & \x & \x & \x & \x \\
-\quad + self-attention walk                & \x & \x & \x & \x & \x \\
+\quad + fine propagation                  & \x & \x & \x & \x & \x \\
 \quad + per-module gate                   & \x & \x & \x & \x & \x \\
 \quad + low-res.\ consensus (\method{}) & \x & \x & \x & \x & \x \\
 \quad + DenseCRF                          & \x & \x & \x & \x & \x \\
@@ -397,9 +394,8 @@ Cross-attention seed                      & \x & \x & \x & \x & \x \\
 \quad + attention-guided weights & \x & \x & \x & \x & \x \\
 \quad + coarse-to-fine hierarchy     & \x & \x & \x & \x & \x \\
 \midrule
-\multicolumn{6}{@{}l}{\emph{Walk replaced in \method{}:}} \\
-\quad two steps on one layer (earlier) & \x & \x & \x & \x & \x \\
-\quad walk on one layer                & \x & \x & \x & \x & \x \\
+\multicolumn{6}{@{}l}{\emph{Propagation replaced in \method{}:}} \\
+\quad walk on three decoder layers  & \x & \x & \x & \x & \x \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -520,7 +516,7 @@ Object-profile query fraction      & \x & \x \\
 Negative query fraction, centroids & \x & \x \\
 Gate exponent $\gamma$             & \x & \x \\
 Consensus modules                  & \x & \x \\
-Walk: layers, temperature, restart, steps & \x & \x \\
+Propagation steps                  & \x & \x \\
 Threshold                          & \x & \x \\
 DenseCRF parameters                & \x & \x \\
 \bottomrule
