@@ -11,7 +11,8 @@ from lab54_lib import Item, Board, load_set, mmt, SMALL, COLS
 
 SET = sys.argv[1] if len(sys.argv) > 1 else "conf"
 U = [f"up_blocks.3.attentions.{i}.transformer_blocks.0.attn1" for i in range(3)]
-REF, CANDS = "uL|V0", ("D1", "D2")
+REF = "uL|V0"
+CANDS = tuple(sys.argv[2].split(",")) if len(sys.argv) > 2 else ("D1", "D2")   # run 56: D1 alone
 
 
 def graph(it, tau):
