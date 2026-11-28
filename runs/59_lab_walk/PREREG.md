@@ -35,3 +35,7 @@ Committed before any lab score. Paper 2's method (D1, Section 140) is not change
   3. its not-small Δ ≥ −0.005.
 - **After confirmation:** a confirmed candidate would go to the real benchmarks in a separate pre-registered run, which would be their third use; this will be stated.
 - **If nothing is frozen:** conf3 stays fresh.
+
+## Note added 2026-11-29 (after labs 01-04, before any conf3 score)
+
+conf3 is used by run 61 (size-switched temperature, `runs/61_size_switch/PREREG.md`). A run 59 candidate (e.g. lab 04's area-gated competitor subtraction, +0.014 in-sample) would need another fresh set to be confirmed.

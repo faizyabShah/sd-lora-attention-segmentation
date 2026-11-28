@@ -1,0 +1,33 @@
+tau: ['0.5', '0.6', '0.7', '0.8', '0.9', '1.0', '1.2']
+graph entropy median  real: [0.449 0.503 0.554 0.598 0.636 0.671 0.728]
+                      voc : [0.627 0.67  0.702 0.731 0.754 0.775 0.812]
+                      coco: [0.606 0.644 0.679 0.709 0.734 0.756 0.793]
+
+GENERATED lab subset (class-macro mIoU at 0.55; D1 = tau 0.6)
+  tau 0.5             voc 0.761 (-0.013)  coco 0.746 (-0.011)
+  tau 0.6             voc 0.773 (+0.000)  coco 0.757 (+0.000)
+  tau 0.7             voc 0.782 (+0.009)  coco 0.761 (+0.005)
+  tau 0.8             voc 0.788 (+0.015)  coco 0.765 (+0.008)
+  tau 0.9             voc 0.792 (+0.019)  coco 0.765 (+0.009)
+  tau 1.0             voc 0.796 (+0.023)  coco 0.765 (+0.009)
+  tau 1.2             voc 0.801 (+0.028)  coco 0.762 (+0.006)
+  entropy-matched, real median @0.6 (H*=0.503): voc -0.013  coco -0.011  mean tau gen 0.50
+  entropy-matched, real p25 @0.6 (H*=0.478): voc -0.013  coco -0.011  mean tau gen 0.50
+  entropy-matched, real p75 @0.6 (H*=0.539): voc -0.013  coco -0.010  mean tau gen 0.50
+
+REAL development photos (Board deltas vs D1)
+  real median @0.6: mean tau real 0.60
+  real p25 @0.6: mean tau real 0.56
+  real p75 @0.6: mean tau real 0.66
+tau 0.5                        0.526  Δ -0.006 [-0.010, -0.001]  sm +0.012  ns -0.013  | voc -0.006  con -0.008  coc -0.003
+tau 0.6                        0.531  Δ +0.000 [+0.000, +0.000]  sm +0.000  ns +0.000  | voc +0.000  con +0.000  coc +0.000
+tau 0.7                        0.531  Δ -0.001 [-0.004, +0.006]  sm -0.015  ns +0.008  | voc +0.004  con +0.007  coc -0.010
+tau 0.8                        0.525  Δ -0.006 [-0.013, +0.007]  sm -0.032  ns +0.010  | voc -0.001  con +0.007  coc -0.020
+tau 0.9                        0.521  Δ -0.010 [-0.019, +0.006]  sm -0.042  ns +0.008  | voc -0.008  con +0.006  coc -0.025
+tau 1.0                        0.517  Δ -0.014 [-0.025, +0.003]  sm -0.049  ns +0.004  | voc -0.019  con +0.005  coc -0.030
+tau 1.2                        0.506  Δ -0.025 [-0.038, -0.006]  sm -0.064  ns -0.004  | voc -0.040  con -0.001  coc -0.043
+ent-match real median @0.6     0.529  Δ -0.002 [-0.007, +0.000]  sm -0.002  ns -0.001  | voc -0.004  con -0.002  coc -0.001
+ent-match real p25 @0.6        0.528  Δ -0.003 [-0.008, +0.000]  sm +0.005  ns -0.006  | voc -0.004  con -0.005  coc -0.002
+ent-match real p75 @0.6        0.533  Δ +0.002 [-0.004, +0.005]  sm -0.008  ns +0.008  | voc -0.001  con +0.001  coc +0.003
+
+[exited with code 0]
