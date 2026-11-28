@@ -210,6 +210,9 @@ COCO-Object (COCO val2017)\citeneeded & real & 80 & 4,571 & 9,816 & evaluation (
 %      ours and no-gate rows runs/58 (D1, same images regenerated). The runs/43
 %      rows of the earlier two-step propagation were: no gate 78.2 / 66.2 / 67.3 /
 %      63.9, raw 80.1 / 73.6 / 74.6 / 71.7, + DenseCRF 80.5 / 74.4 / 75.3 / 72.8.
+%      runs/58: the walk LOSES to the two steps on generated images: VOC-Sim
+%      -2.0 [-2.7, -1.4], COCO-Cap -0.2 [-1.0, +0.7], word not in prompt -1.2
+%      [-2.3, -0.1] (raw). Must be stated in the text (runs/58 PREREG 4).
 \label{tab:generated}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -221,16 +224,16 @@ Method & Training & VOC-Sim & COCO-Cap & in & not in \\
 DAAM~\cite{tang2023daam}                 & no  & 66.2 & 48.4 & -- & -- \\
 Attn2Mask~\cite{yoshihashi2024attn2mask} & no  & 68.7 & 55.0 & -- & -- \\
 OVAM~\cite{marcosmanchon2024ovam}        & no  & 70.4 & 58.2 & -- & -- \\
-NERVE~\cite{mahatha2025nerve}$^\dagger$  & no  & 80.5 & 70.2 & 73.8 & 61.5 \\
+NERVE~\cite{mahatha2025nerve}$^\dagger$  & no  & \textbf{80.5} & 70.2 & 73.8 & 61.5 \\
 SCLIP~\cite{wang2024sclip}$^\dagger$     & no  & 71.9 & 58.3 & 61.6 & 51.4 \\
 \midrule
 Grounded Diffusion~\cite{li2023groundeddiffusion} & yes & 62.1 & 50.2 & -- & -- \\
 DatasetDM~\cite{wu2023datasetdm}         & yes & 80.3 & 59.3 & -- & -- \\
 OVAM + token opt.~\cite{marcosmanchon2024ovam} & 1 mask/cls & 82.5 & 69.2 & -- & -- \\
 \midrule
-No gate (ours, ablation)                 & no  & \x & \x & \x & \x \\
-\method{} (raw)                          & no  & \x & \x & \x & \x \\
-\method{} + DenseCRF                     & no  & \x & \x & \x & \x \\
+No gate (ours, ablation)                 & no  & 75.3 & 65.8 & 67.7 & 62.4 \\
+\method{} (raw)                          & no  & 78.0 & 73.4 & 74.6 & 70.5 \\
+\method{} + DenseCRF                     & no  & 78.8 & \textbf{74.6} & \textbf{75.8} & \textbf{71.9} \\
 \bottomrule
 \end{tabular}
 \end{table}
