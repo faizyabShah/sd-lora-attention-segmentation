@@ -86,8 +86,9 @@ def items(a):
     import jc_ov42 as O
     ex = excluded(); md = W / a.set / "masks"; md.mkdir(parents=True, exist_ok=True); X = []; info = {}
     taken = set()
-    if a.set == "conf":   # conf continues after dev in each pool
-        taken = {x["img"].split(":", 1)[1] for x in json.loads((W / "dev/items.json").read_text())}
+    prev = {"conf": ["dev"], "conf2": ["dev", "conf"]}.get(a.set, [])   # later sets continue after earlier ones
+    for p in prev:
+        taken |= {x["img"].split(":", 1)[1] for x in json.loads((W / p / "items.json").read_text())}
     # VOC train (segmentation list)
     vt = sorted(l.strip() for l in open(VOC_TRAIN) if l.strip()); random.Random(SEED).shuffle(vt)
     ctx_val = {l.strip() for l in open(CTX_VAL) if l.strip()}
@@ -234,7 +235,7 @@ def capture_aug(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["items", "capture", "capture_aug"])
-    ap.add_argument("--set", choices=["dev", "conf"], required=True)
+    ap.add_argument("--set", choices=["dev", "conf", "conf2"], required=True)
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args(); {"items": items, "capture": capture, "capture_aug": capture_aug}[a.cmd](a)
