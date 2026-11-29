@@ -25,7 +25,7 @@ def guided(p, I, r, eps):
     return mmt(box(a, r) * I + box(b, r))
 
 
-def fn(o):
+def fn(o):  # noqa
     out = {}; sh = o.t.shape
     for q in (0.05, 0.1, 0.2):
         kill = o.g <= q
