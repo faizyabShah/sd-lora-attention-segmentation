@@ -71,3 +71,10 @@ Committed before any score of the candidate on the sets below. Paper 2's method 
   - 6 dev items for the real scorer;
   - 3 H1 images per set in `jc_eval43/d164_smoke` for the generated driver;
   - their numbers are not used.
+
+## Note added 2026-11-29: terminated by the owner before any score
+
+The owner stopped run 64 to test the re-seeding walk directly on the full generated and real benchmarks instead.
+- **Nothing was scored.**
+- **conf4:** items were drawn, but no capture was made, so it stays fresh.
+- **H2:** 11 images were captured to `jc_eval43/d164` and never scored.
