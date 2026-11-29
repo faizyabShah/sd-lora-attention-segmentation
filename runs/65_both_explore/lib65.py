@@ -11,7 +11,7 @@ import json, math, sys, os
 from pathlib import Path
 import numpy as np, torch, torch.nn.functional as F
 ROOT = Path(__file__).resolve().parents[2]; sys.path.insert(0, str(ROOT / "scripts")); sys.path.insert(0, str(ROOT))
-DEV = "cuda"; OUT = Path("/home/shafa/sg_comp/tmp/r65"); GEN = Path("/home/shafa/sg_comp/jc_eval43/d162")
+DEV = "cuda"; OUT = Path(os.environ.get("LAB_OUT", "/home/shafa/sg_comp/tmp/r65")); GEN = Path("/home/shafa/sg_comp/jc_eval43/d162")
 
 
 def mmt(x):
