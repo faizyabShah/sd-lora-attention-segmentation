@@ -8454,3 +8454,17 @@ Section 140: paper 2's method is again the two-step fine-only propagation V0.
 - Table 2 keeps D1 as indented "walk propagation" variant rows (run 58); Table 3 holds run 44's V0 rows, with D1's run 57 rows in comments only.
 - Run 59 (lab refining D1) continues as research. The owner asked for an investigation of why D1 fails on generated images and whether it can be fixed; that work is exploratory unless separately pre-registered.
 - BRACE remains frozen as before.
+
+### 142. Paper 2 propagation switched to re-seeding + guided filter (29 November 2026)
+
+After run 66, the owner replaces V0 in paper 2. The new method (internally R2 + g) is:
+the D1 walk, then two rounds of re-seeding with the walk's map thresholded at 0.55, then a guided filter (radius 2% of the short side, eps 1e-3), then threshold 0.55.
+- **Evidence:**
+  - designed in the runs 62 and 65 labs (exploratory, in-sample);
+  - run 66 is descriptive, owner-requested, the third use of the real benchmarks, and had no pass/fail rule.
+  - Versus V0: VOC-Sim +0.012, COCO-Cap +0.008, VOC +0.035, Context +0.025, COCO-Object +0.042; every interval ≥ 0.
+- **Caveat:** on generated images the gain comes from the filter. R2 + g − V0 + g is −0.002 and −0.000.
+- **Versus NERVE:** VOC −0.001 (tie), Context −0.029, COCO-Object +0.026.
+- **Tables:** Tables 2 and 3 now take ours from run 66. The two-step rows become indented variants, and DenseCRF in place of the filter is an alternative row.
+- **What this changes:** only paper 2.
+- **What it does not change:** BRACE stays frozen. Earlier results stay as recorded.
