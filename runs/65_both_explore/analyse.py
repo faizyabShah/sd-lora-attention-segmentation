@@ -6,7 +6,7 @@ from pathlib import Path
 import numpy as np
 from lab59_lib import load_dev, Board
 from lab54_lib import SMALL
-lab = sys.argv[1]; REF = sys.argv[2] if len(sys.argv) > 2 else "V0"; OUT = Path("/home/shafa/sg_comp/tmp/r65"); rng = np.random.default_rng(0)
+lab = sys.argv[1]; REF = sys.argv[2] if len(sys.argv) > 2 else "V0"; OUT = Path(__import__("os").environ.get("LAB_OUT", "/home/shafa/sg_comp/tmp/r65")); rng = np.random.default_rng(0)
 R, G = {}, {}
 for f in OUT.glob(f"{lab}_real_*.json"): R.update(json.load(open(f)))
 for f in OUT.glob(f"{lab}_gen_*.json"): G.update(json.load(open(f)))

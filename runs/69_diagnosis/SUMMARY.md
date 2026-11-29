@@ -26,3 +26,16 @@ All in-sample on development photos; nothing here is confirmed. Reference R2g = 
 
 Resolution is an inverted U (peak 768); the gain is COCO and small objects, VOC loses beyond 640. Removing the
 word-independent component fixes stuff words but hurts things. Neither is a general win as is.
+
+## Both-domain labs 26-27 (real dev + generated H1 lab; Δ vs R2g | vs D1 = one walk, no re-seeding, no filter)
+| Read-out | real | VOC-Sim | COCO-Cap | vs D1 real / VOC-Sim / COCO-Cap |
+|---|---|---|---|---|
+| Sinkhorn graph (doubly stochastic) + R2g tail | -0.005 [-0.008, -0.001] | +0.002 | +0.007 | +0.015 / +0.036 / +0.020 |
+| symmetrised graph + R2g tail | -0.010 [-0.014, -0.004] | -0.001 | +0.017 [+0.003, +0.029] | |
+| seed / in-degree^0.5 + R2g tail | -0.004 [-0.006, -0.000] | -0.005 | +0.012 | |
+| start-token-renormalised seed + R2g tail | -0.030 (small -0.075, not-small +0.007) | +0.020 | +0.001 | |
+| spectral-segment read-out, K = 8/16/32 (replaces re-seeding + filter) | -0.199 / -0.097 / -0.038 | -0.110 / -0.035 / -0.032 | -0.289 / -0.069 / -0.026 | all fail |
+None beats R2g on all three; hub correction helps generated, costs real; segment read-out fails everywhere.
+Component check (run 66, full benchmarks): re-seeding vs one walk is positive on all five sets (R2 - D1: VOC-Sim +0.022,
+COCO-Cap +0.004 [-0.004, +0.011], VOC +0.021, Context +0.010, COCO-Obj +0.008); the guided filter on R2 is generated-only
+(+0.011 / +0.007 generated, +0.001 / +0.001 / 0.000 real).
