@@ -26,7 +26,8 @@ OUT = ROOT / "runs/66_full_variants"
 TAU, ALPHA, NIT, THR = 0.6, 0.9, 60, 0.55
 UP = [f"up_blocks.3.attentions.{i}.transformer_blocks.0.attn1" for i in range(3)]
 PROPS = ("seed", "V0", "D1", "R2")
-GUIDED = ("V0", "D1", "R2"); CRF = ("V0", "R2")
+GUIDED = tuple(os.environ.get("D166_GUIDED", "V0,D1,R2").split(",")); CRF = tuple(os.environ.get("D166_CRF", "V0,R2").split(","))
+CRF_SEEDS = tuple(os.environ.get("D166_CRF_SEEDS", "uL").split(","))   # run 71 sets these; defaults = run 66
 
 
 # ---------------------------------------------------------------- shared map code
@@ -175,7 +176,7 @@ def _readouts(z, truth, valid, other, rgb, cc, st, THRG, crf):
         s, p = nm.split("|")
         if p in GUIDED:
             g = guided(v, rgb); res[f"{nm}|g"] = cc.counts(g[None] >= THRG[:, None, None], truth, valid, other)
-        if p in CRF and s == "uL":
+        if p in CRF and s in CRF_SEEDS:
             res[f"{nm}|crf"] = cc.counts(crf(rgb, v >= THR).astype(bool)[None], truth, valid, other)[0]
     return res
 
