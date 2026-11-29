@@ -86,7 +86,7 @@ def items(a):
     import jc_ov42 as O
     ex = excluded(); md = W / a.set / "masks"; md.mkdir(parents=True, exist_ok=True); X = []; info = {}
     taken = set()
-    prev = {"conf": ["dev"], "conf2": ["dev", "conf"], "conf3": ["dev", "conf", "conf2"]}.get(a.set, [])   # later sets continue after earlier ones
+    prev = {"conf": ["dev"], "conf2": ["dev", "conf"], "conf3": ["dev", "conf", "conf2"], "conf4": ["dev", "conf", "conf2", "conf3"]}.get(a.set, [])   # later sets continue after earlier ones
     for p in prev:
         taken |= {x["img"].split(":", 1)[1] for x in json.loads((W / p / "items.json").read_text())}
     # VOC train (segmentation list)
@@ -275,7 +275,7 @@ def capture_diff(a):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["items", "capture", "capture_aug", "capture_diff"])
-    ap.add_argument("--set", choices=["dev", "conf", "conf2", "conf3"], required=True)
+    ap.add_argument("--set", choices=["dev", "conf", "conf2", "conf3", "conf4"], required=True)
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--num-shards", type=int, default=1)
     ap.add_argument("--limit", type=int, default=0)
     a = ap.parse_args(); {"items": items, "capture": capture, "capture_aug": capture_aug, "capture_diff": capture_diff}[a.cmd](a)
