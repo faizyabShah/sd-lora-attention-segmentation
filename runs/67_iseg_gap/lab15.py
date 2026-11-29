@@ -17,7 +17,7 @@ from lib65 import run, walk, reseed, full, mmt, ROOT
 from lab13 import gf
 P1 = Path("/home/shafa/sg_comp/tmp/r67/p1")
 X = []
-for s in ("dev", "conf", "conf2"):
+for s in os.environ.get("LAB_SETS", "dev,conf,conf2").split(","):
     X += json.load(open(f"/home/shafa/sg_comp/jc_lab54/{s}/items.json"))
 PHOTO = {x["id"]: x["img"] for x in X}; BY = {}
 for x in X: BY.setdefault(x["img"], []).append(x["id"])

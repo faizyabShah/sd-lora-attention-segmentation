@@ -21,13 +21,13 @@ def main(a):
     R, DEV = O44.R, O44.DEV
     pipe, rec = R.load(); Wm = R.word_map(); tok = pipe.tokenizer
     W = Path("/home/shafa/sg_comp/jc_lab54"); X = []
-    for s in ("dev", "conf", "conf2"):
+    for s in a.sets.split(","):
         X += json.loads((W / s / "items.json").read_text())
     by = {}
     for x in X: by.setdefault(x["img"], []).append(x)
     groups = list(by.values()) if a.mode.startswith("joint") else [[x] for x in X]
     groups = groups[a.shard::a.num_shards]
-    od = OUT / a.mode; od.mkdir(parents=True, exist_ok=True)
+    od = Path(a.out) / a.mode; od.mkdir(parents=True, exist_ok=True)
     tail = " and other object and background" if a.mode.endswith("bg") else ""
     with torch.no_grad():
         for g in groups:
@@ -57,4 +57,6 @@ def main(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--mode", choices=["joint", "jointbg", "singlebg"], required=True)
+    ap.add_argument("--sets", default="dev,conf,conf2")
+    ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--shard", type=int, default=0); ap.add_argument("--num-shards", type=int, default=1); main(ap.parse_args())

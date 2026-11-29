@@ -1,7 +1,7 @@
 """Run 59 lab helpers (runs/59_lab_walk/PREREG.md): development = run 54-56 dev + conf + conf2; reference D1."""
 from __future__ import annotations
 
-import math, sys
+import math, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -10,7 +10,7 @@ import torch
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lab54_lib import Item, Board, load_set, mmt, up64, SMALL, COLS, DEV  # noqa: E402,F401
 
-DEVSETS = ("dev", "conf", "conf2")
+DEVSETS = tuple(os.environ.get("LAB_SETS", "dev,conf,conf2").split(","))   # run 68: env override for conf4
 UP = [f"up_blocks.3.attentions.{i}.transformer_blocks.0.attn1" for i in range(3)]
 
 
