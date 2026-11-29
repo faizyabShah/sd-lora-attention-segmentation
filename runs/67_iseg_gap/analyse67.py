@@ -1,11 +1,11 @@
 """Run 67: like run 65's analyse.py, plus a column for real items whose photo has >= 2 development items (where
 competition can act). Usage: analyse67.py LAB REF"""
-import sys, json; sys.path.insert(0, "/home/shafa/sd-lora-attention-segmentation/scripts")
+import sys, json, os; sys.path.insert(0, "/home/shafa/sd-lora-attention-segmentation/scripts")
 from pathlib import Path
 import numpy as np
 from lab59_lib import load_dev, Board
 from lab54_lib import SMALL
-lab = sys.argv[1]; REF = sys.argv[2]; OUT = Path("/home/shafa/sg_comp/tmp/r67"); rng = np.random.default_rng(0)
+lab = sys.argv[1]; REF = sys.argv[2]; OUT = Path(os.environ.get("LAB_OUT", "/home/shafa/sg_comp/tmp/r67")); rng = np.random.default_rng(0)
 R, G = {}, {}
 for f in OUT.glob(f"{lab}_real_*.json"): R.update(json.load(open(f)))
 for f in OUT.glob(f"{lab}_gen_*.json"): G.update(json.load(open(f)))

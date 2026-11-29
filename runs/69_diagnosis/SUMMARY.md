@@ -1,0 +1,28 @@
+# Run 69: where paper 2's method (R2g) fails, and general fixes (exploratory, real dev 240 photos / 643 items; generated H1 lab 140)
+
+All in-sample on development photos; nothing here is confirmed. Reference R2g = 0.550 class-macro.
+
+## Diagnosis
+- diag20 (boundary fixed): failures (IoU < 0.5) 44% real / 13% generated; failures driven by the edge band 1% / 1%.
+  81% of real FP pixels lie on other annotated objects; wrong-object failures 23% of items. Not an edge or cut problem.
+- diag24 (multi-object photos, 555 items): the wrong-object seeds are background ("stuff") words — road 100%, sky 96%,
+  wall 88%, tree 88%, ground 61% — pulled onto the photo's foreground thing (person, building, horse, car, bus). The
+  attractor is the largest object only 25% of the time. Different words' raw maps in one photo correlate +0.51 while
+  their masks correlate -0.19: the word cross-attention carries a large word-independent component. The gate lowers the
+  wrong rate (raw 0.38 -> seed 0.28); the walk raises it again (0.32). Item-mean IoU: stuff 0.291, things 0.645.
+
+## Labs (Δ vs R2g, class-macro [95% photo bootstrap])
+| Lab | Read-out | Δ | small / not-small | VOC / Context / COCO | stuff / thing (item mean) |
+|---|---|---|---|---|---|
+| 21/23 | input 640 px | +0.013 [-0.000, +0.024] | +0.019 / +0.005 | +0.007 / +0.009 / +0.019 | +0.010 / +0.007 |
+| 21/23 | input 768 px | +0.020 [+0.002, +0.028] | +0.041 / -0.001 | -0.003 / +0.000 / +0.047 | +0.025 / +0.008 |
+| 23 | input 896 px | +0.010 [-0.011, +0.022] | | -0.029 / -0.007 / +0.040 | +0.025 / -0.003 |
+| 23 | input 1024 px | -0.009 [-0.031, +0.006] | | -0.043 / -0.039 / +0.031 | +0.026 / -0.021 |
+| 21 | 512 + 768 average | +0.011 [+0.002, +0.015] | +0.009 / +0.004 | | |
+| 22 | caption-frequent competitor words in prompt (4-24) | +0.002..+0.004, CI spans 0 | | | |
+| 25 | word / (generic mean + its mean), 8 neutral words | -0.012 [-0.021, +0.009] | +0.012 / -0.017 | -0.025 / +0.010 / -0.027 | **+0.064** / -0.004 |
+| 25 | z score vs generic words | -0.010 [-0.025, +0.008] | | -0.042 / +0.016 / -0.023 | +0.056 / -0.050 |
+| 25 | subtract generic / "photograph" token | -0.010 .. -0.064 | | | |
+
+Resolution is an inverted U (peak 768); the gain is COCO and small objects, VOC loses beyond 640. Removing the
+word-independent component fixes stuff words but hurts things. Neither is a general win as is.
