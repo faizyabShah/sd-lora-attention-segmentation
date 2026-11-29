@@ -39,3 +39,19 @@ None beats R2g on all three; hub correction helps generated, costs real; segment
 Component check (run 66, full benchmarks): re-seeding vs one walk is positive on all five sets (R2 - D1: VOC-Sim +0.022,
 COCO-Cap +0.004 [-0.004, +0.011], VOC +0.021, Context +0.010, COCO-Obj +0.008); the guided filter on R2 is generated-only
 (+0.011 / +0.007 generated, +0.001 / +0.001 / 0.000 real).
+
+## Lab 28: one graph recipe for both domains (scripts/jc_ug69.py)
+Every image (real photo or generated image) is VAE-encoded, noised to t, one UNet pass with "A photograph of a <word>";
+graph = the 3 decoder top-level self-attention layers, as on real photos. Seed and gate unchanged. Generated images
+normally use the mean of 33 maps from denoising steps 10-20. Real t = 100 reproduces the stored counts exactly.
+| Graph | Tail | real | VOC-Sim | COCO-Cap |
+|---|---|---|---|---|
+| t = 100 (unified) | one walk, vs D1 | +0.000 | -0.001 | -0.001 |
+| t = 100 (unified) | re-seeding, vs D1 | +0.017 [+0.012, +0.023] | +0.014 [-0.004, +0.028] | +0.017 [+0.003, +0.037] |
+| t = 100 (unified) | re-seeding + filter, vs D1 | +0.019 | +0.027 | +0.029 |
+| t = 100 (unified) | re-seeding + filter, vs R2g | +0.000 | -0.007 [-0.024, +0.010] | +0.016 [-0.003, +0.044] |
+| t = 300 / 500 / 700 | re-seeding + filter, vs R2g | -0.020 / -0.073 / -0.196 | -0.007 / -0.004 / -0.058 | +0.007 / -0.009 / -0.087 |
+| mean of the four | re-seeding + filter, vs R2g | -0.089 | -0.011 | -0.004 |
+The graph source is not the domain gap: on one recipe the plain walk is unchanged on generated, and re-seeding is
+positive in all three (+0.014 to +0.017). Low noise (t = 100) is best in both domains. The filter still adds only
++0.002 on real (generated +0.013 / +0.012): real errors are wrong objects, not edges (diag20).
