@@ -39,7 +39,6 @@
   title = {{SeeDiff}: Off-the-Shelf Seeded Mask Generation from Diffusion Models},
   booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
   volume = {39},
-  number = {6},
   pages = {6406--6415},
   year = {2025},
   doi = {10.1609/aaai.v39i6.32686},
@@ -119,12 +118,12 @@
   year      = {2024}
 }
 
-% Venue from the CVF file name of the PDF in relevant literature (workshop paper); confirm before submission.
-@inproceedings{yoshihashi2024attn2mask,
+% Checked 2026-12-01: no CVPR Workshops record found; cited as the arXiv v1 we have (the v2 has a new title).
+@misc{yoshihashi2023attn2mask,
   author    = {Yoshihashi, Ryota and Otsuka, Yuya and Doi, Kenji and Tanaka, Tomohiro},
   title     = {Attention as Annotation: Generating Images and Pseudo-masks for Weakly Supervised Semantic Segmentation with Diffusion},
-  booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition Workshops (CVPRW)},
-  year      = {2024}
+  howpublished = {arXiv:2309.01369},
+  year      = {2023}
 }
 
 @inproceedings{li2023groundeddiffusion,
@@ -153,14 +152,13 @@
   year      = {2020}
 }
 
+% Venue checked 2026-12-01: ICLR 2023 (iclr.cc virtual site, OpenReview id _CDixzkzeyb).
 @inproceedings{hertz2023p2p,
   author    = {Hertz, Amir and Mokady, Ron and Tenenbaum, Jay and Aberman, Kfir and Pritch, Yael and Cohen-Or, Daniel},
-  title     = {Prompt-to-Prompt Image Editing with Cross Attention Control},
+  title     = {Prompt-to-Prompt Image Editing with Cross-Attention Control},
   booktitle = {International Conference on Learning Representations (ICLR)},
-  year      = {2023},
-  note      = {arXiv:2208.01626}
+  year      = {2023}
 }
-% venue not verified
 
 @inproceedings{radford2021clip,
   author    = {Radford, Alec and Kim, Jong Wook and Hallacy, Chris and Ramesh, Aditya and Goh, Gabriel and Agarwal, Sandhini and Sastry, Girish and Askell, Amanda and Mishkin, Pamela and Clark, Jack and Krueger, Gretchen and Sutskever, Ilya},
@@ -169,13 +167,18 @@
   year      = {2021}
 }
 
-@misc{wang2023diffsegmenter,
+% Checked 2026-12-01: published in IEEE TIP 34:1895-1907 (2025) (dblp, HKU repository).
+@article{wang2025diffsegmenter,
   author    = {Wang, Jinglong and Li, Xiawei and Zhang, Jing and Xu, Qingyuan and Zhou, Qin and Yu, Qian and Sheng, Lu and Xu, Dong},
   title     = {Diffusion Model is Secretly a Training-free Open Vocabulary Semantic Segmenter},
-  howpublished = {arXiv:2309.02773},
-  year      = {2023}
+  journal   = {IEEE Transactions on Image Processing},
+  volume    = {34},
+  pages     = {1895--1907},
+  year      = {2025},
+  doi       = {10.1109/TIP.2025.3551648}
 }
 
+% Checked 2026-12-01: arXiv only (header says submitted to TPAMI; no accepted version found).
 @misc{sun2024iseg,
   author    = {Sun, Lin and Cao, Jiale and Xie, Jin and Khan, Fahad Shahbaz and Pang, Yanwei},
   title     = {{iSeg}: An Iterative Refinement-based Framework for Training-free Segmentation},
@@ -183,13 +186,14 @@
   year      = {2024}
 }
 
+% Venue checked 2026-12-01: CVF open access, CVPR 2024, pp. 3554-3563.
 @inproceedings{tian2024diffseg,
   author    = {Tian, Junjiao and Aggarwal, Lavisha and Colaco, Andrea and Kira, Zsolt and Gonzalez-Franco, Mar},
   title     = {Diffuse, Attend, and Segment: Unsupervised Zero-Shot Segmentation using Stable Diffusion},
   booktitle = {IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR)},
+  pages     = {3554--3563},
   year      = {2024}
 }
-% venue not verified
 
 @inproceedings{namekata2024emerdiff,
   author    = {Namekata, Koichi and Sabour, Amirmojtaba and Fidler, Sanja and Kim, Seung Wook},
@@ -221,29 +225,33 @@
   year      = {2022}
 }
 
+% Venue checked 2026-12-01: ECCV 2024 (ECVA paper page; Springer DOI).
 @inproceedings{lan2024clearclip,
   author    = {Lan, Mengcheng and Chen, Chaofeng and Ke, Yiping and Wang, Xinjiang and Feng, Litong and Zhang, Wayne},
   title     = {{ClearCLIP}: Decomposing {CLIP} Representations for Dense Vision-Language Inference},
   booktitle = {European Conference on Computer Vision (ECCV)},
-  year      = {2024}
+  year      = {2024},
+  doi       = {10.1007/978-3-031-72970-6_9}
 }
-% venue not verified
 
+% Venue checked 2026-12-01: ECCV 2024 (ECVA paper page); DOI from mlanthology.
 @inproceedings{lan2024proxyclip,
   author    = {Lan, Mengcheng and Chen, Chaofeng and Ke, Yiping and Wang, Xinjiang and Feng, Litong and Zhang, Wayne},
   title     = {{ProxyCLIP}: Proxy Attention Improves {CLIP} for Open-Vocabulary Segmentation},
   booktitle = {European Conference on Computer Vision (ECCV)},
-  year      = {2024}
+  year      = {2024},
+  doi       = {10.1007/978-3-031-73113-6_5}
 }
-% venue not verified
 
+% Venue checked 2026-12-01: WACV 2025 (arXiv comment, CVF supplementary, mlanthology).
+% Pages 5061-5071 from mlanthology only; confirm on CVF open access.
 @inproceedings{hajimiri2025naclip,
   author    = {Hajimiri, Sina and Ben Ayed, Ismail and Dolz, Jose},
   title     = {Pay Attention to Your Neighbours: Training-Free Open-Vocabulary Semantic Segmentation},
   booktitle = {IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  pages     = {5061--5071},
   year      = {2025}
 }
-% venue not verified
 
 @misc{kombol2025survey,
   author    = {Kombol, Naomi and Martinovi{\'c}, Ivan and {\v{S}}egvi{\'c}, Sini{\v{s}}a},
@@ -252,13 +260,13 @@
   year      = {2025}
 }
 
+% Venue checked 2026-12-01: NeurIPS 2022 (neurips.cc poster page, proceedings PDF).
 @inproceedings{shin2022reco,
   author    = {Shin, Gyungin and Xie, Weidi and Albanie, Samuel},
   title     = {{ReCo}: Retrieve and Co-segment for Zero-shot Transfer},
   booktitle = {Advances in Neural Information Processing Systems (NeurIPS)},
   year      = {2022}
 }
-% venue not verified
 
 @inproceedings{barsellotti2024freeda,
   author    = {Barsellotti, Luca and Amoroso, Roberto and Cornia, Marcella and Baraldi, Lorenzo and Cucchiara, Rita},
@@ -274,6 +282,7 @@
   year      = {2024}
 }
 
+% Checked 2026-12-01: TPAMI 35(6):1397-1409, June 2013 (IEEE-indexed records, author PDF).
 @article{he2013guided,
   author    = {He, Kaiming and Sun, Jian and Tang, Xiaoou},
   title     = {Guided Image Filtering},
@@ -281,9 +290,9 @@
   volume    = {35},
   number    = {6},
   pages     = {1397--1409},
-  year      = {2013}
+  year      = {2013},
+  doi       = {10.1109/TPAMI.2012.213}
 }
-% not in "relevant literature/"; check the entry
 
 @article{dhillon2001concept,
   author    = {Dhillon, Inderjit S. and Modha, Dharmendra S.},
