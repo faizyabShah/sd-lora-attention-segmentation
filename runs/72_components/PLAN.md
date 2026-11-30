@@ -67,9 +67,9 @@ The paper's cells are these mIoU values ×100. Whatever the result, the table re
 ## Checks (before the full capture)
 - **Smoke test.** 2 items each of real VOC, real COCO, VOC-Sim and COCO-Cap, scored and reported with tag `_smoke`.
 - **Real photos.** The pass is deterministic. The uL seed and R2 maps must match run 66's capture of the same item within 1e-3, or the run stops.
-- **Generated images.** Regeneration on another GPU type (erdos V100 vs run 66's A100) is not pixel-identical, so the first-item difference is printed and not gated. The full-set uL\|R2 + filter is reported next to run 66's (0.813 / 0.744) as a description only.
+- **Generated images.** Regeneration on a GPU type different from run 66's A100 (renyi) is not pixel-identical, so the first-item difference is printed and not gated. The full-set uL\|R2 + filter is reported next to run 66's (0.813 / 0.744) as a description only.
 
 ## Compute
-- **GPU (erdos only):** about 7–8 GPU hours. Generated regeneration takes about 16 s per image and real photos about 1 s per item.
+- **GPU (erdos, renyi and wald; owner update 2026-11-30, before any score):** about 7–8 GPU hours. Generated regeneration takes about 16 s per image and real photos about 1 s per item.
 - **CPU scoring:** run 66's scorer, with helper processes on hajos and kemeny if needed. These skip existing files and write atomically.
 - **Not run:** Context, because the table has no Context column.
