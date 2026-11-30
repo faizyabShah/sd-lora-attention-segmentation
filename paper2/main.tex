@@ -344,9 +344,9 @@ MaViSeg~\cite{chakraborty2026maviseg}$^\ddagger$ & \x & \x & \x \\
 \caption{}
 % Gate effect on the 20 development classes and the 60 classes never used in
 % development, by number of caption-matched reference photos per class.
-% mIoU (raw, threshold from seen-class COCO train items); differences with
-% 95% paired bootstrap intervals.
-% SRC: runs/42 (U1, U2, S1, S2; size 20 primary; sizes 5 and 100 descriptive).
+% Method read-out (re-seeded walk + edge-aware filter, threshold 0.55);
+% mIoU x100 and difference vs no gate x100 (95% paired bootstrap in result.md).
+% SRC: runs/74 (one capture per item; result.md). Caption to write.
 \label{tab:openvocab}
 \footnotesize\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -355,11 +355,11 @@ MaViSeg~\cite{chakraborty2026maviseg}$^\ddagger$ & \x & \x & \x \\
 \cmidrule(lr){2-3}\cmidrule(lr){4-5}
 Gate & mIoU & $\Delta$ vs none & mIoU & $\Delta$ vs none \\
 \midrule
-None                                & \x & --  & \x & -- \\
-Per-module gate, 20 photos          & \x & \x  & \x & \x \\
-Low-res.\ consensus, 5 photos       & \x & \x  & \x & \x \\
-Low-res.\ consensus, 20 photos      & \x & \x  & \x & \x \\
-Low-res.\ consensus, 100 photos     & \x & \x  & \x & \x \\
+None                                & 50.8 & --   & 48.2 & -- \\
+Per-module gate, 20 photos          & 54.7 & +3.9 & 49.0 & +0.8 \\
+Low-res.\ consensus, 5 photos       & 59.0 & +8.2 & 49.9 & +1.7 \\
+Low-res.\ consensus, 20 photos      & 60.0 & +9.2 & 50.5 & +2.2 \\
+Low-res.\ consensus, 100 photos     & 60.4 & +9.6 & 50.5 & +2.3 \\
 \bottomrule
 \end{tabular}
 \end{table}
