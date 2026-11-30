@@ -415,10 +415,9 @@ Cross-attention seed                      & 59.0 & 45.5 & 31.0 & 34.9 & 33.8 \\
 \begin{table}[t]
 \centering
 \caption{}
-% Gate design choices; everything else fixed. Raw mIoU.
-% SRC: consensus variants: runs/39 (stage 1), runs/41 (end to end, median and
-%      trimmed fail); negative type and K sweep: NEW RUN on the frozen pipeline,
-%      all in one capture. The negative-type block carries the novelty claim:
+% Gate design choices; everything else fixed at the method (re-seeded walk +
+% edge-aware filter, threshold 0.55). mIoU x100.
+% SRC: runs/73 (one capture per item; result.md). Caption to write.
 %      none = positives only (as MaViSeg's prototypes);
 %      context = background of the positive reference photos (as OVDiff);
 %      false activations = the word's top attention on photos without it (ours).
@@ -431,25 +430,27 @@ Cross-attention seed                      & 59.0 & 45.5 & 31.0 & 34.9 & 33.8 \\
 Factor & Setting & VOC val & VOC cl. & other 60 \\
 \midrule
 \multirow{3}{*}{Negative type}
- & none (object profile only) & \x & \x & \x \\
- & context of reference photos & \x & \x & \x \\
- & false activations (ours)   & \x & \x & \x \\
+ & none (object profile only) & 69.3 & 56.5 & 50.3 \\
+ & context of reference photos & 68.6 & 54.2 & 49.0 \\
+ & false activations (ours) & 74.9 & 60.0 & 50.5 \\
 \midrule
 \multirow{3}{*}{Centroids}
- & 1                          & \x & \x & \x \\
- & 2                          & \x & \x & \x \\
- & 4 (ours)                   & \x & \x & \x \\
+ & 1 & 72.2 & 58.0 & 49.6 \\
+ & 2 & 73.7 & 58.8 & 50.0 \\
+ & 4 (ours) & 74.9 & 60.0 & 50.5 \\
 \midrule
 \multirow{4}{*}{Modules}
- & each module separately     & \x & \x & \x \\
- & consensus, all modules     & \x & \x & \x \\
- & consensus, $64{\times}64$ only & \x & \x & \x \\
- & consensus, below $64{\times}64$ & \x & \x & \x \\
+ & each module separately & 68.5 & 54.7 & 49.0 \\
+ & consensus, all modules & 73.8 & 58.8 & 51.2 \\
+ & consensus, $64{\times}64$ only & 66.2 & 52.2 & 46.2 \\
+ & consensus, below $64{\times}64$ (ours) & 74.9 & 60.0 & 50.5 \\
 \midrule
 \multirow{3}{*}{Combination}
- & mean                       & \x & \x & \x \\
- & median                     & \x & \x & \x \\
- & trimmed mean               & \x & \x & \x \\
+ & mean (ours) & 74.9 & 60.0 & 50.5 \\
+ & median & 74.1 & 59.8 & 49.9 \\
+ & trimmed mean & 74.5 & 59.9 & 50.1 \\
+\midrule
+Reference & no gate & 65.0 & 50.8 & 48.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
