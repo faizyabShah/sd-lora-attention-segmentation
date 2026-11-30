@@ -8468,3 +8468,23 @@ the D1 walk, then two rounds of re-seeding with the walk's map thresholded at 0.
 - **Tables:** Tables 2 and 3 now take ours from run 66. The two-step rows become indented variants, and DenseCRF in place of the filter is an alternative row.
 - **What this changes:** only paper 2.
 - **What it does not change:** BRACE stays frozen. Earlier results stay as recorded.
+
+### 143. Paper 2 story drops BRACE; method = gate + walk + re-seeding + filter (Faiz; recorded by Claude; 30 November 2026)
+
+After run 71, the owner removes BRACE from paper 2's story. The method is the gated CA seed → walk → two re-seeding rounds → guided filter at 0.55, unchanged from section 142.
+
+Run 71 measured BRACE + gate against the current method within one capture per item. This was descriptive and owner-requested.
+
+| BRACE + gate − current | Difference |
+|---|---|
+| VOC-Sim | +0.027 |
+| COCO-Cap | −0.000 |
+| VOC | −0.058 |
+| Context | −0.060 |
+| COCO-Object | −0.102 |
+
+Small objects lose the most, by −0.10 to −0.23.
+
+- **Comparator use:** BRACE can still appear as a prior-work or comparator row, labelled as unpaired where the capture differs.
+- **What this changes:** paper 2's framing only.
+- **What it does not change:** BRACE stays frozen, and its earlier results and the Section 135 record stand.
