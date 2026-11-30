@@ -10,7 +10,6 @@
 % Adopted 2026-11-29 by owner decision after runs/66 (descriptive, third use of
 % the real benchmarks; settings from the runs/62 and runs/65 labs). Protocol
 % section 142. History: V0 (two steps) -> D1 (140) -> V0 (141) -> R2 + filter (142).
-% No capped hierarchy, no SA-guided module weights.
 %
 % Conventions
 %   \x          = empty table cell to fill.
@@ -384,10 +383,8 @@ Low-res.\ consensus, 100 photos     & \x & \x  & \x & \x \\
 \centering
 \caption{}
 % Component ablation, one capture per dataset, raw mIoU unless stated.
-% The last block adds the two components of the earlier pipeline that we
-% remove (show they do not help once the consensus gate is on).
 % SRC: real sets from a NEW frozen capture; runs/37, /38, /40 give
-%      exploratory/confirmatory precedents (with SA weights on).
+%      exploratory/confirmatory precedents.
 %      Propagation block: runs/66 has two steps, walk without re-seeding, and
 %      two steps + filter on all five benchmarks (columns differ from runs/66's).
 \label{tab:ablation}
@@ -404,10 +401,6 @@ Cross-attention seed                      & \x & \x & \x & \x & \x \\
 \quad + low-res.\ consensus             & \x & \x & \x & \x & \x \\
 \quad + edge-aware filter (\method{})   & \x & \x & \x & \x & \x \\
 \quad DenseCRF instead of filter         & \x & \x & \x & \x & \x \\
-\midrule
-\multicolumn{6}{@{}l}{\emph{Added back to \method{} (removed from the earlier pipeline):}} \\
-\quad + attention-guided weights & \x & \x & \x & \x & \x \\
-\quad + coarse-to-fine hierarchy     & \x & \x & \x & \x & \x \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{Propagation replaced in \method{}:}} \\
 \quad two self-attention steps       & \x & \x & \x & \x & \x \\
