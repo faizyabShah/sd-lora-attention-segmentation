@@ -1,0 +1,37 @@
+% Deferred by the owner (2026-12-01: "We will see about competing classes later").
+% Not included in main.tex. Needs a rule for when classes compete (not designed).
+\subsection{Standard multi-class benchmarks}
+\label{sec:res-multiclass}
+
+\begin{table}[t]
+\centering
+\caption{}
+% Standard training-free open-vocabulary semantic segmentation (mIoU), all
+% classes compete per pixel. Published numbers quoted as reported.
+% OPTIONAL (owner decision 2026-11-24): the paper uses OVAM's sense of open
+% vocabulary and does not claim open-vocabulary segmentation. Keep only if a
+% multi-class rule is added later; otherwise move to supplementary or drop.
+% SRC: NEW RUN; needs the multi-class competition rule (not designed).
+% $^\ddagger$ = diffusion-transformer backbone (FLUX), not SD1.5; quote only.
+\label{tab:multiclass}
+\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Method & VOC20 & VOC21 & COCO-Object \\
+\midrule
+MaskCLIP\citeneeded                 & \x & \x & \x \\
+SCLIP~\cite{wang2024sclip}                    & \x & \x & \x \\
+ClearCLIP\citeneeded                & \x & \x & \x \\
+NACLIP\citeneeded                   & \x & \x & \x \\
+ProxyCLIP\citeneeded                & \x & \x & \x \\
+PEARL~\cite{pei2026pearl}           & \x & \x & \x \\
+DiffSegmenter\citeneeded            & \x & \x & \x \\
+iSeg\citeneeded                     & \x & \x & \x \\
+Meng et al.~\cite{meng2026making}   & \x & \x & \x \\
+OVDiff~\cite{karazija2024ovdiff}    & \x & \x & \x \\
+MaViSeg~\cite{chakraborty2026maviseg}$^\ddagger$ & \x & \x & \x \\
+\midrule
+\method{}                           & \x & \x & \x \\
+\bottomrule
+\end{tabular}
+\end{table}
