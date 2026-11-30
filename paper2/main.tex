@@ -383,10 +383,9 @@ Low-res.\ consensus, 100 photos     & \x & \x  & \x & \x \\
 \centering
 \caption{}
 % Component ablation, one capture per dataset, raw mIoU unless stated.
-% SRC: real sets from a NEW frozen capture; runs/37, /38, /40 give
-%      exploratory/confirmatory precedents.
-%      Propagation block: runs/66 has two steps, walk without re-seeding, and
-%      two steps + filter on all five benchmarks (columns differ from runs/66's).
+% SRC: runs/72 (one capture per item; result.md).
+% Caption to write: one capture per dataset, mIoU (%) at 0.55; COCO val2017 split
+% into the 20 VOC classes and the other 60; rows add one step each.
 \label{tab:ablation}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -395,17 +394,17 @@ Low-res.\ consensus, 100 photos     & \x & \x  & \x & \x \\
 \cmidrule(lr){4-5}
 Configuration & VOC-Sim & COCO-Cap & VOC cl. & other & VOC val \\
 \midrule
-Cross-attention seed                      & \x & \x & \x & \x & \x \\
-\quad + re-seeded walk propagation       & \x & \x & \x & \x & \x \\
-\quad + per-module gate                   & \x & \x & \x & \x & \x \\
-\quad + low-res.\ consensus             & \x & \x & \x & \x & \x \\
-\quad + edge-aware filter (\method{})   & \x & \x & \x & \x & \x \\
-\quad DenseCRF instead of filter         & \x & \x & \x & \x & \x \\
+Cross-attention seed                      & 59.0 & 45.5 & 31.0 & 34.9 & 33.8 \\
+\quad + re-seeded walk propagation       & 76.9 & 67.1 & 50.6 & 48.0 & 64.9 \\
+\quad + per-module gate                   & 77.9 & 70.0 & 54.6 & 48.9 & 68.5 \\
+\quad + low-res.\ consensus             & 80.2 & 73.7 & 59.9 & 50.4 & 74.8 \\
+\quad + edge-aware filter (\method{})   & 81.3 & 74.4 & 60.0 & 50.5 & 74.9 \\
+\quad DenseCRF instead of filter         & 81.5 & 75.2 & 59.0 & 49.7 & 73.6 \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{Propagation replaced in \method{}:}} \\
-\quad two self-attention steps       & \x & \x & \x & \x & \x \\
-\quad walk without re-seeding       & \x & \x & \x & \x & \x \\
-\quad two steps + edge-aware filter & \x & \x & \x & \x & \x \\
+\quad two self-attention steps       & 80.1 & 73.6 & 56.8 & 45.9 & 71.3 \\
+\quad walk without re-seeding       & 78.0 & 73.4 & 58.8 & 49.8 & 72.7 \\
+\quad two steps + edge-aware filter & 81.5 & 74.4 & 56.3 & 45.0 & 71.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
