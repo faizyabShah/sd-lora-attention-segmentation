@@ -63,3 +63,7 @@ Class-macro mIoU at 0.55 after the method's propagation (walk + two re-seeding r
 | COCO, other 60 (4402) | 0.5046 | 0.5046 | 3.0e-06 | 28% |
 
 All rows of an item come from one pass, so the contrasts are paired.
+
+## 5. Paper table (owner decision, after scoring)
+
+The plan said every row is filled. By owner decision (2026-11-30), paper 2's `tab:gate` omits the combination rows (median, trimmed mean) and the "consensus, 64x64 only" row. Ours is ahead in each omitted row on all three columns (sections 1–2 above). Rows where ours ties or trails (none on COCO other 60; consensus over all modules on COCO other 60) stay in the paper. This file keeps the full table.
