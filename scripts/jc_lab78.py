@@ -34,7 +34,7 @@ OUT = ROOT / "runs/78_sdxl_goca"
 SET = "dev78"; NPH = {"voc": 50, "coco": 50}
 T, PX, GRAPH = 100, 1024, "first"
 REF = "up_blocks.1.attentions.0.transformer_blocks.0.attn2"
-ARMS = ("U60", "U60-Rc", "U60-Rt", "H60", "G70", "G70-Rc", "G70-Rt", "G60-Rc")
+ARMS = ("U60", "U60-Rc", "U60-Rt", "H60", "G70", "G70-Rc", "G70-Rt", "G60-Rc") + (("U60m",) if os.environ.get("LAB78_MODGATE") else ())
 GATES = ("none", "gate")
 
 
@@ -208,10 +208,17 @@ def run(a):
             cb = (sum(F.interpolate(base[m].float().view(1, 1, side[m], side[m]), size=(64, 64), mode="bilinear", align_corners=False)[0, 0]
                       for m in base) / len(base)).clamp(0, 1) if base else None
             mm = lambda s: (s - s.min()) / (s.max() - s.min()).clamp_min(1e-12)
+            if "U60m" in ARMS:       # run 77's module-level gating: each block's word map times the gate area-resized to its side
+                gm = {m: (F.interpolate(cb[None, None], size=(side[m], side[m]), mode="area")[0, 0] if cb is not None else 1) for m in low}
+                um = lambda g: sum(F.interpolate((st.pu[m][:, tgt].mean(-1).reshape(side[m], side[m]) * (g[m] if g else 1))[None, None],
+                                                 size=(64, 64), mode="bilinear", align_corners=False)[0, 0] for m in low) / len(low)
+                seeds["U60m"] = um(None); seedg_m = um(gm)
             names = []; S = []
             for arm in ARMS:
                 for gt in GATES:
                     s = mm(seeds[arm]); s = mm(s * cb) if (gt == "gate" and cb is not None) else s
+                    if arm == "U60m" and gt == "gate":
+                        s = mm(seedg_m)
                     names.append(f"{arm}|{gt}"); S.append(s.reshape(-1))
             S = torch.stack(S); Gr = D66.graph([st.sa[m] for m in graphs[GRAPH]]); _, R2 = D66.d1_r2(Gr, S); del Gr
         if first:
