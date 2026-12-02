@@ -83,4 +83,4 @@ A lead only qualifies the arm for a separately registered benchmark run.
 | SD 1.5 pass + walk on dev81 | about 0.2 GPU-hour |
 | Fit and scoring | CPU |
 
-V100 only (erdos, wald).
+Any GPU node (owner, 2026-12-02). All arms of an item come from one pass on one node, so comparisons stay within one capture; shards may land on V100 or A100.
