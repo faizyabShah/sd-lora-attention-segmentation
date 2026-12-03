@@ -192,7 +192,7 @@ def report(a):
          "## 1. mIoU\n", "| Seed | Gate | seed VOC | seed COCO | R2 VOC | R2 COCO | R2 mean |", "|---|---|---:|---:|---:|---:|---:|"]
     lab = {"u-": ("SD 1.5", "none"), "ours": ("SD 1.5", "NEGATE (per module)")}
     for nm in ARMS:
-        sd, gt = lab.get(nm, (nm.split("|")[0], {"-": "none", "A": "A: diffusion gate", "B": "B: CLIP gate", "AB": "A + B"}[nm.split("|")[-1]]))
+        sd, gt = lab[nm] if nm in lab else (nm.split("|")[0], {"-": "none", "A": "A: diffusion gate", "B": "B: CLIP gate", "AB": "A + B"}[nm.split("|")[-1]])
         r = {c: sets[c].miou(get(f"R2|{nm}", c)) for c in cols}; s = {c: sets[c].miou(get(f"seed|{nm}", c)) for c in cols}
         L.append(f"| {sd} | {gt} | {s['VOC']:.3f} | {s['COCO']:.3f} | {r['VOC']:.3f} | {r['COCO']:.3f} | {(r['VOC'] + r['COCO']) / 2:.3f} |")
     L += ["\n## 2. Gate − no gate, same seed [95%]\n", "| Seed | Gate | Δ seed VOC | Δ seed COCO | Δ R2 VOC | Δ R2 COCO | Δ R2 mean | lead |",
