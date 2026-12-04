@@ -88,7 +88,7 @@ def run(a):
                         ca = F.interpolate(ca[None, None], size=(64, 64), mode="bilinear", align_corners=False).squeeze()
                     outs.append((ca - ca.min()) / (ca.max() - ca.min()) * D.WEIGHT[idx])
                 maps.append(torch.matmul(sa, torch.stack(outs).sum(0).view(64 * 64, 1)).view(64, 64))
-                gmaps.append(torch.matmul(sa, (torch.stack(outs).sum(0) * G).view(64 * 64, 1)).view(64, 64))   # [run 85] gated
+                gmaps.append(torch.matmul(sa, (torch.stack(outs).sum(0) * G.to(outs[0].device)).view(64 * 64, 1)).view(64, 64))   # [run 85] gated
             m64 = torch.stack(maps).mean(0).cpu().numpy().astype(np.float32)
             g64 = torch.stack(gmaps).mean(0).cpu().numpy().astype(np.float32)                    # [run 85]
             tmp = o.with_name(o.stem + ".tmp.npz"); np.savez_compressed(tmp, m64=m64, g64=g64, prompt=prompt[0], toks=np.array(toks),

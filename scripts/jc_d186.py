@@ -117,6 +117,7 @@ def report(a):
         for sub, sel in (("", None), (", word in prompt", True), (", word not in prompt", False)):
             if s == "voc" and sel is not None: continue
             ZZ = [z for z in Z if sel is None or bool(z["wi"]) == sel]
+            if not ZZ: continue
             S = Set(np.array([str(z["cls"]) for z in ZZ]), np.array([str(z["img"]) for z in ZZ]), a.boot)
             cols.append((nm + sub, S, (lambda k, ZZ=ZZ: np.stack([at(z[k]) for z in ZZ])), len(ZZ)))
     L = ["# Run 86: NEGATE with OVAM's optimized token (`PLAN.md`)\n",

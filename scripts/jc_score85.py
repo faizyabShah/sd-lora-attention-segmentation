@@ -64,6 +64,9 @@ def score(a):
     from jc_real44 import WORK as W44
     X = [x for x in json.loads((W44 / "items.json").read_text())[a.set] if x["primary"]]
     X = X[:a.limit] if a.limit else X
+    k12 = lambda x: f"{int(x['img']):012d}" if a.set == "coco" else str(x["img"])
+    X = [x for x in X if (W85 / "diffseg" / a.set / f"{x['id']}.npz").exists() or (W85 / "iseg" / a.set / f"{k12(x)}.npz").exists()
+         or (W85 / "nerve" / a.set / f"{x['img']}.npz").exists()]                       # items with at least one run 85 output
     tabs = S44.names_tables(a.set)
     with get_context("fork").Pool(a.workers) as p:
         for _ in p.imap_unordered(_one, [(a.set, x, tabs) for x in X], chunksize=16):
