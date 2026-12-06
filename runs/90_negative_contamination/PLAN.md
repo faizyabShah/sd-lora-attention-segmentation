@@ -122,3 +122,17 @@ Development result (`result.md`, committed 102bcb19d): rule 1 holds, oracle +0.0
 - **Endpoints (rule 4):** primary, PASCAL Context val: Δ(`F` − `L`) lower bound > 0. Secondary (non-inferiority), PASCAL VOC val, COCO VOC classes, COCO held-out 60: lower bound > −0.010 each. **CONFIRMED** only if all four hold.
 - **Check:** `L` reproduces run 66 / Table 3 (Context 0.472, VOC 0.749, COCO VOC classes 0.600, held-out 0.505) within 3e-3 (within 1e-2 on a V100, as run 73).
 - Not part of this confirmation: the generated benchmarks (VOC-Sim, COCO-Cap). They are reported later if the owner considers adoption.
+
+## Amendment 2 (2026-12-06, after the confirmation; owner: "Yes, run generated")
+
+Confirmation result (`result_conf.md`, committed 314b26e06): CONFIRMED on all four real columns. This amendment measures `F` on the generated benchmarks before the owner decides on adoption. It is fixed here before any score.
+
+- **Profiles:** on the generated benchmarks, the gate uses run 43's half-split profiles H. These are fit on the other half of the same generated set, not on real photos; that is paper 2's generated protocol and stays unchanged here. `F` applies the same τ rule to H: for each (set, half, word, module), keep the H negatives (same images, same order) whose cosine to the H object profile is below τ, the median cosine of the pool's own-class top-5% queries to that profile; then 4 centroids, as before.
+- **Extra pass:** run 43's dumps store only the sum of the positive queries, so each VOC-Sim and COCO-Cap image is regenerated once to store its own word's top-5% queries (`gen-pass`). Check: their sum equals the run 43 dump (relative difference printed for the first 3 images per shard).
+- **Check on the refit:** the unfiltered refit of the H negatives must equal run 43's H centroids (max |diff| printed).
+- **Arms:** `u-`, `L` (run 43's H), `F`, one regeneration per image (`capture-gen`), run 66's generated path: R2 + edge-aware filter, 0.55, run 66's scorer. Paired image bootstrap (2,000).
+- **Items:** all of VOC-Sim (490) and COCO-Cap (707).
+- **Endpoints (non-inferiority, as for the real secondary sets):** Δ(`F` − `L`) lower bound > −0.010 on VOC-Sim and on COCO-Cap. **PASSED** only if both hold. Descriptive: COCO-Cap split by word in prompt / not in prompt.
+- **Check:** `L` reproduces run 66's R2 + filter (VOC-Sim 0.813, COCO-Cap 0.744) within 3e-3 (1e-2 on a V100); the `L` seed vs run 66's capture is printed for the first image of each shard.
+- Adoption stays the owner's decision.
+- **GPU note (from the smoke, before any score):** run 43 / 66 generated on renyi's A100s, which are busy, so these jobs run on any GPU. On a V100 (erdos) the regenerated images differ slightly: the positive sums differ from run 43's dumps by up to 3.5e-2 relative, and the `L` seed from run 66's capture by up to 2.1e-2. The refit of the unfiltered H negatives equals run 43's H centroids exactly. `F` − `L` stays paired, since both arms come from the same regeneration; τ is computed from regenerated positives against run 43's stored negatives and profiles. The check on `L` vs run 66 uses the V100 tolerance of 1e-2.

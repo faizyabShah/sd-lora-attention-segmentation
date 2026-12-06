@@ -558,6 +558,184 @@ def report_conf(a):
     OUT.mkdir(parents=True, exist_ok=True); (OUT / f"result_conf{a.tag}.md").write_text("\n".join(L) + "\n"); print("\n".join(L))
 
 
+# ---------------------------------------------------------------- Amendment 2: generated benchmarks (run 43's H profiles)
+def _E():
+    import jc_eval43 as E
+    return E
+
+
+def gen_pass(a):
+    """Regenerate each VOC-Sim / COCO-Cap image as run 43's dump; store the own word's top-5% queries -> <W>/genpass/<set>/"""
+    import torch
+    E = _E(); G36, T, J, AB = E.G36, E.T, E.J, E.AB
+    rt = J.make_runtime(G36.MODEL); K = T.class_keys(rt, E.CLASSES); Sp = E.load_split("")
+    out = W / "genpass" / a.set; out.mkdir(parents=True, exist_ok=True); nchk = 0
+    rows = [r for r in E.nr.rows(a.set) if r["image_id"] in Sp][a.shard::a.num_shards]
+    rows = rows[:a.limit] if a.limit else rows
+    with torch.no_grad():
+        for row in rows:
+            iid = row["image_id"]; o = out / f"{iid}.npz"
+            if o.exists():
+                continue
+            t0 = time.perf_counter(); rec, sample = J.generate(rt, row, a.set); lab = AB.label(row); assert lab == Sp[iid]["cls"]
+            Q = T.qbar(rec); mods = list(Q); _, Tm = T.ca_seeds(rec, K, tbar=True); d = {"modules": np.array(mods), "label": lab}
+            z = np.load(E.WORK / "dump" / a.set / f"{iid}.npz") if nchk < 3 else None; dmax = 0.0
+            for i, m in enumerate(mods):
+                q = Q[m].float(); ko = max(1, round(T.TOP_OBJ * q.shape[0]))
+                f = q[Tm[(lab, m)].float().topk(ko).indices]; d[f"p_{i:02d}"] = f.half().cpu().numpy()
+                if z is not None:
+                    dmax = max(dmax, float(np.abs(f.sum(0).cpu().numpy() - z[f"o_{i:02d}"]).max() / (np.abs(z[f"o_{i:02d}"]).max() + 1e-12)))
+            if z is not None:
+                print(f"check {a.set}/{iid} positive sum vs run 43 dump: max rel |diff| {dmax:.1e}", flush=True); nchk += 1
+            tmp = o.with_name(o.stem + ".tmp.npz"); np.savez(tmp, **d); os.replace(tmp, o)
+            print(f"[neg90:genpass:{a.set}] {iid} {lab} {time.perf_counter() - t0:.1f}s", flush=True)
+            J.cleanup(rt, rec, sample)
+
+
+_GG = {}
+
+
+def _gen_fit_one(job):
+    import torch, torch.nn.functional as F
+    key, pos, neg, ci, mo = job
+    torch.set_num_threads(1)
+    M = _E().M; NR, PF = _GG["NR"], _GG["PF"]
+    X = F.normalize(torch.from_numpy(np.concatenate([NR[j][ci] for j in neg]).astype(np.float32)), dim=1)
+    CN, _, _ = M.cluster(X, 4)
+    mo = F.normalize(mo.float(), dim=0)
+    P = [PF[j] for j in pos if PF[j] is not None]
+    tau = float((F.normalize(torch.from_numpy(np.concatenate(P).astype(np.float32)), dim=1) @ mo).median()) if P else float("inf")
+    k = (X @ mo) < tau; Xa = X[k] if int(k.sum()) > 0 else X
+    CF, _, _ = M.cluster(Xa, 4)
+    return key, CN, CF, int(k.sum()), int(len(k))
+
+
+def gen_fit(a):
+    """F on run 43's H profiles: same negatives, same object profile, tau from the pool's own-class top-5% queries -> <W>/fitFgen.pt"""
+    import torch
+    from multiprocessing import get_context
+    E = _E(); Sp = E.load_split("")
+    FIT = torch.load(E.WORK / "fit.pt", weights_only=False)
+    fs = sorted(f for ds in E.SETS for f in (E.WORK / "dump" / ds).glob("*.npz") if not f.stem.endswith(".tmp"))
+    ids = [f.stem for f in fs]; meta = [Sp[i] for i in ids]; mods = FIT["mods"]
+    RF = E.refs(Sp, ids, "")["H"]
+    have = [W / "genpass" / meta[k]["ds"] / f"{i}.npz" for k, i in enumerate(ids)]
+    if not a.limit and not all(p.exists() for p in have):
+        raise SystemExit(f"{sum(not p.exists() for p in have)} images without genpass")
+    OUTF = {k: {} for k in RF}; dN = 0.0; keep = {}
+    for mi, m in enumerate(mods):
+        t0 = time.perf_counter(); NR, PF = [], []
+        for f, p in zip(fs, have):
+            NR.append(np.load(f)[f"n_{mi:02d}"]); PF.append(np.load(p)[f"p_{mi:02d}"] if p.exists() else None)
+        _GG.update(NR=NR, PF=PF); jobs = []
+        for (ds, hh), pool in RF.items():
+            for ci, c in enumerate(E.CLASSES):
+                mo = FIT["H"][(ds, hh)]["mo"].get((c, m))
+                pos = [k for k in pool if meta[k]["cls"] == c]; neg = [k for k in pool if meta[k]["cls"] != c and not meta[k]["mention"][ci]]
+                if mo is not None and neg and (c, m) in FIT["H"][(ds, hh)]["C4"]:
+                    jobs.append((((ds, hh), c), pos, neg, ci, mo))
+        jobs = jobs[: a.limit] if a.limit else jobs
+        with get_context("fork").Pool(a.workers) as pool:
+            for ((ds, hh), c), CN, CF, nk, nt in pool.imap_unordered(_gen_fit_one, jobs, chunksize=2):
+                OUTF[(ds, hh)][(c, m)] = CF; keep[((ds, hh), c, mi)] = (nk, nt)
+                dN = max(dN, float((CN - FIT["H"][(ds, hh)]["C4"][(c, m)].float()).abs().max()))
+        print(f"gen-fit module {mi}: {len(jobs)} profiles, {time.perf_counter() - t0:.0f}s", flush=True)
+    kept = sum(v[0] for v in keep.values()) / max(sum(v[1] for v in keep.values()), 1)
+    print(f"check N (refit, no filter) vs run 43 H centroids: max |diff| {dN:.1e}; F keeps {kept:.1%} of negatives", flush=True)
+    torch.save({"H": OUTF, "keep": keep, "n_vs_H": dN}, W / f"fitFgen{a.tag}.pt")
+
+
+def capture_gen(a):
+    """u- / L (run 43's H) / F, regenerated as run 66's capture-gen; maps seed and R2 -> <D166_WORK>/cap_gen_<set>/"""
+    import torch
+    import jc_d166 as D66
+    E = _E(); G38, G36, T, J, AB, M = E.G38, E.G36, E.T, E.J, E.AB, E.M
+    rt = J.make_runtime(G36.MODEL); md = rt["modules"]; assert md[64] == D66.UP[2]
+    rt["recorder_class"].extra_sa = (md[16], md[32], D66.UP[0], D66.UP[1])
+    FIT = torch.load(E.WORK / "fit.pt", weights_only=False); Sp = E.load_split("")
+    FF = torch.load(W / f"fitFgen{a.tag}.pt", weights_only=False)["H"]
+    out = D66.W / f"cap_gen_{a.set}"; out.mkdir(parents=True, exist_ok=True); checked = False
+    rows = [r for r in E.nr.rows(a.set) if r["image_id"] in Sp][a.shard::a.num_shards]
+    rows = rows[:a.limit] if a.limit else rows
+    seeds = ("u-", "L", "F")
+    with torch.no_grad():
+        for row in rows:
+            iid = row["image_id"]; o = out / f"{iid}.npz"
+            if o.exists():
+                continue
+            t0 = time.perf_counter(); x = Sp[iid]; rec, sample = J.generate(rt, row, a.set); lab = AB.label(row)
+            pairs = list(rec.multiscale_qk[D66.UP[0]]) + list(rec.multiscale_qk[D66.UP[1]]) + list(rec.sa_qk); assert len(pairs) == 33
+            Q = {m: q.to(E.DEV) for m, q in T.qbar(rec).items()}; Tw, Tu = G38.tsums(rec)
+            mres = {m: math.isqrt(q.shape[0]) for m, q in Q.items()}; Gs = {}
+            for arm in ("L", "F"):
+                base = {}
+                for m, q in Q.items():
+                    mo, C = E.profile_for(FIT, "H", iid, x, lab, m)
+                    if arm == "F" and C is not None:
+                        C = FF[(x["ds"], x["half"])].get((lab, m), C)
+                    if mo is not None and C is not None:
+                        base[m] = M.g_multi(q, mo.to(E.DEV), C.to(E.DEV))
+                Gs[arm] = G36.consensus(base, {m: (1.0 if mres[m] < 64 else 0.0) for m in base})
+            S = torch.stack([G38.make_seed(Tu)] + [G38.make_seed(Tu, G38.powered(Gs[s], Q, E.GAMMA)) for s in ("L", "F")]).float()
+            S = D66.mmb(S.reshape(3, -1))
+            if not checked:
+                f66 = Path("/home/shafa/sg_comp/jc_d166") / f"cap_gen_{a.set}" / f"{iid}.npz"
+                if f66.exists():
+                    z = np.load(f66); i = [str(n) for n in z["names"]].index("uL|seed")
+                    ref = z["maps"][i].astype(np.float32).reshape(-1)
+                    print(f"check {a.set}/{iid} L seed vs run 66 capture (float16): max |diff| {np.abs(S[1].cpu().numpy() - ref).max():.1e}", flush=True)
+                checked = True
+            G = D66.graph(pairs); _, R2 = D66.d1_r2(G, S); del G
+            maps = {"seed": S, "R2": R2}
+            arr = np.stack([maps[p][i].float().cpu().numpy().reshape(64, 64) for i in range(3) for p in PROPS])
+            assert np.isfinite(arr).all()
+            tmp = o.with_name(o.stem + ".tmp.npz")
+            np.savez(tmp, maps=arr.astype(np.float16), names=np.array([f"{s}|{p}" for s in seeds for p in PROPS]), cls=lab,
+                     truth=np.asarray(sample.target_mask, bool), image=np.asarray(sample.generated_image, np.uint8), half=x["half"], wi=x["wi"])
+            os.replace(tmp, o)
+            print(f"[neg90:gen-{a.set}] {iid} {lab} {time.perf_counter() - t0:.1f}s", flush=True)
+            J.cleanup(rt, rec, sample); del pairs; torch.cuda.empty_cache()
+
+
+def report_gen(a):
+    import jc_score44 as S44
+    import jc_d166 as D66
+    from jc_ladder70 import Set
+    at = lambda v: v[S44.T55] if v.ndim == 2 else v
+    specs = (("voc", "VOC-Sim", 0.813), ("coco", "COCO-Cap", 0.744))
+    cols = []
+    for s, nm, ref in specs:
+        Z = [np.load(f) for f in sorted((D66.W / f"scores_gen_{s}").glob("*.npz")) if ".tmp" not in f.name]
+        if not Z:
+            continue
+        S = Set(np.array([str(z["cls"]) for z in Z]), np.array([str(z["img"]) for z in Z]), a.boot)
+        cols.append((nm, S, (lambda k, Z=Z: np.stack([at(z[f"{k}|R2|g"]) for z in Z])), len(Z), ref, Z))
+    L = ["# Run 90, F on the generated benchmarks (`PLAN.md`, Amendment 2)\n",
+         "Class-macro mIoU at 0.55 after R2 + edge-aware filter; paired image bootstrap (" + str(a.boot) + "). "
+         + "; ".join(f"{c[0]}: {c[3]} images" for c in cols) + ".\n",
+         "## 1. mIoU\n", "| Arm | " + " | ".join(c[0] for c in cols) + " |", "|---|" + "---:|" * len(cols)]
+    for s, lab in (("u-", "no gate"), ("L", "method (L)"), ("F", "F")):
+        L.append(f"| {lab} | " + " | ".join(f"{S.miou(get(s)):.3f}" for _, S, get, _, _, _ in cols) + " |")
+    L += ["\n## 2. Endpoints: Δ(F − L) [95%]\n", "| Set | Δ | Endpoint | Holds |", "|---|---|---|---|"]
+    res = {}
+    for nm, S, get, _, _, _ in cols:
+        d = S.delta(get("F"), get("L")); ok = d[1] > -0.010; res[nm] = ok
+        L.append(f"| {nm} | {d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}] | non-inferiority: lower > −0.010 | {'yes' if ok else 'no'} |")
+    allok = len(res) == 2 and all(res.values())
+    L += [f"\n**{'PASSED' if allok else 'FAILED'}** (both must hold).", "\n## 3. Descriptive: COCO-Cap by word in prompt\n"]
+    for nm, S, get, n, _, Z in cols:
+        if nm != "COCO-Cap":
+            continue
+        for wi in (True, False):
+            sel = np.array([bool(z["wi"]) == wi for z in Z])
+            Ss = Set(np.array([str(z["cls"]) for z in Z])[sel], np.array([str(z["img"]) for z in Z])[sel], a.boot)
+            d = Ss.delta(get("F")[sel], get("L")[sel])
+            L.append(f"- word {'in' if wi else 'not in'} prompt ({int(sel.sum())}): {d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}]")
+    L += ["\n## 4. Check: L vs run 66 (R2 + filter)\n", "| Set | L | run 66 | diff |", "|---|---:|---:|---:|"]
+    L += [f"| {nm} | {S.miou(get('L')):.3f} | {ref:.3f} | {S.miou(get('L')) - ref:+.4f} |" for nm, S, get, _, ref, _ in cols]
+    OUT.mkdir(parents=True, exist_ok=True); (OUT / f"result_gen{a.tag}.md").write_text("\n".join(L) + "\n"); print("\n".join(L))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("jobs", "pass", "measure", "fit", "items", "capture", "score", "report"):
@@ -565,10 +743,12 @@ if __name__ == "__main__":
         p.add_argument("--limit", type=int, default=0); p.add_argument("--workers", type=int, default=8); p.add_argument("--tag", default="")
         p.add_argument("--fit-tag", default=""); p.add_argument("--boot", type=int, default=2000); p.add_argument("--check", action="store_true")
         p.add_argument("--all", action="store_true")
-    for c in ("fit-all", "capture-real", "report-conf"):
+    for c in ("fit-all", "capture-real", "report-conf", "gen-pass", "gen-fit", "capture-gen", "report-gen"):
         p = sub.add_parser(c); p.add_argument("--shard", type=int, default=0); p.add_argument("--num-shards", type=int, default=1)
         p.add_argument("--limit", type=int, default=0); p.add_argument("--tag", default=""); p.add_argument("--boot", type=int, default=2000)
         p.add_argument("--set", choices=["voc", "context", "coco"]); p.add_argument("--all", action="store_true")
+        p.add_argument("--workers", type=int, default=16)
     a = ap.parse_args()
     {"jobs": jobs, "pass": pass_, "measure": measure, "fit": fit, "items": items, "capture": capture, "score": score, "report": report,
-     "fit-all": fit_all, "capture-real": capture_real, "report-conf": report_conf}[a.cmd](a)
+     "fit-all": fit_all, "capture-real": capture_real, "report-conf": report_conf,
+     "gen-pass": gen_pass, "gen-fit": gen_fit, "capture-gen": capture_gen, "report-gen": report_gen}[a.cmd](a)
