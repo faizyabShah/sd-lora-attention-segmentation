@@ -1,0 +1,113 @@
+# Run 90: are the gate's negatives contaminated by the word's own region? (owner request, 2026-12-06)
+
+Written and committed before any run 90 output is produced. It is not edited after that; amendments go in a dated section at the end.
+
+## Motivation
+
+- The gate's negatives for a word are its false activations: the top 1% of queries by the word's attention in COCO train photos whose captions do **not** mention the word (runs 42 / 44).
+- Stuff (sky, wall, floor, ground, road…) is often visible but not mentioned in captions. So a "no sky" photo may contain sky, and the word's top-1% queries there may sit on sky itself. The gate would then learn part of the word's own region as a negative.
+- On PASCAL Context we are 2.9 points behind NERVE (Table 3), and the paper says stuff words are the weak point. Contaminated negatives are one possible cause. This run measures it (Part 1) and tests whether it costs accuracy (Part 2).
+
+Ground truth (COCO-Stuff, PASCAL Context train) is used **only** for measurement and for the oracle arms. The label-free arm `F` uses no labels.
+
+## Data
+
+- **COCO-Stuff 164k** pixel maps for train2017 (`stuffthingmaps_trainval2017.zip`, downloaded 2026-12-06 to `datasets/cocostuff/`; 91 stuff + 80 thing classes, value = label id − 1, 255 = unlabeled). Not committed.
+- **Photos:** the 2,260 photos behind the method's profiles: run 42's 1,600 size-20 profile photos (80 classes × 20) and run 44's 660 new-word positives. Every negative of the 59 PASCAL Context words comes from these photos.
+- **PASCAL Context train:** the 4,999 images with Context labels that are not in the 5,104-image val list (`datasets/pascal_context/SegmentationClass`; VOC2012 JPEGs). Items: every (photo, class) with area ≥ 1%, as Table 3's val items. Context val is not used in this run.
+
+## Word → COCO-Stuff region (fixed before any measurement)
+
+- **The 80 COCO words:** their own COCO thing class (COCO-Stuff ids 1–90; VOC names mapped back: aeroplane → airplane, motorbike → motorcycle, sofa → couch).
+- **Run 44's 33 new words** (label ids, 1-based as in `labels.txt`):
+
+| Word | COCO-Stuff classes |
+|---|---|
+| bag | backpack 27, handbag 31 |
+| bedclothes | blanket 93 |
+| building | building-other 96, house 128, skyscraper 158 |
+| cabinet | cabinet 98, cupboard 108 |
+| ceiling | ceiling-other 102, ceiling-tile 103 |
+| cloth | cloth 104, towel 168 |
+| computer | laptop 73 |
+| curtain | curtain 109 |
+| door | door-stuff 112 |
+| fence | fence 113, railing 146 |
+| floor | floor-marble 114, floor-other 115, floor-stone 116, floor-tile 117, floor-wood 118 |
+| flower | flower 119 |
+| food | food-other 121, fruit 122, salad 153, vegetable 170, things 52–61 (banana … cake) |
+| grass | grass 124 |
+| ground | dirt 111, gravel 125, ground-other 126, mud 136, sand 154 |
+| light | light 130 |
+| mountain | hill 127, mountain 135 |
+| plate | — (COCO-Stuff has no plate annotations; not measurable, oracle arms unchanged) |
+| platform | platform 144 |
+| road | road 149 |
+| rock | rock 150, stone 162 |
+| shelves | shelf 156 |
+| sidewalk | pavement 140 |
+| sign | stop sign 13 |
+| sky | clouds 106, sky-other 157 |
+| snow | snow 159 |
+| table | dining table 67, desk-stuff 110, table 165 |
+| track | railroad 147 |
+| tree | tree 169 |
+| wall | wall-brick 171 … wall-wood 177 (7 classes) |
+| water | river 148, sea 155, water-other 178 |
+| window | window-blind 180, window-other 181 |
+| wood | wood 182 |
+
+- **Query on region:** the photo is resized to the pass's square input without cropping, so a query cell at resolution r covers the matching cell of the full photo. A query is **on region** if the region covers ≥ 50% of its cell (area-averaged mask; unlabeled counts as not region).
+- **Photo contains region:** region ≥ 1% of the photo.
+
+## Pass (GPU)
+
+- One SD 1.5 pass per photo with the photo's own word, exactly as runs 42 / 44 (same prompt, noise, t = 100).
+- Per photo, for each word with that photo as a negative (run 42's and run 44's assignments): the **indices** of its top-1% queries per module, and their features (float16, as stored by runs 42 / 44) for the 59 Context words. For each positive photo: the indices and features of the word's top-5% queries.
+- **Check:** the recomputed negative features equal runs 42 / 44's dumps (max |diff| reported on the first photos); the refit `N` below equals the method's centroids.
+
+## Part 1: measurement (descriptive)
+
+Per word (the 59 Context words; the 80 COCO words as a control):
+
+1. **Photo contamination:** share of its negative photos that contain its region.
+2. **Query contamination:** share of its top-1% negative queries on its region, and the **chance** level (share of all cells on its region in the same photos and modules). Ratio = contamination / chance.
+3. **Positive hit rate:** share of its top-5% positive queries on its region (how pure the object profile is).
+
+Reported per word, and pooled for run 44's 33 words and the 26 COCO-word Context classes. There is no pass/fail.
+
+## Part 2: does it cost accuracy? (pre-registered)
+
+**Arms** (one capture per item; everything except the negative centroids is the method's: object profile, K = 4 spherical k-means, low-resolution consensus, γ = 1, R2 walk, edge-aware filter, threshold 0.55):
+
+| Arm | Negative queries clustered |
+|---|---|
+| `u-` | no gate |
+| `L` | the method (fit.pt "20" + fit44.pt) |
+| `N` | refit from this run's pass, all queries (check: = `L`) |
+| `OQ` | oracle: queries on the word's own region removed |
+| `OP` | oracle: negative photos containing the word's region removed |
+| `F` | label-free: queries with cosine to the word's object profile ≥ τ removed; τ (per word and module) = the median cosine of the word's own top-5% positive queries to its object profile |
+
+The cleaning applies to all 59 Context words (for `plate`, `OQ` and `OP` equal `N`).
+
+**Development set:** PASCAL Context **train**, all 59 classes, class-macro mIoU at 0.55 after R2 + edge-aware filter, paired photo bootstrap (2,000). Context val is untouched.
+
+**Rules:**
+
+1. **Check:** Δ(`N` − `L`) within ±0.003.
+2. **Does contamination cost accuracy?** O* = the better of `OQ` and `OP` by Δ vs `L`. If Δ(O*) < +0.010, contamination does **not** cost measurable accuracy: run 90 closes and `F` is not taken further (reported descriptively).
+3. **Label-free fix:** only if rule 2 finds a cost of at least +0.010. `F` passes development if Δ(`F` − `L`) ≥ +0.010 and its 95% lower bound > 0. Otherwise FAILED.
+4. **Confirmation (only if `F` passes; code added in an amendment and committed before it runs):** `u-`, `L`, `F` on PASCAL Context val (primary: Δ(`F` − `L`) lower bound > 0), PASCAL VOC val and COCO val2017 (VOC classes and the 60 held-out classes: non-inferiority, lower bound > −0.010). `F` is then applied to all 80 COCO words as well. CONFIRMED only if all hold. Adoption stays the owner's decision.
+
+Also reported (descriptive): every arm's Δ vs `L` for run 44's 33 words and the 26 COCO-word classes separately; per-class Δ of `OQ`; for `F`, the share of removed queries that were on region (precision) and the share of on-region queries it removed (recall).
+
+## Steps
+
+1. `jobs` (CPU): the 2,260 photos with their negative and positive assignments → `W/jobs.json`.
+2. `pass` (GPU) → `W/pass/<img>.npz`.
+3. `measure` (CPU) → Part 1 table, `W/part1.json`.
+4. `fit` (CPU) → `W/fit90.pt` (arms N, OQ, OP, F).
+5. `items` (CPU) → `W/items_train.json`; `capture` (GPU, shards); `score` (CPU, run 66's real scorer); `report` → `result.md`.
+
+Checks in the smoke: 2 photos per source through `pass`, `measure`, `fit` on those (limited), 4 Context train items through capture and scoring; `N` vs `L` seed difference printed on the first item.
