@@ -109,9 +109,9 @@ def pass_(a):
     from PIL import Image
     O = _O(); import jc_ours44 as O44
     R, T = O.R, O.T
-    keys = set(ctx_keys().values()); words = sorted(set(O.CLS80) | set(O44.NEW))
+    words = sorted(set(O.CLS80) | set(O44.NEW)); keys = set(words) if a.all else set(ctx_keys().values())
     pipe, rec = R.load(); Wm = R.word_map(); K = T.class_keys({"pipe": pipe, "ca_modules": rec.ca_order}, words)
-    out = W / "pass"; out.mkdir(parents=True, exist_ok=True); nchk = 0
+    out = W / ("pass80" if a.all else "pass"); out.mkdir(parents=True, exist_ok=True); nchk = 0
     with torch.no_grad():
         for x in _jobs(a):
             o = out / f"{x['img']}.npz"
@@ -432,11 +432,143 @@ def report(a):
     OUT.mkdir(parents=True, exist_ok=True); (OUT / f"result{a.tag}.md").write_text("\n".join(L) + "\n"); print("\n".join(L))
 
 
+# ---------------------------------------------------------------- Amendment 1: confirmation
+def fit_all(a):
+    """F for every word (80 COCO words from run 42's photos, 33 from run 44's) from the all-word pass -> <W>/fitF80{tag}.pt"""
+    import torch, torch.nn.functional as F
+    O = _O(); import jc_ours44 as O44
+    M = O.M; X = _jobs(a)
+    F42 = torch.load(O.WORK / "fit.pt", weights_only=False); mods = F42["modules"]
+    MO = {**F42["fit"]["20"]["mo"], **torch.load(O44.WORK / "fit44.pt", weights_only=False)["fit"]["mo"]}
+    src_of = {**{w: "42" for w in O.CLS80}, **{w: "44" for w in O44.NEW}}
+    oid = lambda x, s: x["id42"] if s == "42" else x["id44"]
+    rows = defaultdict(list); pos = defaultdict(list)
+    for x in X:
+        z = np.load(W / "pass80" / f"{x['img']}.npz")
+        for s, vs in (("42", x["neg42"]), ("44", x["neg44"])):
+            for v in vs:
+                if src_of[v] == s:
+                    for mi in range(len(mods)):
+                        rows[(v, mi)].append((oid(x, s), z[f"nf.{s}.{v}.{mi:02d}"]))
+        for s, v in (("42", x["pos42"]), ("44", x["pos44"])):
+            if v and src_of[v] == s:
+                for mi in range(len(mods)):
+                    pos[(v, mi)].append(z[f"pf.{s}.{v}.{mi:02d}"])
+    FIT = {}; keep = {}
+    for (v, mi), L in sorted(rows.items()):
+        m = mods[mi]; L.sort(key=lambda t: t[0])
+        Xn = F.normalize(torch.cat([torch.from_numpy(t[1].astype(np.float32)) for t in L]), dim=1)
+        mo = F.normalize(MO[(v, m)].float(), dim=0); P = pos.get((v, mi))
+        tau = float((F.normalize(torch.from_numpy(np.concatenate(P).astype(np.float32)), dim=1) @ mo).median()) if P else float("inf")
+        k = (Xn @ mo) < tau; Xa = Xn[k] if int(k.sum()) > 0 else Xn
+        C4, _, _ = M.cluster(Xa, 4); FIT[(v, m)] = {4: C4}; keep[(v, mi)] = (int(k.sum()), int(len(k)))
+    d = 0.0
+    if not a.limit:
+        F90 = torch.load(W / "fit90.pt", weights_only=False)["fit"]["F"]
+        d = max(float((FIT[k_][4] - F90[k_][4]).abs().max()) for k_ in F90)
+        print(f"check F (all words) vs fit90 F on the 59 Context words: max |diff| {d:.1e} over {len(F90)} pairs", flush=True)
+    kept = sum(v[0] for v in keep.values()) / max(sum(v[1] for v in keep.values()), 1)
+    print(f"fitF80: {len(FIT)} (word, module) pairs, {len({v for v, _ in rows})} words; negatives kept {kept:.1%}", flush=True)
+    torch.save({"fit": FIT, "keep": keep, "modules": mods, "vs_fit90": d}, W / f"fitF80{a.tag}.pt")
+
+
+def capture_real(a):
+    import torch
+    from PIL import Image
+    import jc_ours44 as O44
+    from jc_real44 import WORK as W44
+    import jc_d166 as D66
+    R, R37, G36, M, DEV = O44.R, O44.R37, O44.G36, O44.M, O44.DEV
+    pipe, rec = R.load(); Wm = R.word_map()
+    P42 = torch.load(O44.O.WORK / "fit.pt", weights_only=False)["fit"]["20"]
+    P44 = torch.load(O44.WORK / "fit44.pt", weights_only=False)["fit"] if a.set == "context" else {"mo": {}, "neg": {}}
+    PL = {"mo": {**P42["mo"], **P44["mo"]}, "neg": {**P42["neg"], **P44["neg"]}}
+    FF = torch.load(W / f"fitF80{a.tag}.pt", weights_only=False)["fit"]
+    PA = {"L": M.to_dev(PL), "F": M.to_dev({"mo": PL["mo"], "neg": {k: (FF[k] if k in FF else v) for k, v in PL["neg"].items()}})}
+    seeds = ("u-", "L", "F")
+    X = [x for x in json.loads((W44 / "items.json").read_text())[a.set] if x["primary"]][a.shard::a.num_shards]
+    X = X[:a.limit] if a.limit else X
+    out = D66.W / f"cap_real_{a.set}"; out.mkdir(parents=True, exist_ok=True); checked = False
+    w_u = torch.full((len(R.CA_IDX),), 1 / len(R.CA_IDX), device=DEV)
+    with torch.no_grad():
+        for x in X:
+            o = out / f"{x['id']}.npz"
+            if o.exists():
+                continue
+            t0 = time.perf_counter(); key, word = O44.keyword(a.set, x["cls"], Wm)
+            path = O44.COCO / x["path"] if a.set == "coco" else ROOT / x["path"]
+            R.one_pass(pipe, rec, np.asarray(Image.open(path).convert("RGB")), f"A photograph of a {word}", word)
+            Q = R.qbar(rec); res = {m: math.isqrt(q.shape[0]) for m, q in Q.items()}; G = {"u-": None}; miss = 0
+            for arm, P in PA.items():
+                base = {m: g for m, q in Q.items() if (g := R37.g_mk4(P, key, m, q)) is not None}
+                G[arm] = G36.consensus(base, {m: (1.0 if res[m] < 64 else 0.0) for m in base}) if base else {}
+                miss = max(miss, len(Q) - len(base))
+            S = torch.stack([R.make_seed(rec, w_u, None if G[s] is None else R37.powered(G[s], Q, 1.0)).float().reshape(-1) for s in seeds])
+            if not checked:
+                f66 = Path("/home/shafa/sg_comp/jc_d166") / f"cap_real_{a.set}" / f"{x['id']}.npz"
+                if f66.exists():
+                    z = np.load(f66); i = [str(n) for n in z["names"]].index("uL|seed")
+                    ref = z["maps"][i].astype(np.float32).reshape(-1); cur = D66.mmb(S[1:2])[0].cpu().numpy()
+                    print(f"check {x['id']} L seed vs run 66 capture (float16): max |diff| {np.abs(cur - ref).max():.1e}", flush=True)
+                checked = True
+            S = D66.mmb(S); Gr = D66.graph([rec.pair_qk[m] for m in D66.UP]); _, R2 = D66.d1_r2(Gr, S); del Gr
+            maps = {"seed": S, "R2": R2}
+            arr = np.stack([maps[p][i].float().cpu().numpy().reshape(64, 64) for i in range(len(seeds)) for p in PROPS])
+            assert np.isfinite(arr).all()
+            tmp = o.with_name(o.stem + ".tmp.npz")
+            np.savez(tmp, maps=arr.astype(np.float16), names=np.array([f"{s}|{p}" for s in seeds for p in PROPS]), cls=x["cls"],
+                     miss=miss, area=float(x["area"]))
+            os.replace(tmp, o)
+            print(f"[neg90:{a.set}] {x['id']} {x['cls']} -> {key} {time.perf_counter() - t0:.1f}s", flush=True)
+            rec.clear(); torch.cuda.empty_cache()
+
+
+def report_conf(a):
+    import jc_score44 as S44
+    import jc_d166 as D66
+    from jc_ladder70 import Set
+    at = lambda v: v[S44.T55] if v.ndim == 2 else v
+    from jc_real44 import VOC20 as _V; VOC20 = set(_V)
+    specs = (("context", "PASCAL Context val", None, 0.472), ("voc", "PASCAL VOC val", None, 0.749),
+             ("coco", "COCO, VOC classes", True, 0.600), ("coco", "COCO, 60 held-out classes", False, 0.505))
+    cols = []
+    for s, nm, sub, ref in specs:
+        Z = [np.load(f) for f in sorted((D66.W / f"scores_real_{s}").glob("*.npz")) if ".tmp" not in f.name]
+        if sub is not None:
+            Z = [z for z in Z if (str(z["cls"]) in VOC20) == sub]
+        if not Z:
+            continue
+        S = Set(np.array([str(z["cls"]) for z in Z]), np.array([str(z["img"]) for z in Z]), a.boot)
+        cols.append((nm, S, (lambda k, Z=Z: np.stack([at(z[f"{k}|R2|g"]) for z in Z])), len(Z), ref))
+    L = ["# Run 90, confirmation of F (`PLAN.md`, Amendment 1)\n",
+         "Class-macro mIoU at 0.55 after R2 + edge-aware filter; paired photo bootstrap (" + str(a.boot) + "). "
+         + "; ".join(f"{c[0]}: {c[3]} items" for c in cols) + ".\n",
+         "## 1. mIoU\n", "| Arm | " + " | ".join(c[0] for c in cols) + " |", "|---|" + "---:|" * len(cols)]
+    for s, lab in (("u-", "no gate"), ("L", "method (L)"), ("F", "F")):
+        L.append(f"| {lab} | " + " | ".join(f"{S.miou(get(s)):.3f}" for _, S, get, _, _ in cols) + " |")
+    L += ["\n## 2. Endpoints: Δ(F − L) [95%]\n", "| Column | Δ | Endpoint | Holds |", "|---|---|---|---|"]
+    res = {}
+    for nm, S, get, _, _ in cols:
+        d = S.delta(get("F"), get("L")); prim = "Context" in nm; ok = d[1] > 0 if prim else d[1] > -0.010; res[nm] = ok
+        L.append(f"| {nm} | {d[0]:+.3f} [{d[1]:+.3f}, {d[2]:+.3f}] | {'primary: lower > 0' if prim else 'secondary: lower > −0.010'} | {'yes' if ok else 'no'} |")
+    allok = len(res) == 4 and all(res.values())
+    L += [f"\n**{'CONFIRMED' if allok else 'FAILED'}** (all four endpoints must hold).",
+          "\n## 3. Check: L vs run 66 / Table 3\n", "| Column | L | run 66 | diff |", "|---|---:|---:|---:|"]
+    L += [f"| {nm} | {S.miou(get('L')):.3f} | {ref:.3f} | {S.miou(get('L')) - ref:+.4f} |" for nm, S, get, _, ref in cols]
+    OUT.mkdir(parents=True, exist_ok=True); (OUT / f"result_conf{a.tag}.md").write_text("\n".join(L) + "\n"); print("\n".join(L))
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sub = ap.add_subparsers(dest="cmd", required=True)
     for c in ("jobs", "pass", "measure", "fit", "items", "capture", "score", "report"):
         p = sub.add_parser(c); p.add_argument("--shard", type=int, default=0); p.add_argument("--num-shards", type=int, default=1)
         p.add_argument("--limit", type=int, default=0); p.add_argument("--workers", type=int, default=8); p.add_argument("--tag", default="")
         p.add_argument("--fit-tag", default=""); p.add_argument("--boot", type=int, default=2000); p.add_argument("--check", action="store_true")
+        p.add_argument("--all", action="store_true")
+    for c in ("fit-all", "capture-real", "report-conf"):
+        p = sub.add_parser(c); p.add_argument("--shard", type=int, default=0); p.add_argument("--num-shards", type=int, default=1)
+        p.add_argument("--limit", type=int, default=0); p.add_argument("--tag", default=""); p.add_argument("--boot", type=int, default=2000)
+        p.add_argument("--set", choices=["voc", "context", "coco"]); p.add_argument("--all", action="store_true")
     a = ap.parse_args()
-    {"jobs": jobs, "pass": pass_, "measure": measure, "fit": fit, "items": items, "capture": capture, "score": score, "report": report}[a.cmd](a)
+    {"jobs": jobs, "pass": pass_, "measure": measure, "fit": fit, "items": items, "capture": capture, "score": score, "report": report,
+     "fit-all": fit_all, "capture-real": capture_real, "report-conf": report_conf}[a.cmd](a)

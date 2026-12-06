@@ -111,3 +111,14 @@ Also reported (descriptive): every arm's Δ vs `L` for run 44's 33 words and the
 5. `items` (CPU) → `W/items_train.json`; `capture` (GPU, shards); `score` (CPU, run 66's real scorer); `report` → `result.md`.
 
 Checks in the smoke: 2 photos per source through `pass`, `measure`, `fit` on those (limited), 4 Context train items through capture and scoring; `N` vs `L` seed difference printed on the first item.
+
+## Amendment 1 (2026-12-06, after the development result; owner: "Yes, confirm F")
+
+Development result (`result.md`, committed 102bcb19d): rule 1 holds, oracle +0.017, `F` +0.023 [+0.020, +0.025] → `F` passes. This amendment adds the confirmation code for rule 4; the rule itself is unchanged.
+
+- **F for all words:** `F` is refit for every word (80 COCO words from run 42's photos, 33 words from run 44's) with the same τ rule. This needs a second pass over the same 2,260 photos that stores features for all words (`pass --all`; the first pass stored them for the 59 Context words only). Check: for the 59 Context words, the refit `F` centroids equal `fit90.pt`'s (max |diff| reported).
+- **Items:** run 66's real items (`jc_real44/items.json`, primary): PASCAL Context val (22,691), PASCAL VOC val (1,947), COCO val2017 (9,816; 20 VOC classes / 60 held-out classes).
+- **Arms:** `u-`, `L`, `F`, one capture per item, run 66's real path (R2 + edge-aware filter, 0.55), scored with run 66's scorer; paired photo bootstrap (2,000).
+- **Endpoints (rule 4):** primary, PASCAL Context val: Δ(`F` − `L`) lower bound > 0. Secondary (non-inferiority), PASCAL VOC val, COCO VOC classes, COCO held-out 60: lower bound > −0.010 each. **CONFIRMED** only if all four hold.
+- **Check:** `L` reproduces run 66 / Table 3 (Context 0.472, VOC 0.749, COCO VOC classes 0.600, held-out 0.505) within 3e-3 (within 1e-2 on a V100, as run 73).
+- Not part of this confirmation: the generated benchmarks (VOC-Sim, COCO-Cap). They are reported later if the owner considers adoption.
