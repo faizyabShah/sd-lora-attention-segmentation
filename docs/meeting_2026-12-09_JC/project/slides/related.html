@@ -1,0 +1,14 @@
+<section id="related">
+<h2>Closest work</h2>
+<ul data-fit="shrink" data-gap="12" style="flex:0 0 auto; margin:0 0 12px 0; padding:0 0 0 44px; font-family:Inter, Arial, sans-serif; font-size:34px; line-height:1.4; color:#111111">
+    <li><b>OVDiff</b> builds class prototypes from generated images; its negatives are the background of those images.<span style="color:#cb3030"> </span><span style="color:#cb3030"><b>[Segmentation not done with diffusion]</b></span></li>
+    <li><b>ReCo</b> finds real photos of each class with CLIP, keeps the part that looks alike across all of them, and averages it into a class template. While doing so it suppresses a few hand-picked background classes (sky, tree, road). <span style="color:#cb3030"><b>[Segmentation not done with diffusion]</b></span></li>
+    <li><b>FreeDA</b> generates images from many captions and stores what each noun’s region looks like. For a class name, it averages the stored regions of the closest nouns into a template and matches image regions to it. <span style="color:#cb3030"><b>[Segmentation not done with diffusion]</b></span></li>
+    <li><b>MaViSeg</b> builds prototypes from the most attended regions of unlabelled photos, without negatives.</li>
+    <li><b>FA-Seg</b> adds the names of distractor classes to the prompt.</li>
+    <li><b>DiffSegmenter, iSeg and NERVE</b> spread an attention or CLIP map with self-attention.</li>
+    <li><b>We</b> collect where the word attends in photos that do not contain it, and use these regions to suppress the same mistakes in a new image before the walk.</li>
+  </ul>
+<div class="pn"></div>
+<aside>Our walk is inspired by NERVE’s; it starts from the gated diffusion map and is re-seeded.</aside>
+</section>

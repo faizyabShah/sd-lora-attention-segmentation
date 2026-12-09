@@ -1,0 +1,32 @@
+<section id="profiles">
+<h2>Profiles from captioned photos</h2>
+<div class="cols">
+<div class="col">
+<p>About 20 photos per word, chosen by caption. No masks.</p>
+<div class="block">
+<h3>Object profile</h3>
+<p>Photos whose caption names the word: mean feature of its most attended regions (top 5%).</p>
+</div>
+<div class="block">
+<h3>False-activation centroids</h3>
+<p>Photos whose caption does not name the word: the regions it still attends to (top 1%). Those as close to the profile as the word’s own regions are dropped; the rest form 4 centroids.</p>
+</div>
+</div>
+<div class="tiles" style="width:752px;">
+<p class="label">Caption mentions “dog”: object profile (green)</p>
+<div class="tile-row">
+<div class="tile"><img src="/_blob/6e6e5edbe12cdbb054e2647d16efe52d" alt="Dogs by a stream, attended regions outlined in green"></div>
+<div class="tile"><img src="/_blob/0f25b59f552e293df2236e05e57ba648" alt="A black dog on a bed, attended regions outlined in green"></div>
+<div class="tile"><img src="/_blob/54308ab7751671cb6709005d9aaf664d" alt="Two women with dogs, dogs outlined in green"></div>
+</div>
+<p class="label">Caption does not mention “dog”: bear, sheep, cats (red)</p>
+<div class="tile-row">
+<div class="tile"><img src="/_blob/630a4684968342dfcce5bb692354140e" alt="A bear on a rocky hill, the word dog still attends to it, outlined in red"></div>
+<div class="tile"><img src="/_blob/2749128df02b2d82595db108762af39f" alt="Two sheep by a barn door, attended head outlined in red"></div>
+<div class="tile"><img src="/_blob/6ad162e223df553af1254c0c8ba656d5" alt="Two cats on a bed, attended regions outlined in red"></div>
+</div>
+</div>
+</div>
+<div class="pn"></div>
+<aside>Captions of the six photos. Top: “A group of dogs is playing by a stream”, “a black dog is laying on a bed”, “Two women that are standing together with dogs”. Bottom: “A black bears climbing on some rocky hill”, “Two sheep standing by an open barn door”, “Two cats are laying in a bed together”. The bottom row is what the model actually confuses with “dog”. Dropping regions that look like the object itself removes cases where the object is present but the caption does not name it (for example a wall that no caption mentions).</aside>
+</section>

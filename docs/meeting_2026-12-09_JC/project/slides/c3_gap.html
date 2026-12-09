@@ -1,0 +1,8 @@
+<section id="c3_gap">
+<h2>Where the gate gains less</h2>
+<p>On the 20 VOC classes the gate adds about 9 points; on the 60 other COCO classes, only 2.</p>
+<p>The room is there: a gate built from the ground truth would add 28 points on the other 60. Ours reaches 8% of that, against 50% on VOC.</p>
+<p>The reason: the other 60 are mostly small objects on or next to a larger one, such as a fork on a plate or a tie on a person. The word’s attention falls on that larger object, and the gate cannot tell it apart from background.</p>
+<div class="pn"></div>
+<aside>Numbers: gate gain +9.9 VOC val, +9.2 COCO VOC classes, +2.2 other 60. Oracle gate gain +19.9 / +25.0 / +28.0. Of the attention that misses the object, 35% lands on other annotated objects on the other 60, against 14% on VOC val. Gate value on other objects 0.39 vs background 0.34. Object size and profile geometry do not explain the gap. 21 of the 60 classes lose with the gate, among them cake, remote, orange, tie, spoon and fork. The competition fixes suppress the right object along with the competitor.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="gate">
+<h2>Gate and propagation</h2>
+<div class="block">
+<h3>Negative-contrast gate</h3>
+<p>Each pixel’s feature is compared with the object profile and with the nearest false-activation centroid; pixels closer to a false activation are suppressed. The gates of the 8×8 and 16×16 layers, where features are most semantic, are averaged into one gate.</p>
+</div>
+<div class="block">
+<h3>Re-seeded walk</h3>
+<p>A random walk on the sharpened self-attention of the last decoder block, started from the gated map, and re-seeded twice with its own thresholded output so the mask can grow where the seed was weak.</p>
+</div>
+<div class="block">
+<h3>Read-out</h3>
+<p>A standard guided filter, then a fixed threshold of 0.55. Off the shelf.</p>
+</div>
+<div class="pn"></div>
+<aside>The walk is inspired by NERVE’s but differs: it starts from the gated diffusion map, the transition matrix is the sharpened self-attention with no neighbourhood or entropy weighting, and it is re-seeded.</aside>
+</section>

@@ -1,0 +1,32 @@
+<section id="examples_real">
+<h2>Examples: real photos</h2>
+<div class="tiles">
+<div class="tile-row">
+<p class="label" style="width:200px;"></p>
+<p class="label" style="width:240px;">Photo</p>
+<p class="label" style="width:240px;">Cross-attention</p>
+<p class="label" style="width:240px;">After the gate</p>
+<p class="label" style="width:240px;">After the walk</p>
+<p class="label" style="width:240px;">Final mask</p>
+</div>
+<div class="tile-row">
+<p class="rowlabel">Word “car”</p>
+<div class="tile"><img src="/_blob/c4327151cb64ab7601bd350ce4dce58a" alt="Two people on a motorbike in front of a car"></div>
+<div class="tile"><img src="/_blob/9417c584711c10718c06cf9492855a57" alt="Cross-attention of car, spread over car and riders"></div>
+<div class="tile"><img src="/_blob/69543cdb6a9ca75d01404a88abad4fbe" alt="Gated attention, on the car"></div>
+<div class="tile"><img src="/_blob/898984468aff986e5af8f8a950667b67" alt="Walk output filling the car"></div>
+<div class="tile"><img src="/_blob/d702f24e4008e12ee3880437b8ff5230" alt="Final car mask, IoU 92"></div>
+</div>
+<div class="tile-row">
+<p class="rowlabel">Word “sofa”</p>
+<div class="tile"><img src="/_blob/ca86ca601e8ded0ae18c427bf6cd4ad5" alt="Living room with a sofa and a coffee table"></div>
+<div class="tile"><img src="/_blob/5a2b569d1441c541d2c589778c164819" alt="Cross-attention of sofa, also on the coffee table and floor"></div>
+<div class="tile"><img src="/_blob/d0d0fd7a66a0ef9ddc1959e55734ccaf" alt="Gated attention, on the sofa"></div>
+<div class="tile"><img src="/_blob/c687342d1ac09e4a4a5740d20b2dee7c" alt="Walk output filling the sofa"></div>
+<div class="tile"><img src="/_blob/14f0a9abfb19cc71fed8fce493f0fb81" alt="Final sofa mask, IoU 98"></div>
+</div>
+</div>
+<p class="note">IoU with the ground truth, in %, in the corner of each final mask.</p>
+<div class="pn"></div>
+<aside>The gate removes the riders from “car” and the coffee table and floor from “sofa”. The walk then fills the object.</aside>
+</section>

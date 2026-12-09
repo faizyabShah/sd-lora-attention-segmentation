@@ -1,0 +1,18 @@
+<section id="pipeline">
+<h2>Method in four steps</h2>
+<div class="tile-row">
+<div class="tile"><img src="/_blob/c4327151cb64ab7601bd350ce4dce58a" alt="Real photo of two people on a motorbike in front of a car"><p class="label">Photo, word “car”</p></div>
+<div class="tile"><img src="/_blob/9417c584711c10718c06cf9492855a57" alt="Cross-attention of the word car, spread over the car and the riders"><p class="label">1. Cross-attention</p></div>
+<div class="tile"><img src="/_blob/69543cdb6a9ca75d01404a88abad4fbe" alt="Attention after the gate, concentrated on the car"><p class="label">2. After the gate</p></div>
+<div class="tile"><img src="/_blob/898984468aff986e5af8f8a950667b67" alt="Map after the re-seeded walk, filling the car"><p class="label">3. After the walk</p></div>
+<div class="tile"><img src="/_blob/d702f24e4008e12ee3880437b8ff5230" alt="Final mask over the car, IoU 92"><p class="label">4. Final mask (IoU 92)</p></div>
+</div>
+<ol>
+<li><b>Seed:</b> the word’s cross-attention.</li>
+<li><b>Gate:</b> keep pixels that match the word’s object profile; suppress pixels that match its false activations.</li>
+<li><b>Walk:</b> spread the gated map over the object with a random walk on self-attention, re-seeded twice.</li>
+<li><b>Read-out:</b> edge-aware filter, fixed threshold 0.55.</li>
+</ol>
+<div class="pn"></div>
+<aside>Everything is label-free at inference. The profiles behind the gate are built once per word, from captioned photos (next slide).</aside>
+</section>

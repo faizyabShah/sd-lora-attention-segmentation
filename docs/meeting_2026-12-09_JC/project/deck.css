@@ -1,0 +1,54 @@
+:root {
+  --bg: #FFFFFF;
+  --ink: #111111;
+  --rule: #9A9A9A;
+}
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+section {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Inter', Arial, sans-serif;
+  padding: 128px 128px 160px;
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  counter-increment: page;
+}
+h1 { font-size: 72px; font-weight: 600; line-height: 1.15; margin: 0; }
+h2 { font-size: 56px; font-weight: 600; line-height: 1.15; margin: 0; }
+h3 { font-size: 34px; font-weight: 600; line-height: 1.3; margin: 0; }
+p { font-size: 34px; font-weight: 400; line-height: 1.4; margin: 0; }
+ul, ol { margin: 0; padding-left: 44px; font-size: 34px; line-height: 1.4; }
+li { font-size: 34px; margin: 0 0 12px 0; }
+.note { font-size: 24px; line-height: 1.4; }
+.pn { position: absolute; right: 128px; bottom: 64px; width: 200px; text-align: right; font-size: 24px; }
+.pn::after { content: counter(page); }
+
+/* tables: rules between rows only, no outer frame, no header fill */
+.tbl { display: flex; flex-direction: column; }
+.tr { display: flex; flex-direction: row; border-bottom: 1px solid var(--rule); }
+.tr.head { border-bottom: 2px solid var(--ink); }
+.tr.end { border-bottom: none; }
+.tr p { box-sizing: border-box; font-size: 28px; line-height: 1.3; padding: 10px 14px; }
+.tbl.sm .tr p { font-size: 26px; padding: 8px 14px; }
+.tr.head p { font-weight: 600; }
+.tr p.r { text-align: right; }
+.tr p.b { font-weight: 600; }
+
+/* image tiles: one size everywhere */
+.tiles { display: flex; flex-direction: column; gap: 24px; }
+.tile-row { display: flex; flex-direction: row; gap: 16px; align-items: flex-start; }
+.tile { display: flex; flex-direction: column; gap: 8px; width: 240px; }
+.tile img { width: 240px; height: 240px; object-fit: cover; }
+.label { font-size: 24px; line-height: 1.3; }
+.rowlabel { font-size: 24px; line-height: 1.3; width: 200px; padding-top: 96px; }
+
+/* two columns */
+.cols { display: flex; flex-direction: row; gap: 64px; align-items: flex-start; }
+.col { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+
+/* heading + text kept together */
+.block { display: flex; flex-direction: column; gap: 12px; }
+
+/* cover */
+.cover { justify-content: center; gap: 32px; }

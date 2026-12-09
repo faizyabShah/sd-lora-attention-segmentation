@@ -1,0 +1,18 @@
+<section id="c6_backbones">
+<h2>Other backbones, and GoCA (mIoU, %)</h2>
+<div class="tbl sm">
+<div class="tr head"><p style="width:14%;">Backbone</p><p style="width:16%;">Method</p><p class="r" style="width:14%;">VOC val</p><p class="r" style="width:14%;">COCO, VOC classes</p><p class="r" style="width:14%;">COCO, other 60</p><p class="r" style="width:14%;">VOC-Sim</p><p class="r" style="width:14%;">COCO-Cap</p></div>
+<div class="tr"><p style="width:14%;">SD 1.5</p><p style="width:16%;">no gate</p><p class="r" style="width:14%;">65.0</p><p class="r" style="width:14%;">50.8</p><p class="r" style="width:14%;">48.2</p><p class="r" style="width:14%;">70.7</p><p class="r" style="width:14%;">65.8</p></div>
+<div class="tr"><p style="width:14%;"></p><p class="b" style="width:16%;">NEGATE</p><p class="r b" style="width:14%;">74.9</p><p class="r b" style="width:14%;">60.0</p><p class="r b" style="width:14%;">50.5</p><p class="r b" style="width:14%;">79.8</p><p class="r b" style="width:14%;">73.5</p></div>
+<div class="tr"><p style="width:14%;"></p><p style="width:16%;">GoCA</p><p class="r" style="width:14%;">39.8</p><p class="r" style="width:14%;">27.8</p><p class="r" style="width:14%;">20.1</p><p class="r" style="width:14%;">66.8</p><p class="r" style="width:14%;">45.0</p></div>
+<div class="tr"><p style="width:14%;">SD 2.1</p><p style="width:16%;">no gate</p><p class="r" style="width:14%;">64.6</p><p class="r" style="width:14%;">52.8</p><p class="r" style="width:14%;">50.9</p><p class="r" style="width:14%;">69.8</p><p class="r" style="width:14%;">64.8</p></div>
+<div class="tr"><p style="width:14%;"></p><p class="b" style="width:16%;">NEGATE</p><p class="r b" style="width:14%;">71.1</p><p class="r b" style="width:14%;">58.6</p><p class="r b" style="width:14%;">52.1</p><p class="r b" style="width:14%;">75.6</p><p class="r b" style="width:14%;">70.0</p></div>
+<div class="tr"><p style="width:14%;"></p><p style="width:16%;">GoCA</p><p class="r" style="width:14%;">54.1</p><p class="r" style="width:14%;">39.3</p><p class="r" style="width:14%;">31.0</p><p class="r" style="width:14%;">71.0</p><p class="r" style="width:14%;">54.0</p></div>
+<div class="tr"><p style="width:14%;">SDXL</p><p style="width:16%;">no gate</p><p class="r" style="width:14%;">55.0</p><p class="r" style="width:14%;">40.9</p><p class="r" style="width:14%;">37.8</p><p class="r" style="width:14%;">68.7</p><p class="r" style="width:14%;">54.7</p></div>
+<div class="tr"><p style="width:14%;"></p><p class="b" style="width:16%;">NEGATE</p><p class="r b" style="width:14%;">64.9</p><p class="r b" style="width:14%;">50.5</p><p class="r b" style="width:14%;">42.7</p><p class="r" style="width:14%;">78.4</p><p class="r b" style="width:14%;">66.7</p></div>
+<div class="tr end"><p style="width:14%;"></p><p style="width:16%;">GoCA</p><p class="r" style="width:14%;">57.6</p><p class="r" style="width:14%;">41.0</p><p class="r" style="width:14%;">32.9</p><p class="r b" style="width:14%;">78.6</p><p class="r" style="width:14%;">60.4</p></div>
+</div>
+<p class="note">Bold: ours, and the best value per backbone. Generated sets processed as photos, so SD 1.5 differs from the main table. GoCA at 0.5. Earlier gate.</p>
+<div class="pn"></div>
+<aside>The gate helps on every backbone and every set; GoCA is below NEGATE everywhere except SDXL VOC-Sim, where they tie. Gate gain on the generated sets: SD 1.5 +9.1 / +7.7, SD 2.1 +5.8 / +5.2, SDXL +9.7 / +11.9. Each backbone has its own settings, chosen on development photos. On SDXL the gate multiplies the averaged seed once instead of each layer. At threshold 0.55 GoCA changes by −1.7 to +3.6.</aside>
+</section>

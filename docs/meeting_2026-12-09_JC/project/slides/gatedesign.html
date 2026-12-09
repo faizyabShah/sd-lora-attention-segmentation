@@ -1,0 +1,28 @@
+<section id="gatedesign">
+<h2>Which negatives, and how many</h2>
+<div class="cols">
+<div class="col">
+<div class="tbl">
+<div class="tr head"><p style="width:40%;">Negatives</p><p class="r" style="width:20%;">VOC val</p><p class="r" style="width:20%;">COCO, VOC classes</p><p class="r" style="width:20%;">COCO, other 60</p></div>
+<div class="tr"><p style="width:40%;">no gate</p><p class="r" style="width:20%;">65.0</p><p class="r" style="width:20%;">50.8</p><p class="r" style="width:20%;">48.2</p></div>
+<div class="tr"><p style="width:40%;">none, profile only</p><p class="r" style="width:20%;">69.3</p><p class="r" style="width:20%;">56.5</p><p class="r" style="width:20%;">50.3</p></div>
+<div class="tr"><p style="width:40%;">background of own photos</p><p class="r" style="width:20%;">68.6</p><p class="r" style="width:20%;">54.2</p><p class="r" style="width:20%;">49.0</p></div>
+<div class="tr end"><p class="b" style="width:40%;">false activations (ours)</p><p class="r b" style="width:20%;">74.9</p><p class="r b" style="width:20%;">60.0</p><p class="r b" style="width:20%;">50.5</p></div>
+</div>
+</div>
+<div class="col">
+<div class="tbl">
+<div class="tr head"><p style="width:28%;">Centroids</p><p class="r" style="width:24%;">VOC val</p><p class="r" style="width:24%;">COCO, VOC classes</p><p class="r" style="width:24%;">COCO, other 60</p></div>
+<div class="tr"><p style="width:28%;">1</p><p class="r" style="width:24%;">72.2</p><p class="r" style="width:24%;">58.0</p><p class="r" style="width:24%;">49.6</p></div>
+<div class="tr"><p style="width:28%;">2</p><p class="r" style="width:24%;">73.7</p><p class="r" style="width:24%;">58.8</p><p class="r" style="width:24%;">50.0</p></div>
+<div class="tr"><p class="b" style="width:28%;">4 (ours)</p><p class="r b" style="width:24%;">74.9</p><p class="r b" style="width:24%;">60.0</p><p class="r b" style="width:24%;">50.5</p></div>
+<div class="tr"><p style="width:28%;">8</p><p class="r" style="width:24%;">74.6</p><p class="r b" style="width:24%;">60.4</p><p class="r b" style="width:24%;">51.0</p></div>
+<div class="tr end"><p style="width:28%;">16</p><p class="r" style="width:24%;">74.0</p><p class="r" style="width:24%;">59.9</p><p class="r" style="width:24%;">50.9</p></div>
+</div>
+</div>
+</div>
+<p>False activations add 5.6 and 3.5 points over the profile alone; background negatives, as in OVDiff, are worse than none. Anything from 3 to 8 centroids works.</p>
+<p class="note">mIoU, %. Same photos, walk, filter and threshold in every row; measured with the earlier gate.</p>
+<div class="pn"></div>
+<aside>On the other 60 COCO classes the negatives add little (+0.2 over the profile alone); the slide on where the gate gains less explains why.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="c3_plugin">
+<h2>The gate inside other methods (mIoU, %)</h2>
+<div class="tbl">
+<div class="tr head"><p style="width:40%;">Pipeline</p><p class="r" style="width:20%;">VOC</p><p class="r" style="width:20%;">Context</p><p class="r" style="width:20%;">COCO-Object</p></div>
+<div class="tr"><p style="width:40%;">DiffSegmenter, gated</p><p class="r" style="width:20%;">65.8 → <b>68.8</b></p><p class="r" style="width:20%;">43.3 → <b>47.5</b></p><p class="r" style="width:20%;">50.0 → <b>52.8</b></p></div>
+<div class="tr"><p style="width:40%;">iSeg, gated</p><p class="r" style="width:20%;">70.5 → <b>71.7</b></p><p class="r" style="width:20%;">40.1 → <b>41.6</b></p><p class="r" style="width:20%;">47.6 → <b>48.4</b></p></div>
+<div class="tr"><p style="width:40%;">NERVE × our gate</p><p class="r b" style="width:20%;"><span style="font-weight:400">75.0</span> → 78.2</p><p class="r b" style="width:20%;"><span style="font-weight:400">50.1</span> → 51.2</p><p class="r" style="width:20%;">50.2 → <b>50.8</b></p></div>
+<div class="tr"><p style="width:40%;">Our gated map, NERVE’s walk</p><p class="r" style="width:20%;">72.4</p><p class="r" style="width:20%;">45.6</p><p class="r" style="width:20%;">51.1</p></div>
+<div class="tr end"><p class="b" style="width:40%;">Our gated map, our walk</p><p class="r b" style="width:20%;">74.9</p><p class="r b" style="width:20%;">47.2</p><p class="r b" style="width:20%;">52.8</p></div>
+</div>
+<ul>
+<li>The gate helps all three pipelines.</li>
+<li>Our walk beats NERVE’s walk from the same map by 1.7 to 2.5; the gate gains the same under both.</li>
+</ul>
+<div class="pn"></div>
+<aside>For NERVE, the gated CLIP map is rescaled to the original map’s maximum, so only its shape changes; without that, multiplying lowers the class’s map against the other classes and scores drop (VOC 72.1, Context 43.1, COCO-Object 40.3). iSeg gains less partly because its tagger decides which classes are segmented, so the gate cannot act on 23% to 51% of the items. The last two rows use the earlier gate. Gate gain on VOC: +9.6 under NERVE’s walk, +9.9 under ours.</aside>
+</section>

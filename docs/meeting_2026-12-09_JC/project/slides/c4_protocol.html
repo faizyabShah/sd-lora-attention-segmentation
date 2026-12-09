@@ -1,0 +1,28 @@
+<section id="c4_protocol">
+<h2>Protocol</h2>
+<div class="cols">
+<div class="col">
+<div class="block">
+<h3>“Class word given”</h3>
+<p>An item is an (image, class) pair, the class covering at least 1% of the image. The method gets the image and the word only, and outputs a binary mask.</p>
+</div>
+<div class="block">
+<h3>mIoU</h3>
+<p>Per class, intersection and union summed over its items; then the mean over classes.<br></p>
+</div>
+</div>
+<div class="col">
+<div class="block">
+<h3>Thresholds</h3>
+<p>Ours: 0.55, fixed earlier on VOC-Sim. Baselines: as released (label map, or the release threshold).</p>
+</div>
+<div class="block">
+<h3>Where settings were chosen</h3>
+<p>t = 100, layers, gate: VOC train photos and VOC-Sim; the other 60 COCO classes never.</p>
+</div>
+</div>
+</div>
+<p class="note">Check: the best single threshold lies between 0.525 and 0.575 on every real set, within 0.05 points of 0.55.</p>
+<div class="pn"></div>
+<aside>Release thresholds: DAAM and OVAM 0.4, DiffSegmenter 0.5. Label-map methods (CLIP methods, NERVE, iSeg, OVDiff) segment over all class names of the set. Every experiment was specified and committed before it was scored.</aside>
+</section>

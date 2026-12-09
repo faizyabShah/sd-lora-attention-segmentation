@@ -1,0 +1,28 @@
+<section id="res_real">
+<h2>Results: real photos (mIoU, %)</h2>
+<div class="cols">
+<div class="tbl sm" style="width:700px;">
+<div class="tr head"><p style="width:37%;">Method</p><p class="r" style="width:21%;">VOC</p><p class="r" style="width:21%;">Context</p><p class="r" style="width:21%;">COCO-Object</p></div>
+<div class="tr"><p style="width:37%;">DAAM</p><p class="r" style="width:21%;">41.7</p><p class="r" style="width:21%;">23.4</p><p class="r" style="width:21%;">35.3</p></div>
+<div class="tr"><p style="width:37%;">OVAM</p><p class="r" style="width:21%;">46.0</p><p class="r" style="width:21%;">26.0</p><p class="r" style="width:21%;">30.9</p></div>
+<div class="tr"><p style="width:37%;">DiffSegmenter</p><p class="r" style="width:21%;">65.8</p><p class="r" style="width:21%;">43.3</p><p class="r" style="width:21%;">50.0</p></div>
+<div class="tr"><p style="width:37%;">iSeg</p><p class="r" style="width:21%;">70.5</p><p class="r" style="width:21%;">40.1</p><p class="r" style="width:21%;">47.6</p></div>
+<div class="tr"><p style="width:37%;">SCLIP</p><p class="r" style="width:21%;">62.9</p><p class="r" style="width:21%;">41.0</p><p class="r" style="width:21%;">41.1</p></div>
+<div class="tr"><p style="width:37%;">NACLIP</p><p class="r" style="width:21%;">67.7</p><p class="r" style="width:21%;">47.0</p><p class="r" style="width:21%;">44.4</p></div>
+<div class="tr"><p style="width:37%;">OVDiff</p><p class="r" style="width:21%;">70.0</p><p class="r" style="width:21%;">36.6</p><p class="r" style="width:21%;">46.5</p></div>
+<div class="tr"><p style="width:37%;">NERVE</p><p class="r b" style="width:21%;">75.0</p><p class="r b" style="width:21%;">50.1</p><p class="r" style="width:21%;">50.2</p></div>
+<div class="tr end"><p class="b" style="width:37%;">NEGATE</p><p class="r b" style="width:21%;">74.8</p><p class="r b" style="width:21%;">49.7</p><p class="r b" style="width:21%;">52.9</p></div>
+</div>
+<ul style="flex:1;">
+<li><b>DAAM, OVAM, DiffSegmenter:</b> the word’s diffusion attention.</li>
+<li><b>iSeg:</b> a tagger first picks the classes in the photo.</li>
+<li><b>SCLIP, NACLIP:</b> CLIP matches pixels to all class names.</li>
+<li><b>OVDiff:</b> generated reference images per class.</li>
+<li><b>NERVE:</b> a CLIP map, then a walk on diffusion self-attention.</li>
+<li><b>NEGATE:</b> diffusion attention and 20 captioned photos per word.</li>
+</ul>
+</div>
+<p class="note">Every method re-run by us, as released, on the same photos. NEGATE vs NERVE: −0.2 VOC, −0.4 Context, +2.7 COCO-Object.</p>
+<div class="pn"></div>
+<aside>Methods that output a label map segment over all class names of the dataset; the item’s mask is the pixels labelled with its class. Score-map methods use their release threshold.</aside>
+</section>

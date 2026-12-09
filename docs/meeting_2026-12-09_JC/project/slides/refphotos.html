@@ -1,0 +1,23 @@
+<section id="refphotos">
+<h2>Where the reference photos come from</h2>
+<div class="cols">
+<div class="col">
+<p>COCO train2017: a photo is used for a word if one of its five captions names the word. 20 photos per word, and 480 photos whose captions do not name it.</p>
+<p>The same COCO train photos give the profiles for every test set: VOC, Context and COCO.</p>
+<p>None of them is a test photo. COCO is tested on val2017, a separate split, and VOC and Context photos come from a different dataset.</p>
+</div>
+<div class="col">
+<div class="tbl">
+<div class="tr head"><p style="width:40%;">Photos per word</p><p class="r" style="width:30%;">COCO, VOC classes</p><p class="r" style="width:30%;">COCO, other 60</p></div>
+<div class="tr"><p style="width:40%;">no gate</p><p class="r" style="width:30%;">50.8</p><p class="r" style="width:30%;">48.2</p></div>
+<div class="tr"><p style="width:40%;">5</p><p class="r" style="width:30%;">59.0</p><p class="r" style="width:30%;">49.9</p></div>
+<div class="tr"><p class="b" style="width:40%;">20 (ours)</p><p class="r b" style="width:30%;">60.0</p><p class="r b" style="width:30%;">50.5</p></div>
+<div class="tr end"><p style="width:40%;">100</p><p class="r b" style="width:30%;">60.4</p><p class="r b" style="width:30%;">50.5</p></div>
+</div>
+<p>5 photos already give about 90% of the gain.</p>
+</div>
+</div>
+<p class="note">mIoU, %. On the generated sets, each half of a set uses profiles from the other half. Table measured with the earlier gate.</p>
+<div class="pn"></div>
+<aside>The rules matching words to captions were written before any capture: whole word, optional plural (“bear” excludes “teddy bear”). The 480 negative photos are drawn from the other words’ photo sets, minus any whose captions name the word. 100 photos add at most 0.4 over 20.</aside>
+</section>

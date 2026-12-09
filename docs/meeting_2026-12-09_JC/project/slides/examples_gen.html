@@ -1,0 +1,32 @@
+<section id="examples_gen">
+<h2>Examples: generated images</h2>
+<div class="tiles">
+<div class="tile-row">
+<p class="label" style="width:200px;"></p>
+<p class="label" style="width:240px;">Image</p>
+<p class="label" style="width:240px;">Cross-attention</p>
+<p class="label" style="width:240px;">After the gate</p>
+<p class="label" style="width:240px;">After the walk</p>
+<p class="label" style="width:240px;">Final mask</p>
+</div>
+<div class="tile-row">
+<p class="rowlabel">Word “person”</p>
+<div class="tile"><img src="/_blob/823a434b1e6653003bc9bcd765ea1af2" alt="Generated image of a man eating pastry in front of a pastry wall"></div>
+<div class="tile"><img src="/_blob/35cfbe238f45e805c459c9f5fee9387e" alt="Cross-attention of person, also on the pastry background"></div>
+<div class="tile"><img src="/_blob/8edbb3ce9417d52917e4b6d1254b7132" alt="Gated attention, on the man"></div>
+<div class="tile"><img src="/_blob/865453b0ddeeb786a678218701be69a3" alt="Walk output filling the man"></div>
+<div class="tile"><img src="/_blob/cfeac876481c73e2b8a9d0963c8a159e" alt="Final person mask, IoU 89"></div>
+</div>
+<div class="tile-row">
+<p class="rowlabel">Word “sofa”</p>
+<div class="tile"><img src="/_blob/35d21f09c06010306b7a0f2d578f4b81" alt="Generated image of a sofa in front of bookshelves"></div>
+<div class="tile"><img src="/_blob/b1a4259488909fe137a386c1b7275f10" alt="Cross-attention of sofa, also on the bookshelves"></div>
+<div class="tile"><img src="/_blob/d41bf2f21afa2e5196cd80574c128e41" alt="Gated attention, on the sofa"></div>
+<div class="tile"><img src="/_blob/54e63ca089c1b2dc75d97cf536066b07" alt="Walk output filling the sofa"></div>
+<div class="tile"><img src="/_blob/f208aba57c56a1ad38a158d9d5a396e4" alt="Final sofa mask, IoU 96"></div>
+</div>
+</div>
+<p class="note">IoU with the ground truth, in %, in the corner of each final mask.</p>
+<div class="pn"></div>
+<aside>The gate suppresses the pastry background for “person” and the bookshelves for “sofa”.</aside>
+</section>

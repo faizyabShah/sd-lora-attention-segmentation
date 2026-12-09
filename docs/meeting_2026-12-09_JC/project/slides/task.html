@@ -1,0 +1,12 @@
+<section id="task">
+<h2>Task and idea</h2>
+<ul>
+<li><b>Task.</b> Given an image and a class word, segment that word’s object.&nbsp;</li>
+<li><b>Seed.</b> One pass of Stable Diffusion 1.5 on the noised photo (t = 100) with the prompt “A photograph of a ⟨word⟩”. The word’s cross-attention is the starting map.</li>
+<li><b>Problem.</b> The word also attends to objects where it is absent: things that co-occur with it or look like it.</li>
+<li><b>Idea.</b> Learn, for each word, what these false activations look like, and suppress them before the map is propagated.</li>
+</ul>
+<p>Since the last draft: the self-attention hierarchy helped only on the generated VOC set, not on real photos or other backbones. The new method is built around the gate.</p>
+<div class="pn"></div>
+<aside>The cross-attention weighting by self-attention comes from GoCA. What is new is the gate built from false activations.</aside>
+</section>

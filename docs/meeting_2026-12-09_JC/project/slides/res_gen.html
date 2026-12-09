@@ -1,0 +1,18 @@
+<section id="res_gen">
+<h2>Results: generated benchmarks (mIoU, %)</h2>
+<div class="tbl sm">
+<div class="tr head"><p style="width:32%;">Method</p><p style="width:16%;">Numbers</p><p style="width:28%;">Extra data</p><p class="r" style="width:12%;">VOC-Sim</p><p class="r" style="width:12%;">COCO-Cap</p></div>
+<div class="tr"><p style="width:32%;">DAAM</p><p style="width:16%;">published</p><p style="width:28%;">none</p><p class="r" style="width:12%;">66.2</p><p class="r" style="width:12%;">48.4</p></div>
+<div class="tr"><p style="width:32%;">OVAM</p><p style="width:16%;">published</p><p style="width:28%;">none</p><p class="r" style="width:12%;">70.4</p><p class="r" style="width:12%;">58.2</p></div>
+<div class="tr"><p style="width:32%;">DatasetDM</p><p style="width:16%;">published</p><p style="width:28%;">trained on masks</p><p class="r" style="width:12%;">80.3</p><p class="r" style="width:12%;">59.3</p></div>
+<div class="tr"><p style="width:32%;">OVAM, optimised token</p><p style="width:16%;">published</p><p style="width:28%;">1 mask per class</p><p class="r" style="width:12%;">82.5</p><p class="r" style="width:12%;">69.2</p></div>
+<div class="tr"><p style="width:32%;">SCLIP</p><p style="width:16%;">re-run</p><p style="width:28%;">none</p><p class="r" style="width:12%;">71.9</p><p class="r" style="width:12%;">58.3</p></div>
+<div class="tr"><p style="width:32%;">NERVE</p><p style="width:16%;">re-run</p><p style="width:28%;">none</p><p class="r" style="width:12%;">80.5</p><p class="r" style="width:12%;">70.2</p></div>
+<div class="tr"><p style="width:32%;">Ours without the gate</p><p style="width:16%;">re-run</p><p style="width:28%;">none</p><p class="r" style="width:12%;">77.9</p><p class="r" style="width:12%;">67.8</p></div>
+<div class="tr"><p class="b" style="width:32%;">NEGATE</p><p class="b" style="width:16%;">re-run</p><p class="b" style="width:28%;">20 captioned photos per word</p><p class="r b" style="width:12%;">81.3</p><p class="r b" style="width:12%;">74.6</p></div>
+<div class="tr end"><p class="b" style="width:32%;">NEGATE, OVAM token</p><p class="b" style="width:16%;">re-run</p><p class="b" style="width:28%;">photos + 1 mask per class</p><p class="r b" style="width:12%;">84.9</p><p class="r b" style="width:12%;">75.7</p></div>
+</div>
+<p class="note">Re-run rows: same regenerated images. “Without the gate”: walk and filter on the ungated map. Token row: earlier gate.</p>
+<div class="pn"></div>
+<aside>NEGATE is best among methods without masks on both sets; the gate adds +3.4 and +6.8 over the same pipeline without it. With OVAM’s optimised token: token instead of word +3.7 on VOC-Sim and +1.3 on COCO-Cap (interval includes zero); the gate adds nothing on top of the token on VOC-Sim (−0.4) but +5.7 on COCO-Cap. The token needs one annotated mask per class, so it is a separate setting.</aside>
+</section>

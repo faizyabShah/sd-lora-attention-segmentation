@@ -1,0 +1,18 @@
+<section id="c6_sdxl">
+<h2>Why SDXL is lower: the seed</h2>
+<div class="tbl">
+<div class="tr head"><p style="width:28%;">Seed from</p><p style="width:27%;">Walk graph from</p><p class="r" style="width:15%;">VOC val</p><p class="r" style="width:15%;">COCO-Object</p><p class="r" style="width:15%;">COCO-Cap</p></div>
+<div class="tr"><p class="b" style="width:28%;">SD 1.5</p><p class="b" style="width:27%;">SD 1.5</p><p class="r b" style="width:15%;">65.0</p><p class="r b" style="width:15%;">48.9</p><p class="r b" style="width:15%;">65.8</p></div>
+<div class="tr"><p style="width:28%;">SDXL</p><p style="width:27%;">SD 1.5</p><p class="r" style="width:15%;">56.9</p><p class="r" style="width:15%;">39.0</p><p class="r" style="width:15%;">56.2</p></div>
+<div class="tr"><p style="width:28%;">SD 1.5</p><p style="width:27%;">SDXL</p><p class="r" style="width:15%;">63.2</p><p class="r" style="width:15%;">48.6</p><p class="r" style="width:15%;">65.5</p></div>
+<div class="tr end"><p style="width:28%;">SDXL</p><p style="width:27%;">SDXL</p><p class="r" style="width:15%;">55.0</p><p class="r" style="width:15%;">38.6</p><p class="r" style="width:15%;">54.7</p></div>
+</div>
+<ul>
+<li>SDXL’s cross-attention seed costs 8 to 10 points on the same graph; its graph costs at most 2.</li>
+<li>The threshold explains at most 1 point.</li>
+<li>The attention is not weak: the word gets 10× more mass, but less of it lands on the object.</li>
+</ul>
+<p class="note">mIoU, %, no gate; every seed walked on every graph in one capture per graph.</p>
+<div class="pn"></div>
+<aside>Seed ranking of object versus rest (AUROC): SDXL 0.91 vs SD 1.5 0.93 on VOC val, 0.89 vs 0.93 on COCO-Object. With the gate the same pattern holds. On VOC-Sim the seeds are close (−1.0, interval includes 0).</aside>
+</section>
