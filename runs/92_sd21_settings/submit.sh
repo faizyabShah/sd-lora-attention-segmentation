@@ -3,8 +3,8 @@
 set -eo pipefail
 cd /home/shafa/sd-lora-attention-segmentation
 T='source /home/shafa/sg_comp/tmp/r52/env.sh'; P='python scripts/jc_sd92.py'; L=/home/shafa/sg_comp/tmp/r92
-G="-p gpu --gres=gpu:1 -c 4 --mem 64G -t 1-00:00:00 --exclude neumann,euclid -n 1 --chdir $PWD"
-C="-p cpu -c 16 --mem 64G -t 1-00:00:00 -n 1 --chdir $PWD"
+G="-p gpu --gres=gpu:1 -c 4 --mem 64G -t 11:30:00 --exclude neumann,euclid -n 1 --chdir $PWD"
+C="-p cpu -c 16 --mem 64G -t 11:30:00 -n 1 --chdir $PWD"
 sb() { local dep=$1 name=$2 res=$3; shift 3; sbatch --parsable $res ${dep:+-d afterok:$dep} -J $name -o $L/${name}_%j.log --wrap "$T && $*"; }
 join() { local IFS=:; echo "$*"; }
 IT=$(sb "" r92items "$C" "$P items"); echo items $IT
