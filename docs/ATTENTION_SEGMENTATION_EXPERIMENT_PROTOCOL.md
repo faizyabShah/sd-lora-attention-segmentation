@@ -8488,3 +8488,46 @@ Small objects lose the most, by −0.10 to −0.23.
 - **Comparator use:** BRACE can still appear as a prior-work or comparator row, labelled as unpaired where the capture differs.
 - **What this changes:** paper 2's framing only.
 - **What it does not change:** BRACE stays frozen, and its earlier results and the Section 135 record stand.
+
+### 144. Paper 2 method on SD 1.5 = run 94 settings (Faiz; recorded by Claude; 16 December 2026)
+
+After run 94, the owner adopts SD 1.5's run 94 settings as the paper 2 method. They replace the section 142/143 settings.
+
+**What changes from the paper settings:**
+- **Gate features:** each attention head is unit-normalised (run 93).
+- **Negatives:** the F filter is applied, with p5q1F (run 90/93).
+- **Gate source:** the 8×8 mid block plus the 16×16 up_blocks.1 modules; the 16×16 encoder modules are dropped (run 94).
+- **Walk:** temperature 0.8 and decay 0.8, instead of 0.6 and 0.9 (run 93).
+
+**What does not change:**
+- Seed: t100, r8-16-64.
+- Gain 4, γ 1.
+- Re-seeding twice, then the guided filter at 0.55.
+
+**Code:** `jc_sd94` arm `t100|r8-16-64|8+up16|mk4|tg100|k4|g1|tau0.8|a0.8` (fits in `/home/shafa/sg_comp/jc_sd94/sd15`, run 93 head fits at t100).
+
+**Evidence:**
+- Chosen on dev93/dev94. These are fresh VOC, COCO and Context train photos, plus COCO train photos of 30 of the 60 extra COCO classes (owner yes, 15 December 2026).
+- In run 94 the SD 1.5 search was the control arm, so the result is descriptive rather than registered.
+- Scored once on the test sets.
+
+| Run 94 − paper settings (NEGATE) | Difference [95%] |
+|---|---|
+| VOC | +0.004 [−0.001, +0.010] |
+| Context | +0.036 [+0.033, +0.039] |
+| COCO-Object | +0.004 [−0.000, +0.009] |
+| COCO, 30 held-out classes | −0.006 [−0.015, +0.004] |
+| VOC-Sim | +0.013 [+0.003, +0.023] |
+| COCO-Cap | +0.003 [−0.005, +0.011] |
+
+The ungated maps are unchanged.
+
+**Owner's position on disclosure:** the paper does not yet need to describe how these settings were chosen. The owner considers the dev data diverse enough and the gain consistent enough.
+
+**Record kept here:** the settings were selected on train-split photos. Test sets were used only once, for the final scoring. The 30 held-out COCO classes were never developed on.
+
+**What this changes:** paper 2's SD 1.5 numbers. Every table built with the section 142 settings must be regenerated before the paper quotes the new method.
+
+**What it does not change:**
+- SD 2.1 still trails, against both the paper settings and the run 94 settings (runs 93 and 94 FAILED).
+- BRACE stays frozen.
