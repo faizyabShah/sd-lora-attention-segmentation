@@ -51,7 +51,7 @@ TAUS, ALPHAS = (0.4, 0.6, 0.8, 1.0), (0.8, 0.9, 0.95)
 GCAND = (1, 4, 7, 10, 13, 16, 19, 22)                    # gate candidate blocks (profiles stored only for these)
 GATEB = {"e": (1, 4, 7), "m": (10, 13, 16), "l": (19, 22), "em": (1, 4, 7, 10, 13, 16), "ml": (10, 13, 16, 19, 22), "all": GCAND}
 GAINS, GAMMAS = (2.0, 4.0, 8.0), (0.5, 1.0, 2.0)
-NEGCAP = 8                                               # absent words per profile photo (seeded sample)
+NEGCAP = int(os.environ.get("SD35_NEGCAP", 8))                                              # absent words per profile photo (seeded sample)
 FITS = ("p5q1N", "p5q1F")
 FEATS = ("raw", "head")
 THRS = S92.THRS
@@ -144,8 +144,12 @@ def make_proc(i, rec):
 def load():
     import torch
     from diffusers import StableDiffusion3Pipeline
-    pipe = StableDiffusion3Pipeline.from_pretrained(model_path(), torch_dtype=torch.float16).to("cuda")
-    pipe.vae.to(torch.float32)
+    torch.set_grad_enabled(False)                                # inference only (cached prompt embeddings must not hold graphs)
+    # text encoders are not kept on the GPU (16 GB V100s): prompts come from the on-disk embedding cache (emb), and on a miss
+    # the encoders are loaded once (GPU if >= 30 GB, else CPU fp32)
+    pipe = StableDiffusion3Pipeline.from_pretrained(model_path(), text_encoder=None, text_encoder_2=None, text_encoder_3=None,
+                                                    torch_dtype=torch.float16)
+    pipe.transformer.to("cuda"); pipe.vae.to("cuda", torch.float32); pipe._enc_dev = None
     pipe.set_progress_bar_config(disable=True)
     rec = Rec(); T = pipe.transformer
     assert len(T.transformer_blocks) == NB and T.config.num_attention_heads == NH and T.config.attention_head_dim == HD
@@ -163,17 +167,66 @@ def token_idx(tok, prompt, prefix):
     return idx
 
 
+EMB = CACHE / "jc_sd35_emb"                                  # shared by smoke and full runs (deterministic)
+
+
+def _encoders(pipe):
+    import torch
+    from transformers import CLIPTextModelWithProjection, T5EncoderModel
+    if pipe._enc_dev is None:
+        big = torch.cuda.get_device_properties(0).total_memory >= 30e9
+        dev, dt = ("cuda", torch.float16) if big else ("cpu", torch.float32)
+        mp = model_path()
+        pipe.text_encoder = CLIPTextModelWithProjection.from_pretrained(mp, subfolder="text_encoder", torch_dtype=dt).to(dev)
+        pipe.text_encoder_2 = CLIPTextModelWithProjection.from_pretrained(mp, subfolder="text_encoder_2", torch_dtype=dt).to(dev)
+        pipe.text_encoder_3 = T5EncoderModel.from_pretrained(mp, subfolder="text_encoder_3", torch_dtype=dt).to(dev)
+        pipe._enc_dev = dev
+        print(f"[sd35] text encoders loaded on {dev}", flush=True)
+    return pipe._enc_dev
+
+
 def embed(pipe, word):
     """prompt embeddings [1, 154, 4096], pooled [1, 2048], and the word's token positions (CLIP part 0..76, T5 part 77..153)."""
+    import hashlib
     import torch
     if word not in pipe._emb:
-        prompt = f"{PREFIX} {word}"
-        pe, _, pooled, _ = pipe.encode_prompt(prompt=prompt, prompt_2=None, prompt_3=None, device="cuda", num_images_per_prompt=1,
-                                              do_classifier_free_guidance=False, max_sequence_length=MAXLEN)
-        assert pe.shape[1] == 2 * MAXLEN, pe.shape
-        ic = token_idx(pipe.tokenizer, prompt, PREFIX); i5 = [MAXLEN + j for j in token_idx(pipe.tokenizer_3, prompt, PREFIX)]
-        pipe._emb[word] = (pe.half(), pooled.half(), {"clip": ic, "t5": i5, "both": ic + i5})
+        f = EMB / (hashlib.md5(word.encode()).hexdigest() + ".pt")
+        if f.exists():
+            z = torch.load(f, weights_only=False); assert z["word"] == word
+        else:
+            prompt = f"{PREFIX} {word}"; dev = _encoders(pipe)
+            pe, _, pooled, _ = pipe.encode_prompt(prompt=prompt, prompt_2=None, prompt_3=None, device=dev, num_images_per_prompt=1,
+                                                  do_classifier_free_guidance=False, max_sequence_length=MAXLEN)
+            assert pe.shape[1] == 2 * MAXLEN, pe.shape
+            ic = token_idx(pipe.tokenizer, prompt, PREFIX); i5 = [MAXLEN + j for j in token_idx(pipe.tokenizer_3, prompt, PREFIX)]
+            z = {"word": word, "pe": pe.half().cpu(), "pooled": pooled.half().cpu(), "idx": {"clip": ic, "t5": i5, "both": ic + i5}}
+            EMB.mkdir(parents=True, exist_ok=True); tmp = f.with_name(f.stem + f".{os.getpid()}.tmp"); torch.save(z, tmp); os.replace(tmp, f)
+        pipe._emb[word] = (z["pe"].cuda(), z["pooled"].cuda(), z["idx"])
     return pipe._emb[word]
+
+
+def emb(a):
+    """fill the embedding cache with every word dev94, the evaluation sets and the profile photos can ask for."""
+    import jc_ov42 as O, jc_ours44 as O44
+    import jc_realvoc as R
+    from jc_real44 import VOC20
+    Wm = R.word_map(); words = set()
+    words |= {O44.keyword({"coco60d": "coco"}.get(x["col"], x["col"]), x["name"], Wm)[1] for x in json.loads((W94 / "dev94" / "items.json").read_text())}
+    for src in ("voc", "coco", "context"):
+        words |= {O44.keyword(src, x["cls"], Wm)[1] for x in S92.eval_items(argparse.Namespace(src=src, shard=0, num_shards=1, limit=0))}
+    words |= {O44.keyword("voc", c, Wm)[1] for c in VOC20}
+    pw = lambda w: w if w in O44.SYN44 else O.pword(w, Wm)
+    for x in json.loads((S92.W90 / "jobs.json").read_text()):
+        words |= {pw(x["own"])} | {pw(v) for v in x["neg42"] + x["neg44"]}
+    import torch
+    from diffusers import StableDiffusion3Pipeline
+    torch.set_grad_enabled(False)
+    pipe = StableDiffusion3Pipeline.from_pretrained(model_path(), text_encoder=None, text_encoder_2=None, text_encoder_3=None,
+                                                    torch_dtype=torch.float16)
+    pipe._enc_dev = None; pipe._emb = {}
+    for i, w in enumerate(sorted(words)):
+        embed(pipe, w); pipe._emb.clear()
+    print(f"[sd35:emb] {len(words)} words cached in {EMB}", flush=True)
 
 
 def latent(pipe, img_u8, res):
@@ -597,7 +650,7 @@ def report(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
-    for c in ("dev", "score", "select", "prof", "fit", "eval", "report"):
+    for c in ("emb", "dev", "score", "select", "prof", "fit", "eval", "report"):
         p = sp.add_parser(c); p.add_argument("--stage", type=int, default=1); p.add_argument("--blocks", default=",".join(map(str, GCAND)))
         p.add_argument("--src", choices=["voc", "context", "coco", "gvoc", "gcoco"], default="voc")
         p.add_argument("--shard", type=int, default=0); p.add_argument("--num-shards", type=int, default=1)
@@ -605,4 +658,4 @@ if __name__ == "__main__":
         p.add_argument("--boot", type=int, default=2000); p.add_argument("--tag", default="")
         p.add_argument("--smoke", action="store_true")
     a = ap.parse_args()
-    {"dev": dev, "score": score, "select": select, "prof": prof, "fit": fit, "eval": eval_, "report": report}[a.cmd](a)
+    {"emb": emb, "dev": dev, "score": score, "select": select, "prof": prof, "fit": fit, "eval": eval_, "report": report}[a.cmd](a)
