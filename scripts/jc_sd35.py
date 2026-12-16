@@ -39,6 +39,7 @@ CACHE = Path("/home/shafa/sg_comp")
 W = Path(os.environ.get("SD35_WORK", str(CACHE / "jc_sd35")))
 OUT = ROOT / os.environ.get("SD35_OUT", "runs/95_sd35")
 MODEL_ID = "stabilityai/stable-diffusion-3.5-medium"
+RUN = os.environ.get("SD35_RUN", "95")                      # run number in report titles
 W94 = CACHE / "jc_sd94"
 NB, NH, HD = 24, 24, 64
 RESS = (512, 1024)
@@ -439,7 +440,7 @@ def select(a):
             ad = {k for k in ok if k != ki and sc[k] >= sc[ki] + MARGIN and lb[k] > 0}
             win = max(ad, key=lambda k: sc[k]) if ad else ki
     res = {"arm": arm_of[win], "name": win, "score": sc[win], "incumbent": ki, "inc_score": sc[ki], "items": len(it)}
-    L = [f"# Run 95 stage {a.stage} (SD 3.5 Medium): {STAGE_TXT[a.stage]}\n",
+    L = [f"# Run {RUN} stage {a.stage} (SD 3.5 Medium): {STAGE_TXT[a.stage]}\n",
          f"dev94, {len(it)} of {len(X)} items; guided filter; class-macro mIoU at 0.55, mean of the columns "
          f"({', '.join(f'{c} {len(E.ix[c])}' for c in E.S)}).\n",
          f"Reference `{ki}` {sc[ki]:.4f}; chosen `{win}` {sc[win]:.4f}.\n"]
