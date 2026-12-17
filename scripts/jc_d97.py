@@ -119,10 +119,13 @@ def run(a):
         for x in X:
             t0 = time.perf_counter(); F3 = {c: M.feats(img(x), Wd[x["id"]][c]) for c in CONDS}; g = torch.Generator(device="cpu").manual_seed(SEED)
             mk = {s: masks(x, s) for s in set(M.side.values())}
-            if any(int(o.sum()) < 2 or int(b.sum()) < 2 for o, b in mk.values()):
-                print(f"[d97:{a.bb}] skip {x['id']} (mask too small at a grid)", flush=True); continue
+            good = {s for s, (o, b) in mk.items() if int(o.sum()) >= 2 and int(b.sum()) >= 2}   # per grid (small objects vanish at 8 x 8)
+            if not good:
+                print(f"[d97:{a.bb}] skip {x['id']} (mask too small at every grid)", flush=True); continue
             ok.append(x["id"])
             for m in M.mods:
+                if M.side[m] not in good:
+                    continue
                 obj, _ = mk[M.side[m]]
                 for f in FEATS:
                     E = {c: featurize(*F3[c][m], f) for c in CONDS}; N = E["own"].shape[0]
@@ -154,6 +157,8 @@ def run(a):
             for m in M.mods:
                 obj, bg = mk[M.side[m]]
                 for f in FEATS:
+                    if (x["id"], m, f, "own") not in P1["sums"]:
+                        continue
                     pr = {}
                     for c in ("own", "neutral"):
                         s, n = P1["sums"][(x["id"], m, f, c)]; T = tot[(x["name"], m, f, c)]
@@ -198,9 +203,11 @@ def report(a):
             best = max(range(24), key=lambda b: np.mean([v[0] for v in P2b["auc"][(b, f)].values()]))
             rows.append((f"SD 3.5 best block by A (block {best})", f, [best], R["sd35"]))
             rows.append(("SD 3.5 run 96 gate blocks (1, 4, 7, 10, 13, 16)", f, [1, 4, 7, 10, 13, 16], R["sd35"]))
-        L += ["| Features | feat | drift other | AUC A | AUC B | AUC C | A − B |", "|---|---|---:|---:|---:|---:|---:|"]
+        common = set.intersection(*[set(Q2["auc"][(m, f)]) for _, f, mods, (_, Q2) in rows for m in mods])
+        L += [f"Photos valid for every row of both models: {len(common)} (SD 1.5's 8 x 8 grid drops small objects).\n",
+              "| Features | feat | drift other | AUC A | AUC B | AUC C | A − B |", "|---|---|---:|---:|---:|---:|---:|"]
         for lab, f, mods, (Q1, Q2) in rows:
-            ids = sorted(set.intersection(*[set(Q2["auc"][(m, f)]) for m in mods]))
+            ids = sorted(common)
             v = np.array([[np.mean([Q2["auc"][(m, f)][i][k] for m in mods]) for k in range(3)] for i in ids])
             dr = np.mean([[Q1["drift"][(m, f)][i][0] for m in mods] for i in ids])
             L.append(f"| {lab} | {f} | {dr:.3f} | {v[:, 0].mean():.3f} | {v[:, 1].mean():.3f} | {v[:, 2].mean():.3f} | {(v[:, 0] - v[:, 1]).mean():+.3f} |")
