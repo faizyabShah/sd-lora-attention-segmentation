@@ -45,3 +45,27 @@ SD 1.5's adopted gate modules (8×8 mid + up_blocks.1 16×16, averaged) are comp
 3. **SD 3.5's features carry less class information** if SD 3.5's A (best block) is ≥ 0.05 below SD 1.5's A. That points to stopping.
 
 Readings 1 and 3 can both hold. Everything else is descriptive. No method is changed by this run.
+
+## Addendum (2026-12-17, written after the main result and before this check is computed)
+
+**Main result.** None of the three pre-registered readings held:
+
+- SD 3.5's prompt drift is smaller than SD 1.5's (0.010 vs 0.017).
+- A − B is +0.003 for SD 3.5 vs +0.005 for SD 1.5.
+- A at SD 3.5's best block is only 0.016 below SD 1.5's.
+
+So prompt dependence does not explain the gate's failure, and SD 3.5's features carry nearly as much class information.
+
+**Follow-up check (`spec`).** The gate's negative profiles are the top 1% tokens of an absent word's seed map. If that map lands on whatever object is present, the negatives profile real objects, and the gate suppresses true objects.
+
+**Method.** For each photo, compute the adopted seed map for its own word and for a different VOC word (absent from the photo):
+
+- SD 1.5: r8-16-64, t 100.
+- SD 3.5: run 96's seed (tn, CLIP tokens, block 9, σ 0.25).
+
+**Reported:**
+
+- the map's object-vs-background AUC;
+- the share of the map's top-1% tokens (on the gate grid) that lie on the photo's object.
+
+**Reading.** "Absent words land on the object" if SD 3.5's absent-word AUC exceeds SD 1.5's by ≥ 0.05, or its absent-word top-1%-on-object share exceeds SD 1.5's by ≥ 0.10. This check is descriptive.

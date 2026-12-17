@@ -85,6 +85,61 @@ class Model:
         return out
 
 
+def seed_map(M, img, word):
+    """the backbone's adopted seed (before gate / walk) on its native grid, plus the 64 x 64 upsample.
+    SD 1.5: mean of min-maxed word cross-attention over the 8 / 16 / 64 modules (r8-16-64), t 100.
+    SD 3.5: run 96's seed: sink-free text softmax (tn), CLIP tokens, block 9, sigma 0.25, 512 px."""
+    import torch
+    import torch.nn.functional as F
+    mm = lambda v: (v - v.min()) / (v.max() - v.min() + 1e-8)
+    up = lambda v, s: F.interpolate(v.reshape(1, 1, s, s), size=(64, 64), mode="bilinear", align_corners=False).reshape(-1)
+    if M.bb == "sd15":
+        import jc_sd92 as S92
+        M.L76.one_pass("sd15", M.pipe, M.rec, img, f"A photograph of a {word}", word, 100, M.PX)
+        ms = [m for m in M.rec.ca_order if S92.side_of(m) in (8, 16, 64)]
+        v = torch.stack([up(mm(M.rec.ca[m].float()), S92.side_of(m)) for m in ms]).mean(0)
+        nat = F.adaptive_avg_pool2d(v.reshape(1, 1, 64, 64), 16).reshape(-1)     # gate grid (16 x 16) for the top-1% read
+        return v, nat, 16
+    import jc_sd96 as S96
+    z0 = S96.S.latent(M.pipe, img, 512); M.rec.mode = "full"; M.rec.clear()
+    idx = S96.S.forward(M.pipe, z0, 0.25, [word])[0]; d = M.rec.d[9]
+    nat = mm(S96.word_maps("tn", {"c": idx["clip"]}, d["q"], d["k"], d["kt"], d["oi"], d["ot"])["c"]); M.rec.clear()
+    return up(nat, 32), nat, 32
+
+
+def spec(a):
+    """where does an ABSENT word's seed map land? (the gate's negative profiles are its top-1% tokens)"""
+    import torch
+    from PIL import Image
+    import jc_realvoc as R
+    X = items(a.limit); Wm = R.word_map(); M = Model(a.bb); od = W / a.bb; od.mkdir(parents=True, exist_ok=True); res = {}
+    for x in X:
+        t0 = time.perf_counter(); wd = words(x, Wm); img = np.asarray(Image.open(ROOT / x["path"]).convert("RGB")); r = {}
+        for c in ("own", "other"):
+            v, nat, s = seed_map(M, img, wd[c]); obj, bg = masks(x, 64); on, _ = masks(x, s)
+            k = max(1, round(0.01 * nat.numel())); top = nat.topk(k).indices
+            r[c] = (auc(v, obj, bg) if int(obj.sum()) >= 2 and int(bg.sum()) >= 2 else float("nan"), float(on[top].float().mean()))
+        r["area"] = float(masks(x, 64)[0].float().mean()); res[x["id"]] = r
+        print(f"[d97:spec:{a.bb}] {x['id']} {wd} {r} {time.perf_counter() - t0:.1f}s", flush=True)
+    torch.save(res, od / "spec.pt")
+
+
+def spec_report(a):
+    import torch
+    L = ["# Run 97 addendum: where an absent word's seed map lands (`PLAN.md`, addendum)\n",
+         "Per photo: seed map for its own class word and for a different VOC word (absent). AUC = object vs background of the "
+         "map; top-1% on object = share of the map's top 1% tokens (gate grid) that lie on the photo's object. Mean over photos.\n",
+         "| Backbone | AUC own word | AUC absent word | top-1% on object, own | top-1% on object, absent | object area | photos |",
+         "|---|---:|---:|---:|---:|---:|---:|"]
+    for bb in ("sd15", "sd35"):
+        f = W / bb / "spec.pt"
+        if not f.exists():
+            continue
+        R = torch.load(f, weights_only=False); v = np.array([[r["own"][0], r["other"][0], r["own"][1], r["other"][1], r["area"]] for r in R.values()])
+        L.append(f"| {bb} | " + " | ".join(f"{np.nanmean(v[:, i]):.3f}" for i in range(5)) + f" | {len(v)} |")
+    txt = "\n".join(L) + "\n"; print(txt); OUT.mkdir(parents=True, exist_ok=True); (OUT / f"result_spec{a.tag}.md").write_text(txt)
+
+
 def featurize(u, H, f):
     import jc_sd93 as S93
     return u if f == "raw" else S93.heads_split(u, H)
@@ -218,4 +273,6 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
     p = sp.add_parser("run"); p.add_argument("--bb", choices=["sd15", "sd35"], required=True); p.add_argument("--limit", type=int, default=0)
     p = sp.add_parser("report"); p.add_argument("--tag", default="")
-    a = ap.parse_args(); {"run": run, "report": report}[a.cmd](a)
+    p = sp.add_parser("spec"); p.add_argument("--bb", choices=["sd15", "sd35"], required=True); p.add_argument("--limit", type=int, default=0)
+    p = sp.add_parser("spec_report"); p.add_argument("--tag", default="")
+    a = ap.parse_args(); {"run": run, "report": report, "spec": spec, "spec_report": spec_report}[a.cmd](a)
