@@ -37,12 +37,40 @@ on SD 1.5 and, if possible, Flux (not SD 3.5).
 (same capture); foreground-only mIoU; GoCA's published numbers alongside, marked as a different paper's photos and
 protocol (so not a paired comparison).
 
-## Part B: Flux (blocked until the Flux licence is accepted on Hugging Face)
+## Part B: Flux (FLUX.1-dev; added 2026-12-20 after the licence was accepted, before any Flux map is scored)
 
-FLUX.1-dev and FLUX.1-schnell are both gated; the account's token currently gets 403. Once access exists, the Flux part
-(capture code, settings rule, primary test) will be added to this file and committed **before any Flux map is scored**.
-The intended primary test is Flux − SD 1.5 in this same setting, same photos, no gate on either, so that the comparison
-does not depend on refitting the gate.
+**Pipeline (`scripts/jc_flux100.py`), our SD 1.5 pipeline ported, no gate:**
+- One pass per class word, prompt "A photograph of a {word}" (T5 max length 512, guidance 3.5), photo resized to
+  1024 × 1024, so the image tokens form a 64 × 64 grid, the same grid as SD 1.5's walk. Flow-matching noise at level σ
+  (fixed noise seed).
+- Seed: the word's T5 tokens' attention from image queries, averaged over heads and a block group, either softmax over
+  the text keys only (`tn`) or the joint softmax over text and image keys (`jt`).
+- Walk graph: per-head image-to-image attention (`jq`) or per-head attention-output cosine (`of`, run 99's winner on
+  SD 3.5), averaged over a block group.
+- R2 re-seeding walk with SD 1.5's adopted alpha 0.8 and re-seeding threshold 0.55; guided filter; threshold 0.55.
+
+**Development (dev94, every second item: 730 items; held-out-30 classes never used):**
+- Stage 1, 36 arms: σ ∈ {0.15, 0.3, 0.5} × seed type {tn, jt} × seed blocks {double 0–9, double 10–18, single 0–18,
+  single 19–37, double 0–18, all 57}, graph fixed at `jq` double 0–18, τ 0.8. The best arm is taken (no incumbent:
+  first port).
+- Stage 2, 17 arms: on the stage 1 seed, graph source {jq, of} × blocks {double 0–9, double 10–18, single 0–18,
+  single 19–37} × τ {0.4, 0.8}, plus the stage 1 graph as incumbent. An arm replaces it only if ≥ +0.005 on the dev
+  score (mean over columns of class-macro mIoU at 0.55), bootstrap lower bound > 0, and no column down by more than 0.010.
+
+**Evaluation (classes-given setting, exactly as part A):** VOC val all 1,449 photos; Context val and COCO-Object val
+1,000 random photos each (seed 100, fixed in code); every item of each chosen photo. SD 1.5 rows are part A's counts on
+the same photos (no new SD 1.5 capture).
+
+**Primary test:** Flux (no gate) − SD 1.5 (no gate), semantic mIoU incl. background at 0.55, mean over VOC / Context /
+COCO-Object; passes if the photo-bootstrap 95% lower bound is > 0.
+**Secondary:** Flux (no gate) − SD 1.5 NEGATE, same rule.
+**Descriptive:** best-threshold rows (use labels), foreground-only numbers, GoCA's published numbers.
+
+**Pre-registered recommendation (owner decides):**
+- Primary and secondary pass → Flux without a gate already beats our paper method in this setting; port the gate to
+  Flux next.
+- Primary passes only → Flux's maps are better than SD 1.5's before the gate; refitting the gate on Flux is the next test.
+- Primary fails → in our pipeline Flux is not better than SD 1.5 even with the classes given; report it as a limitation.
 
 ## Not changed
 
