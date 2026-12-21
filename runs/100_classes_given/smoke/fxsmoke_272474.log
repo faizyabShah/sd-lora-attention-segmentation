@@ -1,0 +1,179 @@
+name, memory.total [MiB]
+NVIDIA A100-PCIE-40GB, 40960 MiB
+Couldn't connect to the Hub: Cannot reach https://huggingface.co/api/models/black-forest-labs/FLUX.1-dev: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+Loading pipeline components...:   0%|          | 0/5 [00:00<?, ?it/s]Loading pipeline components...:  20%|██        | 1/5 [00:00<00:03,  1.23it/s]
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s][A
+Loading checkpoint shards:  50%|█████     | 1/2 [00:01<00:01,  1.46s/it][A
+Loading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.51s/it][ALoading checkpoint shards: 100%|██████████| 2/2 [00:03<00:00,  1.50s/it]
+Loading pipeline components...:  60%|██████    | 3/5 [00:03<00:02,  1.37s/it]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  80%|████████  | 4/5 [00:04<00:01,  1.14s/it]Loading pipeline components...: 100%|██████████| 5/5 [00:04<00:00,  1.22it/s]Loading pipeline components...: 100%|██████████| 5/5 [00:04<00:00,  1.04it/s]
+[flux100:emb] 113 words
+Couldn't connect to the Hub: Cannot reach https://huggingface.co/api/models/black-forest-labs/FLUX.1-dev: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]Loading pipeline components...:  25%|██▌       | 1/4 [00:00<00:01,  2.87it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  50%|█████     | 2/4 [00:00<00:00,  3.78it/s]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s][A
+Loading checkpoint shards:  33%|███▎      | 1/3 [00:03<00:06,  3.01s/it][A
+Loading checkpoint shards:  67%|██████▋   | 2/3 [00:05<00:02,  2.83s/it][A
+Loading checkpoint shards: 100%|██████████| 3/3 [00:06<00:00,  2.09s/it][ALoading checkpoint shards: 100%|██████████| 3/3 [00:06<00:00,  2.31s/it]
+Loading pipeline components...:  75%|███████▌  | 3/4 [00:07<00:03,  3.36s/it]Loading pipeline components...: 100%|██████████| 4/4 [00:07<00:00,  1.90s/it]
+[flux100:dev1] 36 arms, 2 items
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_flux100.py:161: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1)[None].float().cuda() / 127.5 - 1
+[flux100:dev1] voc_2009_001693_03 bird (bird) 14.4s
+[flux100:dev1] voc_2007_004810_15 person (person) 9.6s
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_d166.py:70: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  P = torch.from_numpy(np.ascontiguousarray(p, np.float32)); I = torch.from_numpy(np.ascontiguousarray(rgb)).float().mean(-1) / 255
+scored 1 / 2
+# Run 100 Flux stage 1: noise level x seed type x seed blocks
+
+dev = dev94[::2], 2 items; guided filter; class-macro mIoU at 0.55, mean of the columns. stage 1 picks the best arm (no incumbent: first port). **Chosen `s0.3|jt|s0-18|jq.d0-18|tau0.8` 0.8119.**
+
+| Arm | Score | voc |
+|---|---:|---:|
+| `s0.3|jt|s0-18|jq.d0-18|tau0.8` | 0.8119 | 0.8119 |
+| `s0.5|jt|s0-18|jq.d0-18|tau0.8` | 0.8010 | 0.8010 |
+| `s0.15|jt|s0-18|jq.d0-18|tau0.8` | 0.7239 | 0.7239 |
+| `s0.5|tn|s0-18|jq.d0-18|tau0.8` | 0.7173 | 0.7173 |
+| `s0.5|jt|d10-18|jq.d0-18|tau0.8` | 0.5434 | 0.5434 |
+| `s0.3|jt|all|jq.d0-18|tau0.8` | 0.5017 | 0.5017 |
+| `s0.3|jt|d10-18|jq.d0-18|tau0.8` | 0.4836 | 0.4836 |
+| `s0.3|tn|s0-18|jq.d0-18|tau0.8` | 0.4567 | 0.4567 |
+| `s0.15|jt|d10-18|jq.d0-18|tau0.8` | 0.4184 | 0.4184 |
+| `s0.3|jt|s19-37|jq.d0-18|tau0.8` | 0.3961 | 0.3961 |
+| `s0.5|jt|d0-18|jq.d0-18|tau0.8` | 0.3786 | 0.3786 |
+| `s0.3|tn|s19-37|jq.d0-18|tau0.8` | 0.3669 | 0.3669 |
+| `s0.3|tn|all|jq.d0-18|tau0.8` | 0.3620 | 0.3620 |
+| `s0.15|tn|s0-18|jq.d0-18|tau0.8` | 0.3555 | 0.3555 |
+| `s0.3|jt|d0-18|jq.d0-18|tau0.8` | 0.2714 | 0.2714 |
+| `s0.5|jt|all|jq.d0-18|tau0.8` | 0.2609 | 0.2609 |
+| `s0.5|tn|d10-18|jq.d0-18|tau0.8` | 0.2405 | 0.2405 |
+| `s0.3|tn|d10-18|jq.d0-18|tau0.8` | 0.2283 | 0.2283 |
+| `s0.5|tn|all|jq.d0-18|tau0.8` | 0.2165 | 0.2165 |
+| `s0.3|tn|d0-18|jq.d0-18|tau0.8` | 0.1971 | 0.1971 |
+| `s0.5|tn|d0-18|jq.d0-18|tau0.8` | 0.1923 | 0.1923 |
+| `s0.15|tn|d10-18|jq.d0-18|tau0.8` | 0.1857 | 0.1857 |
+| `s0.15|jt|d0-18|jq.d0-18|tau0.8` | 0.1816 | 0.1816 |
+| `s0.15|jt|all|jq.d0-18|tau0.8` | 0.1701 | 0.1701 |
+| `s0.15|tn|all|jq.d0-18|tau0.8` | 0.1495 | 0.1495 |
+| `s0.15|tn|d0-18|jq.d0-18|tau0.8` | 0.1242 | 0.1242 |
+| `s0.5|jt|d0-9|jq.d0-18|tau0.8` | 0.1106 | 0.1106 |
+| `s0.3|tn|d0-9|jq.d0-18|tau0.8` | 0.0932 | 0.0932 |
+| `s0.5|tn|d0-9|jq.d0-18|tau0.8` | 0.0927 | 0.0927 |
+| `s0.3|jt|d0-9|jq.d0-18|tau0.8` | 0.0892 | 0.0892 |
+| `s0.15|jt|d0-9|jq.d0-18|tau0.8` | 0.0720 | 0.0720 |
+| `s0.15|tn|d0-9|jq.d0-18|tau0.8` | 0.0718 | 0.0718 |
+| `s0.15|jt|s19-37|jq.d0-18|tau0.8` | 0.0000 | 0.0000 |
+| `s0.15|tn|s19-37|jq.d0-18|tau0.8` | 0.0000 | 0.0000 |
+| `s0.5|jt|s19-37|jq.d0-18|tau0.8` | 0.0000 | 0.0000 |
+| `s0.5|tn|s19-37|jq.d0-18|tau0.8` | 0.0000 | 0.0000 |
+
+Couldn't connect to the Hub: Cannot reach https://huggingface.co/api/models/black-forest-labs/FLUX.1-dev: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  50%|█████     | 2/4 [00:00<00:00,  8.04it/s]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 34.85it/s]
+Loading pipeline components...: 100%|██████████| 4/4 [00:00<00:00, 10.65it/s]Loading pipeline components...: 100%|██████████| 4/4 [00:00<00:00, 10.16it/s]
+[flux100:dev2] 17 arms, 2 items
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_flux100.py:161: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1)[None].float().cuda() / 127.5 - 1
+[flux100:dev2] voc_2009_001693_03 bird (bird) 16.7s
+[flux100:dev2] voc_2007_004810_15 person (person) 16.3s
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_d166.py:70: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  P = torch.from_numpy(np.ascontiguousarray(p, np.float32)); I = torch.from_numpy(np.ascontiguousarray(rgb)).float().mean(-1) / 255
+scored 1 / 2
+# Run 100 Flux stage 2: walk graph source x blocks x temperature
+
+dev = dev94[::2], 2 items; guided filter; class-macro mIoU at 0.55, mean of the columns. incumbent `s0.3|jt|s0-18|jq.d0-18|tau0.8` 0.8119; replaced only if ≥ +0.005, bootstrap LB > 0, no column down > 0.01. **Chosen `s0.3|jt|s0-18|jq.d10-18|tau0.8` 0.9409.**
+
+| Arm | Score | voc |
+|---|---:|---:|
+| `s0.3|jt|s0-18|of.d10-18|tau0.8` | 0.9533 | 0.9533 |
+| `s0.3|jt|s0-18|jq.d10-18|tau0.8` | 0.9409 | 0.9409 |
+| `s0.3|jt|s0-18|jq.d10-18|tau0.4` | 0.9319 | 0.9319 |
+| `s0.3|jt|s0-18|jq.s0-18|tau0.8` | 0.8976 | 0.8976 |
+| `s0.3|jt|s0-18|jq.d0-18|tau0.8` | 0.8119 | 0.8119 |
+| `s0.3|jt|s0-18|of.s0-18|tau0.8` | 0.7961 | 0.7961 |
+| `s0.3|jt|s0-18|jq.s0-18|tau0.4` | 0.6944 | 0.6944 |
+| `s0.3|jt|s0-18|jq.s19-37|tau0.8` | 0.6789 | 0.6789 |
+| `s0.3|jt|s0-18|of.d10-18|tau0.4` | 0.6752 | 0.6752 |
+| `s0.3|jt|s0-18|jq.d0-9|tau0.8` | 0.6105 | 0.6105 |
+| `s0.3|jt|s0-18|jq.d0-9|tau0.4` | 0.4276 | 0.4276 |
+| `s0.3|jt|s0-18|jq.s19-37|tau0.4` | 0.3654 | 0.3654 |
+| `s0.3|jt|s0-18|of.s19-37|tau0.8` | 0.2999 | 0.2999 |
+| `s0.3|jt|s0-18|of.s0-18|tau0.4` | 0.2458 | 0.2458 |
+| `s0.3|jt|s0-18|of.d0-9|tau0.8` | 0.2079 | 0.2079 |
+| `s0.3|jt|s0-18|of.d0-9|tau0.4` | 0.1463 | 0.1463 |
+| `s0.3|jt|s0-18|of.s19-37|tau0.4` | 0.0960 | 0.0960 |
+
+Couldn't connect to the Hub: Cannot reach https://huggingface.co/api/models/black-forest-labs/FLUX.1-dev: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 34.35it/s]
+Loading pipeline components...:  25%|██▌       | 1/4 [00:00<00:00,  6.33it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  50%|█████     | 2/4 [00:00<00:00,  5.41it/s]Loading pipeline components...: 100%|██████████| 4/4 [00:00<00:00,  9.79it/s]
+[flux100:cap:voc] s0.3|jt|s0-18|jq.d10-18|tau0.8; 3 items
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_flux100.py:161: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1)[None].float().cuda() / 127.5 - 1
+[flux100:cap:voc] voc_2007_000033_01 aeroplane (aeroplane) 2.6s
+[flux100:cap:voc] voc_2007_000042_19 train (train) 2.2s
+[flux100:cap:voc] voc_2007_000061_04 boat (boat) 2.2s
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_d166.py:70: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  P = torch.from_numpy(np.ascontiguousarray(p, np.float32)); I = torch.from_numpy(np.ascontiguousarray(rgb)).float().mean(-1) / 255
+[flux100:sem:voc] 1 / 3
+Couldn't connect to the Hub: Cannot reach https://huggingface.co/api/models/black-forest-labs/FLUX.1-dev: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  25%|██▌       | 1/4 [00:00<00:00,  4.68it/s]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 34.80it/s]
+Loading pipeline components...:  50%|█████     | 2/4 [00:00<00:00,  5.59it/s]Loading pipeline components...: 100%|██████████| 4/4 [00:00<00:00,  9.63it/s]
+[flux100:cap:context] s0.3|jt|s0-18|jq.d10-18|tau0.8; 3 items
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_flux100.py:161: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1)[None].float().cuda() / 127.5 - 1
+[flux100:cap:context] ctx_2008_000016_11 dining table (table) 2.6s
+[flux100:cap:context] ctx_2008_000016_20 tv (tv) 2.2s
+[flux100:cap:context] ctx_2008_000016_26 cabinet (cabinet) 2.2s
+Couldn't connect to the Hub: Cannot reach https://huggingface.co/api/models/black-forest-labs/FLUX.1-dev: offline mode is enabled. To disable it, please unset the `HF_HUB_OFFLINE` environment variable..
+Will try to load from local cache.
+Loading pipeline components...:   0%|          | 0/4 [00:00<?, ?it/s]You set `add_prefix_space`. The tokenizer needs to be converted from the slow tokenizers
+Loading pipeline components...:  25%|██▌       | 1/4 [00:00<00:00,  4.82it/s]
+Loading checkpoint shards:   0%|          | 0/3 [00:00<?, ?it/s][ALoading checkpoint shards: 100%|██████████| 3/3 [00:00<00:00, 34.45it/s]
+Loading pipeline components...:  50%|█████     | 2/4 [00:00<00:00,  5.70it/s]Loading pipeline components...: 100%|██████████| 4/4 [00:00<00:00,  9.82it/s]
+[flux100:cap:coco] s0.3|jt|s0-18|jq.d10-18|tau0.8; 3 items
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_flux100.py:161: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  x = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1)[None].float().cuda() / 127.5 - 1
+[flux100:cap:coco] coco_val000000100428_15 person (person) 2.6s
+[flux100:cap:coco] coco_val000000100428_34 tie (tie) 2.2s
+[flux100:cap:coco] coco_val000000100723_31 backpack (backpack) 2.2s
+/home/shafa/sd-lora-attention-segmentation/scripts/jc_d166.py:70: UserWarning: The given NumPy array is not writable, and PyTorch does not support non-writable tensors. This means writing to this tensor will result in undefined behavior. You may want to copy the array to protect its data or make it writable before converting it to a tensor. This type of warning will be suppressed for the rest of this program. (Triggered internally at /pytorch/torch/csrc/utils/tensor_numpy.cpp:203.)
+  P = torch.from_numpy(np.ascontiguousarray(p, np.float32)); I = torch.from_numpy(np.ascontiguousarray(rgb)).float().mean(-1) / 255
+[flux100:sem:coco] 1 / 1
+# Run 100, part B: Flux vs SD 1.5 in the scaling paper's setting (`PLAN.md`)
+
+Flux arm `s0.3|jt|s0-18|jq.d10-18|tau0.8`. Same photos for every row (VOC all, Context and COCO-Object 1,000 random photos each); every present class given; per-pixel argmax, background below the threshold; semantic mIoU incl. background, void excluded; photo bootstrap (50).
+
+| | PASCAL VOC (3) | COCO-Object (1) |
+|---|---:|---:|
+| SD 1.5, no gate, 0.55 | 77.3 | 45.0 |
+| SD 1.5, no gate, best threshold (uses labels) | 77.3 (0.6) | 49.6 (0.8) |
+| SD 1.5, NEGATE, 0.55 | 79.3 | 42.1 |
+| SD 1.5, NEGATE, best threshold (uses labels) | 79.3 (0.6) | 42.6 (0.4) |
+| Flux, no gate, 0.55 | 67.8 | 47.7 |
+| Flux, no gate, best threshold (uses labels) | 68.1 (0.6) | 51.8 (0.3) |
+| GoCA SD 1.5 (their paper and protocol) | 60.7 | 39.2 |
+| GoCA SDXL (their paper and protocol) | 65.6 | 44.3 |
+| GoCA Flux (their paper and protocol) | 70.7 | 48.1 |
+
+## Differences at 0.55 (mIoU points)
+
+| | PASCAL VOC | COCO-Object | Mean [95%] |
+|---|---:|---:|---:|
+| Flux − SD 1.5, both no gate (primary) | -9.5 | +2.7 | -3.4 [-24.5, +9.3] |
+| Flux no gate − SD 1.5 NEGATE (secondary) | -11.5 | +5.6 | -3.0 [-27.9, +11.2] |
+| SD 1.5 NEGATE − no gate | +2.0 | -2.9 | -0.4 [-1.9, +3.5] |
+
+**Primary: FAILED** (lower bound must be > 0). **Secondary: FAILED.**
+
+
+max GPU memory GB 0.0
