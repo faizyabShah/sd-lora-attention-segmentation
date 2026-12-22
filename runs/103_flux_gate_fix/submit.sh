@@ -9,8 +9,7 @@ GA="-p gpu --gres=gpu:1 --exclude neumann,euclid -c 4 --mem 96G -t 4:00:00 -n 1 
 C="-p cpu -c 24 --mem 96G -t 11:30:00 -n 1 --chdir $PWD"
 sb() { local dep=$1 name=$2 res=$3; shift 3; sbatch --parsable $res ${dep:+-d afterok:$dep} -J $name -o $L/${name}_%j.log --wrap "$T && $*"; }
 join() { local IFS=:; echo "$*"; }
-$P emb
-PR=(); for k in 0 1; do PR+=($(sb "" fx3_prof "$G" "$P prof --shard $k --num-shards 2")); done
+PR=(); for k in 0 1; do PR+=($(sb "" fx3_prof "$G" "$P emb && $P prof --shard $k --num-shards 2")); done
 FI=(); for b in d14 d16 d18 s0; do FI+=($(sb "$(join ${PR[@]})" fx3_fit "$GA" "$P fit --blocks $b")); done
 prev=$(join ${FI[@]})
 for s in 3 4; do
