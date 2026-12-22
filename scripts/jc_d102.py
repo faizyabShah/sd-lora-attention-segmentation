@@ -55,7 +55,10 @@ def auc(pos, neg):
     import torch
     if pos.numel() == 0 or neg.numel() == 0:
         return float("nan")
-    s = torch.cat([pos, neg]).float(); r = torch.empty_like(s); r[s.argsort()] = torch.arange(1, len(s) + 1, device=s.device, dtype=s.dtype)
+    s = torch.cat([pos, neg]).double(); v, o = s.sort()
+    _, inv, cnt = torch.unique_consecutive(v, return_inverse=True, return_counts=True)
+    end = cnt.cumsum(0).double(); mid = end - (cnt.double() - 1) / 2        # midranks: ties count half
+    r = torch.empty_like(s); r[o] = mid[inv]
     return float((r[: len(pos)].sum() - len(pos) * (len(pos) + 1) / 2) / (len(pos) * len(neg)))
 
 
@@ -298,8 +301,10 @@ def scanfx(a):
             for j, f in enumerate(FEATS):
                 u = feats[f]; own[bi[bname], j, 0] = u[obj].sum(0); own[bi[bname], j, 1] = u[fa].sum(0)
                 if a.stage == 2:
-                    po = torch.nn.functional.normalize(acc[key][bi[bname], j, 0] - own[bi[bname], j, 0], dim=0)
-                    pf = torch.nn.functional.normalize(acc[key][bi[bname], j, 1] - own[bi[bname], j, 1], dim=0)
+                    ao, af = acc[key][bi[bname], j, 0] - own[bi[bname], j, 0], acc[key][bi[bname], j, 1] - own[bi[bname], j, 1]
+                    if ao.norm() < 1e-6 or af.norm() < 1e-6:                   # no other item of this class: no LOO prototype
+                        continue
+                    po = torch.nn.functional.normalize(ao, dim=0); pf = torch.nn.functional.normalize(af, dim=0)
                     so = u @ po; sd = so - u @ pf; nh = hi & ~obj
                     res[bi[bname], j] = [auc(so[obj & hi], so[nh]), auc(sd[obj & hi], sd[nh]), auc(so[obj], so[valid & ~obj])]
         rec.scan = hook; rec.on = False
@@ -339,6 +344,8 @@ def scan15(a):
         r = []
         for m in mods:
             u, obj, fa, hi, valid, own = per[x["id"]][m]; A_ = acc[keys[x["id"]]][m] - own
+            if A_[0].norm() < 1e-6 or A_[1].norm() < 1e-6:
+                r.append([float("nan")] * 3); continue
             po, pf = F.normalize(A_[0], dim=0), F.normalize(A_[1], dim=0); so = u @ po; sd = so - u @ pf; nh = hi & ~obj
             r.append([auc(so[obj & hi], so[nh]), auc(sd[obj & hi], sd[nh]), auc(so[obj], so[valid & ~obj])])
         out[x["id"]] = r
@@ -359,7 +366,7 @@ def report(a):
     L.append(f"{len(ids)} items scored by both backbones. Score = the dev metric (class-macro mIoU at 0.55, guided filter, mean of columns).\n")
     L += ["## 1. Final masks: gate, and what a perfect gate could do\n",
           "Oracle seeds use the truth (label-using): `or_obj` keeps the seed only on the object (perfect gate); `or_oth` removes the "
-          "seed on other annotated objects; `or_bg` removes it on background. All go through the same walk.\n",
+          "seed on other annotated objects; `or_bg` removes it on background. All go through the same walk. FP/FN pixel counts are shown as multiples of the ungated true-positive pixels.\n",
           "| Backbone | " + " | ".join(MAPS) + " | FP on other objects (none / gate) | FP on background (none / gate) | FN (none / gate) |",
           "|---|" + "---:|" * (len(MAPS) + 3)]
     for bb, Z in P.items():
@@ -367,7 +374,7 @@ def report(a):
         sc = [E.score(np.stack([fc[:, j, 0], fc[:, j, 1] + fc[:, j, 2], fc[:, j, 3]], 1)) for j in range(len(MAPS))]
         tot = fc.sum(0)
         L.append(f"| {bb} | " + " | ".join(f"{100 * v:.1f}" for v in sc) +
-                 f" | {tot[0, 1] / 1e6:.1f}M / {tot[1, 1] / 1e6:.1f}M | {tot[0, 2] / 1e6:.1f}M / {tot[1, 2] / 1e6:.1f}M | {tot[0, 3] / 1e6:.1f}M / {tot[1, 3] / 1e6:.1f}M |")
+                 " | " + " | ".join(f"{tot[0, k] / tot[0, 0]:.2f} / {tot[1, k] / tot[0, 0]:.2f}" for k in (1, 2, 3)) + " |")
     L += ["\n## 2. Where the seed's mass is (mean share over items)\n", "| Backbone | seed | object | other objects | background |", "|---|---|---:|---:|---:|"]
     for bb, Z in P.items():
         sh = np.stack([Z[i]["shares"] for i in ids])
