@@ -58,9 +58,9 @@ Each item whose class covers ≥ 1% of the photo scored alone as a binary mask a
 
 - **Primary FAILED** (−4.0 [−5.1, −3.0]) and **secondary FAILED** (−0.2 [−0.9, +0.4]). The fixed gate does not help Flux on the eval sets.
 - **On dev the fixes did not beat run 101's gate either.** The winner `s0.q.walk.F` scored 0.5510; run 101's gate in the same pass scored 0.5501.
-  Of the 32 new arms, 17 are at or below the ungated arm. So the better layers from run 102 did not translate into a better
+  Of the 32 new arms, 18 are at or below the ungated arm. So the better layers from run 102 did not translate into a better
   label-free gate. Note that the scan picked these layers with label prototypes on the same dev items.
-- **Pattern:** walk positives beat seed positives in 12 of 16 pairs. Within d18 and d, nothing helps. s0 with q and walk positives
+- **Pattern:** walk positives beat seed positives in 11 of 16 pairs. No d18 or d arm has a bootstrap lower bound above 0. s0 with q and walk positives
   is the only arm clearly above zero, and it does not transfer.
 - **What remains untested:** run 102's prototypes used true object tokens and *real false activations* (high-seed off-object tokens)
   as negatives. The gate uses absent-word maps on other photos. Run 103 changed the positives and the layers but kept the
