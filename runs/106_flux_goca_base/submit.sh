@@ -4,7 +4,7 @@
 set -eo pipefail
 cd /home/shafa/sd-lora-attention-segmentation
 T='source /home/shafa/sg_comp/tmp/r52/env.sh'; P='python scripts/jc_flux106.py'; L=/home/shafa/sg_comp/tmp/r106
-G="-p gpu --gres=gpu:1 --exclude neumann,renyi,euclid -c 4 --mem 44G -t 12:00:00 -n 1 --chdir $PWD"
+G="-p gpu --gres=gpu:1 --exclude neumann,euclid -c 4 --mem 44G -t 12:00:00 -n 1 --chdir $PWD"
 C="-p cpu -c 24 --mem 96G -t 11:30:00 -n 1 --chdir $PWD"
 sb() { local dep=$1 name=$2 res=$3; shift 3; sbatch --parsable $res ${dep:+-d afterok:$dep} -J $name -o $L/${name}_%j.log --wrap "$T && $*"; }
 join() { local IFS=:; echo "$*"; }

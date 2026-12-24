@@ -132,7 +132,8 @@ def load():
     from diffusers import FluxPipeline
     from transformers import T5TokenizerFast
     pipe = FluxPipeline.from_pretrained(B.REPO, torch_dtype=torch.bfloat16, text_encoder=None, text_encoder_2=None, tokenizer=None)
-    if OFFLOAD:
+    # stream blocks from CPU only on small GPUs (V100 16 GB); an A100 holds the whole model (same kernels, faster)
+    if OFFLOAD and torch.cuda.get_device_properties(0).total_memory < 30 * 2**30:
         pipe.vae.to("cuda")
         pipe.transformer.enable_group_offload(onload_device=torch.device("cuda"), offload_device=torch.device("cpu"),
                                               offload_type="block_level", num_blocks_per_group=1, use_stream=True)
