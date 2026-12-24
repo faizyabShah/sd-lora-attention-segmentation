@@ -287,7 +287,7 @@ def main():
     ap.add_argument("--limit", type=int, default=0); ap.add_argument("--workers", type=int, default=8)
     ap.add_argument("--boot", type=int, default=1000)
     a = ap.parse_args(); W.mkdir(parents=True, exist_ok=True)
-    F1.W, F1.OUT, F1.W100 = W, OUT, W / "_nocheck"          # no cross-capture check in cap (run 105 layout differs)
+    F1.W, F1.OUT = W, OUT                                    # cap checks the ungated map vs run 100 (A100): descriptive
     F1.name, F1.arms_for, F1.compute, F1.eval_arms, F1.load = name, arms_for, compute, eval_arms, load
     cmd = {"emb": emb_, "dev": F1.dev, "score": F1.score, "select": F1.select, "rotable": ro_table, "cap": F1.cap,
            "sem": F1.sem, "report": F1.report, "compare": compare}[a.cmd]
