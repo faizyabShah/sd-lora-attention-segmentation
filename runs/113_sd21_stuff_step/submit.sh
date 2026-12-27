@@ -6,7 +6,7 @@ T='source /home/shafa/sg_comp/tmp/r52/env.sh'; P='python scripts/jc_sd113.py'; L
 J=(voc:0:2 voc:1:2); for k in $(seq 0 9); do J+=(context:$k:10); done; for k in 0 1 2 3 4; do J+=(coco:$k:5); done; J+=(gvoc:0:1 gcoco:0:2 gcoco:1:2)
 printf '%s\n' "${J[@]}" > $L/tasks.txt
 A=$(sbatch --parsable --array=0-$((${#J[@]}-1))%2 -p gpu --gres=gpu:1 -c 4 --mem 40G -t 12:00:00 --exclude neumann,euclid -n 1 --chdir $PWD -J x13eval \
-  -o $L/x13eval_%A_%a.log --wrap "$T && IFS=: read s k n < <(sed -n \"\$((SLURM_ARRAY_TASK_ID+1))p\" $L/tasks.txt) && $P eval --src \$s --shard \$k --num-shards \$n")
+  -o $L/x13eval_%A_%a.log runs/113_sd21_stuff_step/task.sh)
 echo eval array $A
 SC="D166_WORK=$WK/eval D166_GUIDED=R2 D166_CRF="
 R=$(sbatch --parsable -d afterok:$A -p cpu -c 32 --mem 96G -t 11:00:00 -n 1 --chdir $PWD -J x13score -o $L/x13score_%j.log --wrap \
