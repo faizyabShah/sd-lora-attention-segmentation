@@ -2,7 +2,7 @@
 set -eo pipefail
 cd /home/shafa/sd-lora-attention-segmentation
 T='source /home/shafa/sg_comp/tmp/r52/env.sh'; P='python scripts/jc_sd111.py'; L=/home/shafa/sg_comp/tmp/r111
-G="-p gpu --gres=gpu:1 -c 4 --mem 96G -t 12:00:00 --exclude neumann,euclid -n 1 --chdir $PWD"
+G="-p gpu --gres=gpu:1 -c 4 --mem 40G -t 12:00:00 --exclude neumann,euclid -n 1 --chdir $PWD"
 C="-p cpu -c 48 --mem 128G -t 6:00:00 -n 1 --chdir $PWD"
 sb() { local dep=$1 name=$2 res=$3; shift 3; sbatch --parsable $res ${dep:+-d afterok:$dep} -J $name -o $L/${name}_%j.log --wrap "$T && $*"; }
 join() { local IFS=:; echo "$*"; }
