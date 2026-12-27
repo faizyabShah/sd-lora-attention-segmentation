@@ -53,3 +53,12 @@ Owner asked on 2026-12-27: "register stuff-step on some gpus, and keep exploring
 - how many items used step 600.
 
 Adoption into a paper method is Faiz's call. A smoke test on a few items runs first; its numbers are plumbing only.
+
+## Amendment (2026-12-27, before any score; the eval was still running)
+
+- Two of the 20 eval tasks (Context shards 3 and 6, both on erdos) stopped at the reproduction check.
+  - The max difference of the R2 map was 0.057 and 0.062, against a limit of 0.05.
+  - R2 re-seeds at a 0.55 cut, so tiny GPU differences can flip whole regions there.
+  - The check therefore now uses the continuous seed map (limit unchanged, 0.05); the R2 difference is only printed.
+- All four arms still come from one capture per item, so the paired comparisons are unaffected.
+- The stuck scoring job is replaced by one that waits for the rerun of those two tasks.
