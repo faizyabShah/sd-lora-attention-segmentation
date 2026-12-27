@@ -31,6 +31,7 @@ Owner asked on 2026-12-27: "register stuff-step on some gpus, and keep exploring
   - Same modules and same gate as run 94.
   - Mass is measured per seed module as Σ(CA × G) / ΣCA.
 - **Stuff words** are the classes that are COCO-Stuff "stuff" categories: building, cabinet, ceiling, cloth, curtain, door, fence, floor, flower, food, grass, ground, light, mountain, platform, road, rock, shelves, sidewalk, sky, snow, table, track, tree, wall, water, window, wood.
+- **Membership is by prompt word.** So PASCAL Context's "dining table" (prompt word "table") counts as a stuff word, as in the lab.
 - **Check:** `inc-g` must reproduce run 94's stored capture (≤ 0.05).
 
 ## Sets and tests
