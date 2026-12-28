@@ -1,0 +1,7 @@
+voc      all     n= 1947 ours 75.3 nerve 75.0 iseg 70.5 nogate 64.9 | ours-nerve +0.3 [-1.3, +2.0] | ours-2steps +2.4 [+2.0, +2.7] | ours-crf +1.4 [+1.2, +1.7]
+context  all     n=22691 ours 50.7 nerve 50.1 iseg 40.1 nogate 37.7 | ours-nerve +0.6 [-0.4, +2.3] | ours-2steps +1.5 [+1.3, +1.7] | ours-crf +1.3 [+0.8, +2.4]
+context  held30  n=  301 ours 36.6 nerve 23.6 iseg 18.9 nogate 32.0 | ours-nerve +13.0 [+7.8, +18.3] | ours-2steps +0.4 [-0.2, +1.0] | ours-crf +1.3 [+0.9, +1.8]
+coco     all     n= 9816 ours 53.2 nerve 50.2 iseg 47.6 nogate 48.3 | ours-nerve +3.0 [+1.7, +4.9] | ours-2steps +1.4 [+1.1, +1.8] | ours-crf +0.9 [+0.8, +1.2]
+coco     voc20   n= 5414 ours 61.0 nerve 53.3 iseg 50.2 nogate 50.4 | ours-nerve +7.7 [+6.2, +9.1] | ours-2steps +1.5 [+1.2, +1.9] | ours-crf +1.1 [+1.0, +1.3]
+coco     dev30   n= 2250 ours 50.5 nerve 50.4 iseg 48.3 nogate 46.0 | ours-nerve +0.1 [-2.2, +3.5] | ours-2steps +1.6 [+1.1, +2.2] | ours-crf +1.0 [+0.7, +1.4]
+coco     held30  n= 2152 ours 50.8 nerve 48.0 iseg 45.3 nogate 49.2 | ours-nerve +2.7 [+0.3, +5.9] | ours-2steps +1.2 [+0.5, +1.8] | ours-crf +0.6 [+0.4, +1.0]

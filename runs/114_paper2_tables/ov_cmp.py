@@ -1,10 +1,10 @@
-import sys, numpy as np
+import os, sys, numpy as np
 from pathlib import Path
 sys.path.insert(0, "/home/shafa/sd-lora-attention-segmentation/scripts")
 import jc_score44 as S44, jc_sd93 as S93
 from jc_ladder70 import Set
 T55 = S44.T55; at = lambda v: v[T55] if v.ndim == 2 else v
-D = Path("/home/shafa/sg_comp/jc_d114")
+D = Path(os.environ.get("D114_WORK", "/home/shafa/sg_comp/jc_d114"))
 VOC20 = {"aeroplane","bicycle","bird","boat","bottle","bus","car","cat","chair","cow","dining table","dog","horse","motorbike","person","potted plant","sheep","sofa","train","tv"}
 H30 = set(S93.split30()[1])
 fs = sorted(f for f in (D / "scores_real_coco").glob("*.npz") if ".tmp" not in f.name); Z = [np.load(f) for f in fs]

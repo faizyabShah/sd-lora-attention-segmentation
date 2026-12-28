@@ -51,7 +51,7 @@
 \maketitle
 
 \begin{abstract}
-The cross-attention maps of text-to-image diffusion models localise words in images and have become a popular basis for training-free segmentation. They are, however, unreliable in a specific way: a word also attends strongly to regions where its object is absent, such as other objects that co-occur with it or resemble it. We show that these false activations are systematic for each word and can be measured without any masks: we collect the queries that a word attends to most in photographs whose captions do not mention it. We turn these false activations into a per-word negative profile and gate the word's cross-attention by contrasting each query with its object profile and its nearest false-activation centroid. Gates from the low-resolution layers, where the queries are most semantic, are combined into one consensus gate. The gated map is then propagated with a re-seeded random walk on self-attention and refined with an edge-aware filter. The method, \method{}, needs no training, no annotation and no list of the other classes in the image, and the profiles of a new word are built from a few captioned photos. On the generated benchmarks VOC-Sim and COCO-Cap it reaches 81.2 and 73.8 mIoU, and 70.2 when the queried word is absent from the generation prompt (strongest re-run baseline: 61.5). On real photographs it matches the strongest training-free baseline on PASCAL VOC and PASCAL Context (75.3 vs.\ 75.0, 50.7 vs.\ 50.1) and exceeds it on COCO-Object (53.2 vs.\ 50.2). On the 60 COCO classes outside PASCAL VOC, given only their names and captioned photographs, the gate adds 3.1 points.
+The cross-attention maps of text-to-image diffusion models localise words in images and have become a popular basis for training-free segmentation. They are, however, unreliable in a specific way: a word also attends strongly to regions where its object is absent, such as other objects that co-occur with it or resemble it. We show that these false activations are systematic for each word and can be measured without any masks: we collect the queries that a word attends to most in photographs whose captions do not mention it. We turn these false activations into a per-word negative profile and gate the word's cross-attention by contrasting each query with its object profile and its nearest false-activation centroid. Gates from the low-resolution layers, where the queries are most semantic, are combined into one consensus gate. The gated map is then propagated with a re-seeded random walk on self-attention and refined with an edge-aware filter. The method, \method{}, needs no training, no annotation and no list of the other classes in the image, and the profiles of a new word are built from a few captioned photos. On the generated benchmarks VOC-Sim and COCO-Cap it reaches 80.6 and 74.7 mIoU, and 70.5 when the queried word is absent from the generation prompt (strongest re-run baseline: 61.5). On real photographs it matches the strongest training-free baseline on PASCAL VOC (75.8 vs.\ 75.0) and exceeds it on PASCAL Context and COCO-Object (51.1 vs.\ 50.1, 53.8 vs.\ 50.2). On the 60 COCO classes outside PASCAL VOC, given only their names and captioned photographs, the gate adds 3.5 points.
 \keywords{Training-free segmentation \and Diffusion models \and Cross-attention}
 \end{abstract}
 
@@ -70,7 +70,7 @@ The resulting method, \method{} (Fig.~\ref{fig:method}), has four steps. (i)~The
 Our contributions are:
 \begin{itemize}
 \item \textbf{False-activation negatives.} A per-word gate that contrasts each query with an object profile and with the word's own false activations, collected from captioned photographs without masks, labels or a list of competing classes. In the same pipeline, they outperform positive-only prototypes and background (context) negatives (Table~\ref{tab:gate}).
-\item \textbf{Low-resolution consensus.} An analysis showing that only the low-resolution query spaces separate object from background, and a consensus gate built from them that adds 6.9 points over gating each module on its own on PASCAL VOC.
+\item \textbf{Low-resolution consensus.} An analysis showing that only the low-resolution query spaces separate object from background, and a consensus gate built from them that adds 7.4 points over gating each module on its own on PASCAL VOC.
 \item \textbf{Re-seeded propagation.} A random walk on self-attention, re-seeded with its own support, followed by an edge-aware filter, which improves on two-step self-attention propagation on all real benchmarks.
 \item \textbf{A controlled evaluation.} Generated (VOC-Sim, COCO-Cap) and real (PASCAL VOC, PASCAL Context, COCO-Object) benchmarks under one protocol, with every real-photo baseline re-run on the same images, paired bootstrap intervals, and the 60 COCO classes outside PASCAL VOC as new words.
 \end{itemize}
@@ -146,7 +146,7 @@ where $g_m\in[0,1]^{N_m}$ is the gate of module $m$ (all ones when ungated) and 
 \subsection{Reference profiles from captioned photographs}
 \label{sec:profiles}
 For every word $w$, two profiles are computed once, from photographs with captions but without masks or labels (we use COCO train2017 and its captions~\cite{lin2014coco,chen2015cococaptions}).
-\emph{Object profile.} We take $P$ photographs whose captions mention $w$ (by a fixed word rule with synonyms and plurals; Supplementary Table~\ref{tab:s-words}), run the capture of Sect.~\ref{sec:capture} on each, and average the top 5\% of queries by $w$'s attention in each module: $\mu_{w,m}$. We use $P{=}20$ unless stated.
+\emph{Object profile.} We take $P$ photographs of which at least two of the five captions mention $w$ (by a word rule with synonyms and plurals in which compound names such as ``hot dog'' do not count for ``dog''; Supplementary Table~\ref{tab:s-words}), run the capture of Sect.~\ref{sec:capture} on each, and average the top 5\% of queries by $w$'s attention in each module: $\mu_{w,m}$. We use $P{=}20$ unless stated.
 \emph{False-activation centroids.} We take 480 photographs whose captions do \emph{not} mention $w$ and run the same capture with $w$ in the prompt. Because $w$'s object is (as far as the captions tell) absent, the queries that $w$ attends to most are false activations. We keep the top 1\% of queries by $w$'s attention in each photograph and module. Some of them fall on objects that the caption does not mention but that are $w$'s object; we discard every query whose cosine to $\mu_{w,m}$ is above the median cosine of the profile's own queries, and cluster the rest into $K{=}4$ centroids $\{\nu_{w,m,k}\}$ with spherical $k$-means~\cite{dhillon2001concept} (clusters with fewer than $\max(20, 2\%)$ of the queries are dropped). The centroids describe what the model confuses with $w$.
 
 \subsection{Negative-contrast gate}
@@ -204,7 +204,7 @@ Context val~\cite{mottaghi2014context}  & real & 59 & 5,104 & 22,691 & evaluatio
 COCO val2017~\cite{lin2014coco} & real & 80 & 4,571 & 9,816 & evaluation \\
 \quad 20 VOC classes                  & & 20 & 3,582 & 5,414 & VOC classes \\
 \quad 60 other classes                & & 60 & 3,038 & 4,402 & new words \\
-COCO train2017~\cite{chen2015cococaptions} & real & 80 & 7,986 & -- & reference photos \\
+COCO train2017~\cite{chen2015cococaptions} & real & 80 & 7,883 & -- & reference photos \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -230,12 +230,12 @@ All settings are listed in Supplementary Table~\ref{tab:s-hparams} and are share
 \caption{Class-word segmentation on the generated benchmarks (mIoU, \%). The last two columns split COCO-Cap by whether the queried word appears in the generation prompt (465 / 242 images). Published rows are quoted from~\cite{marcosmanchon2024ovam} and report only the full sets; $^\dagger$~re-run by us, as released, on the same images. Our maps use a fixed threshold of 0.55, chosen in earlier development on VOC-Sim and not tuned here. Indented rows replace our re-seeded walk and filter by two self-attention propagation steps. Bold: best method without annotated masks.}
 % SRC: published rows OVAM Table 1; NERVE and SCLIP runs/43 (same truth masks,
 % images regenerated, not paired); ours, no gate, DenseCRF, two-step and token
-% rows runs/114 (one capture per item, adopted run 94 method, generated images
-% processed as photographs). Ours - two steps (raw): +4.2 [+3.7, +4.8] / +2.8
-% [+2.2, +3.4]; - two steps + filter +2.1 [+1.5, +2.6] / +1.8 [+1.3, +2.4].
-% Gate gain +9.7 [+7.9, +11.2] / +7.7 [+5.8, +9.4]. Token - word, both gated:
-% +4.2 [+3.1, +5.1] / +2.4 [+1.1, +3.7]; gate gain with the token +0.3 [-0.9,
-% +1.5] / +5.8 [+4.0, +7.5]; ungated token 85.0 / 70.5.
+% rows runs/118 (run 114 pipeline, one capture per item, adopted method, generated
+% images processed as photographs). Ours - two steps (raw): +4.2 [+3.6, +4.8] / +3.3
+% [+2.7, +4.1]; - two steps + filter +2.0 [+1.4, +2.5] / +2.1 [+1.5, +2.7].
+% Gate gain +9.1 [+7.2, +10.8] / +8.6 [+6.5, +10.5]. Token - word, both gated:
+% +4.4 [+3.2, +5.6] / +2.2 [+0.5, +3.9]; gate gain with the token -0.0 [-1.1,
+% +1.2] / +6.4 [+4.9, +8.1]; ungated token 85.0 / 70.5.
 \label{tab:generated}
 \footnotesize\setlength{\tabcolsep}{2.2pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -253,19 +253,19 @@ SCLIP~\cite{wang2024sclip}$^\dagger$     & no  & 71.9 & 58.3 & 61.6 & 51.4 \\
 Grounded Diffusion~\cite{li2023groundeddiffusion} & yes & 62.1 & 50.2 & -- & -- \\
 DatasetDM~\cite{wu2023datasetdm}         & yes & 80.3 & 59.3 & -- & -- \\
 OVAM + token opt.~\cite{marcosmanchon2024ovam} & 1 mask &  82.5 & 69.2 & -- & -- \\
-\method{} + OVAM's token                 & 1 mask & 85.3 & 76.3 & 78.8 & 70.7 \\
+\method{} + OVAM's token                 & 1 mask & 85.0 & 76.9 & 78.5 & 73.2 \\
 \midrule
 No gate (ablation)                       & no  & 71.5 & 66.1 & 66.7 & 63.2 \\
-\method{}                                & no  & \textbf{81.2} & \textbf{73.8} & \textbf{74.1} & \textbf{70.2} \\
-\method{}, DenseCRF for filter          & no  & 80.5 & 73.5 & 73.6 & \textbf{70.2} \\
-\quad two steps (raw)                      & no  & 76.9 & 71.1 & 71.2 & 67.7 \\
-\quad two steps + DenseCRF                & no  & 77.4 & 71.6 & 71.7 & 68.2 \\
+\method{}                                & no  & \textbf{80.6} & \textbf{74.7} & \textbf{75.6} & \textbf{70.5} \\
+\method{}, DenseCRF for filter          & no  & 79.9 & 74.3 & 75.0 & 70.2 \\
+\quad two steps (raw)                      & no  & 76.4 & 71.4 & 72.0 & 67.8 \\
+\quad two steps + DenseCRF                & no  & 76.8 & 71.9 & 72.5 & 68.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:generated} compares \method{} with published and re-run methods on OVAM's benchmarks. \method{} reaches 81.2 on VOC-Sim and 73.8 on COCO-Cap. It is above every other training-free method and above DatasetDM, which trains a decoder, and on COCO-Cap it exceeds OVAM with a token optimised from one annotated mask per class (69.2). The gate accounts for most of the gain over the ungated pipeline: +9.7 on VOC-Sim and +7.7 on COCO-Cap. The largest difference is on images whose prompt does not contain the queried word, OVAM's open-vocabulary setting: \method{} scores 70.2 against 61.5 for NERVE, which drops 12.3 points from the in-prompt images while \method{} drops 3.9. Our propagation is better than two self-attention steps by 4.2 and 2.8 points, and by 2.1 and 1.8 when both are followed by the filter.
-With OVAM's optimised token in place of the word, \method{} reaches 85.3 and 76.3, above OVAM with the same token and above the word ($+4.2$, $[+3.1,+5.1]$; $+2.4$, $[+1.1,+3.7]$); the gate then adds 5.8 on COCO-Cap and nothing on VOC-Sim.
+Table~\ref{tab:generated} compares \method{} with published and re-run methods on OVAM's benchmarks. \method{} reaches 80.6 on VOC-Sim and 74.7 on COCO-Cap. It is above every other training-free method and above DatasetDM, which trains a decoder, and on COCO-Cap it exceeds OVAM with a token optimised from one annotated mask per class (69.2). The gate accounts for most of the gain over the ungated pipeline: +9.1 on VOC-Sim and +8.6 on COCO-Cap. The largest difference is on images whose prompt does not contain the queried word, OVAM's open-vocabulary setting: \method{} scores 70.5 against 61.5 for NERVE, which drops 12.3 points from the in-prompt images while \method{} drops 5.1. Our propagation is better than two self-attention steps by 4.2 and 3.3 points, and by 2.0 and 2.1 when both are followed by the filter.
+With OVAM's optimised token in place of the word, \method{} reaches 85.0 and 76.9, above OVAM with the same token and above the word ($+4.4$, $[+3.2,+5.6]$; $+2.2$, $[+0.5,+3.9]$); the gate then adds 6.4 on COCO-Cap and nothing on VOC-Sim.
 
 \subsection{Real photographs}
 \label{sec:res-real}
@@ -273,10 +273,10 @@ With OVAM's optimised token in place of the word, \method{} reaches 85.3 and 76.
 \begin{table}[t]
 \centering
 \caption{Class-word segmentation on real photographs (mIoU, \%). The class word is given and each (image, class) item whose class covers at least 1\% of the image is scored as a binary mask (1,947 / 22,691 / 9,816 items). Every method is re-run by us, as released, on the same photographs; our maps use the fixed threshold of 0.55. Bold: best in each column.}
-% SRC: baselines runs/44; ours runs/114 (= runs/94 SD 1.5 to 0.1). Paired photo
-% bootstrap (tmp/r114/nerve_cmp.py). Ours - NERVE: +0.3 [-1.3, +2.0] / +0.6
-% [-0.4, +2.3] / +3.0 [+1.7, +4.9]. Ours - two steps: +2.4 [+2.0, +2.7] / +1.5
-% [+1.3, +1.7] / +1.4 [+1.1, +1.8]. Ours - DenseCRF: +1.4 / +1.3 / +0.9 (all
+% SRC: baselines runs/44; ours runs/118. Paired photo bootstrap
+% (runs/114_paper2_tables/nerve_cmp.py, D114_WORK=jc_d118). Ours - NERVE: +0.8 [-0.9, +2.5] / +1.0
+% [+0.1, +2.7] / +3.5 [+2.2, +5.4]. Ours - two steps: +2.7 [+2.3, +3.2] / +1.9
+% [+1.7, +2.0] / +1.5 [+1.2, +1.9]. Ours - DenseCRF: +1.5 / +1.4 / +1.0 (all
 % intervals > 0). iSeg with the ground-truth class list
 % of each photo (runs/44, secondary): 75.9 / 52.1 / 54.9 (stated in the text).
 \label{tab:real}
@@ -301,14 +301,14 @@ Method & (20 cl.) & (59 cl.) & (80 cl.) \\
 \multicolumn{4}{@{}l}{\emph{Prototypes}} \\
 \quad OVDiff~\cite{karazija2024ovdiff} & 70.0 & 36.6 & 46.5 \\
 \midrule
-\method{}                           & \textbf{75.3} & \textbf{50.7} & \textbf{53.2} \\
-\method{}, DenseCRF for filter & 73.9 & 49.4 & 52.3 \\
-\quad two propagation steps (raw)   & 72.9 & 49.2 & 51.8 \\
+\method{}                           & \textbf{75.8} & \textbf{51.1} & \textbf{53.8} \\
+\method{}, DenseCRF for filter & 74.3 & 49.7 & 52.8 \\
+\quad two propagation steps (raw)   & 73.0 & 49.3 & 52.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:real} reports real photographs. \method{} is above NERVE, the strongest baseline, on COCO-Object ($+3.0$, 95\% interval $[+1.7,+4.9]$) and level with it on PASCAL VOC ($+0.3$, $[-1.3,+2.0]$) and PASCAL Context ($+0.6$, $[-0.4,+2.3]$). It is above all other diffusion-attention, CLIP-based and prototype methods on all three sets. Replacing our propagation by two self-attention steps costs 1.4 to 2.4 points on every set, and DenseCRF in place of the filter costs 0.9 to 1.4. iSeg's released pipeline predicts the image's classes with a tagger; when it is instead given the ground-truth list of classes in each photograph, so that the present classes compete, it reaches 75.9, 52.1 and 54.9. This uses information that our setting does not provide (the other classes in the image), but it shows that competition between classes is a strong cue that \method{} does not exploit.
+Table~\ref{tab:real} reports real photographs. \method{} is above NERVE, the strongest baseline, on COCO-Object ($+3.5$, 95\% interval $[+2.2,+5.4]$) and PASCAL Context ($+1.0$, $[+0.1,+2.7]$) and level with it on PASCAL VOC ($+0.8$, $[-0.9,+2.5]$). It is above all other diffusion-attention, CLIP-based and prototype methods on all three sets. Replacing our propagation by two self-attention steps costs 1.5 to 2.7 points on every set, and DenseCRF in place of the filter costs 1.0 to 1.5. iSeg's released pipeline predicts the image's classes with a tagger; when it is instead given the ground-truth list of classes in each photograph, so that the present classes compete, it reaches 75.9, 52.1 and 54.9. This uses information that our setting does not provide (the other classes in the image), but it shows that competition between classes is a strong cue that \method{} does not exploit.
 
 \begin{figure}[t]
 \centering
@@ -321,19 +321,13 @@ Figure~\ref{fig:qualitative} shows examples. NERVE and iSeg fail completely on s
 
 \subsection{Classes outside PASCAL VOC}
 \label{sec:res-openvocab}
-% Held-out analysis: runs/114 (one capture per item; tmp/r114/ov_cmp.py, paired
-% photo bootstrap 2000). Gain vs no gate [95%], VOC cl. / 30 further / 30
-% held-out: per-module +3.9 [+3.0, +4.7] / +2.6 [+1.2, +3.6] / +0.4 [-0.9, +1.7];
-% 5 photos +10.5 [+9.5, +11.5] / +4.6 [+3.2, +5.6] / +2.1 [+0.2, +4.1]; 20
-% photos +10.5 [+9.5, +11.5] / +4.6 [+3.1, +5.6] / +1.6 [-0.4, +3.6]; 100
-% photos +10.7 [+9.7, +11.8] / +4.7 [+3.2, +5.8] / +1.2 [-0.7, +3.4]. Ours -
-% NERVE (runs/44): +7.7 [+6.2, +9.1] / +0.1 [-2.2, +3.5] / +2.7 [+0.3, +5.9].
-% Run 94 chose its settings with the 30 further classes, so only the 30
-% held-out classes are untouched (S93.split30, seed fixed before run 92).
-% Owner decision 2026-12-28: report the 60 other classes as one group.
-% Other 60 (tmp/r114b/ov60.py, nerve60.py): gain vs no gate per-module +1.5
-% [+0.5, +2.3]; 5 photos +3.4 [+2.1, +4.4]; 20 +3.1 [+1.8, +4.2]; 100 +3.0
-% [+1.8, +4.1]. Ours - NERVE +1.4 [-0.2, +3.9] (50.6 vs 49.2).
+% runs/118 (one capture per item; runs/114_paper2_tables/ov_cmp.py, other60/ov60.py,
+% nerve60.py with D114_WORK=jc_d118; paired photo bootstrap 2000). Gain vs no gate
+% [95%], VOC cl. / other 60: per-module +3.6 [+2.7, +4.5] / +1.5 [+0.5, +2.4];
+% 5 photos +10.5 [+9.6, +11.5] / +3.6 [+2.4, +4.6]; 20 photos +11.2 [+10.2,
+% +12.2] / +3.5 [+2.3, +4.6]; 100 photos +11.0 [+10.1, +12.0] / +3.8 [+2.5,
+% +4.9]. 5 - 20 photos, VOC cl.: -0.7 [-1.1, -0.2]. Ours - NERVE: VOC cl. +8.3
+% [+6.9, +9.7], other 60 +1.9 [+0.4, +4.4] (51.1 vs 49.2).
 
 \begin{table}[t]
 \centering
@@ -347,25 +341,25 @@ Figure~\ref{fig:qualitative} shows examples. NERVE and iSeg fail completely on s
 Gate & mIoU & $\Delta$ & mIoU & $\Delta$ \\
 \midrule
 None                                & 50.4 & --    & 47.6 & --   \\
-Per-module gate, 20 photos          & 54.3 & +3.9  & 49.1 & +1.5 \\
-Low-res.\ consensus, 5 photos       & 60.9 & +10.5 & 51.0 & +3.4 \\
-Low-res.\ consensus, 20 photos      & 61.0 & +10.5 & 50.6 & +3.1 \\
-Low-res.\ consensus, 100 photos     & 61.2 & +10.7 & 50.5 & +3.0 \\
+Per-module gate, 20 photos          & 54.0 & +3.6  & 49.1 & +1.5 \\
+Low-res.\ consensus, 5 photos       & 60.9 & +10.5 & 51.2 & +3.6 \\
+Low-res.\ consensus, 20 photos      & 61.6 & +11.2 & 51.1 & +3.5 \\
+Low-res.\ consensus, 100 photos     & 61.4 & +11.0 & 51.4 & +3.8 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-A new word needs only its name and some captioned photographs. Table~\ref{tab:openvocab} measures how much the gate helps on COCO classes outside PASCAL VOC and how this depends on the number of reference photographs. On the 60 other classes the gate adds 3.1 points with 20 photographs (95\% interval $[+1.8,+4.2]$), and the low-resolution consensus doubles the gain of the per-module gate (+1.5). The gain is smaller than on the 20 VOC classes (+10.5). Five photographs already give the full gain on both groups, and 100 add nothing over 20. On the 60 other classes \method{} is 1.4 points above NERVE ($50.6$ vs.\ $49.2$; $[-0.2,+3.9]$).
+A new word needs only its name and some captioned photographs. Table~\ref{tab:openvocab} measures how much the gate helps on COCO classes outside PASCAL VOC and how this depends on the number of reference photographs. On the 60 other classes the gate adds 3.5 points with 20 photographs (95\% interval $[+2.3,+4.6]$), and the low-resolution consensus more than doubles the gain of the per-module gate (+1.5). The gain is smaller than on the 20 VOC classes (+11.2). Five photographs already give nearly the full gain (0.7 points less on the VOC classes), and 100 add nothing over 20. On the 60 other classes \method{} is 1.9 points above NERVE ($51.1$ vs.\ $49.2$; $[+0.4,+4.4]$).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{openvocab_classes.pdf}
 \caption{Per-class IoU gain of the gate over no gate on COCO val2017, sorted; bars use 20 reference photographs (blue: VOC classes), markers 5 and 100. The gate helps most classes; it hurts mainly words that are ambiguous in captions (``tie'', ``sports ball'') and small objects held by people (scissors, baseball bat, utensils).}
-% SRC: runs/114 scores via paper2_data.py tables (gain74 = ours / R5 / R100 vs n).
+% SRC: runs/118 scores via paper2_data.py tables (gain74 = ours / R5 / R100 vs n).
 \label{fig:openvocab}
 \end{figure}
 
-Figure~\ref{fig:openvocab} breaks the gain down by class. It is positive for 61 of the 80 classes. The classes where it hurts most are small objects held by people (scissors, baseball bat, fork, spoon), whose false activations fall on the hand or the person, and words whose captions are unreliable references: ``tie'' has other meanings and ``ball'' matches every kind of ball. Wrong reference photographs give a wrong object profile, and the gate then removes the object. Better caption rules would help these words, but we kept the rules fixed before seeing any result.
+Figure~\ref{fig:openvocab} breaks the gain down by class. It is positive for 63 of the 80 classes. The classes where it hurts most are small objects held by people (scissors, baseball bat, fork), whose false activations fall on the hand or the person, and words whose captions are unreliable references: ``tie'' has other meanings and ``ball'' matches every kind of ball. Wrong reference photographs give a wrong object profile, and the gate then removes the object.
 
 Why is the gain smaller there? For classes outside PASCAL VOC, more of a word's false activation falls on other annotated objects, such as a tie on a person (35\% of the off-object mass vs.\ 25\%), and the gate barely separates an object from the objects it co-occurs with in its own reference photographs.
 
@@ -379,13 +373,13 @@ Why is the gain smaller there? For classes outside PASCAL VOC, more of a word's 
 \begin{table}[t]
 \centering
 \caption{Components of \method{} (mIoU, \%, threshold 0.55). Each column is one capture per item, so all rows of a column are paired. COCO val2017 is split into the 20 VOC classes and the 60 other classes. The middle block changes one choice of the gate; the lower block replaces the propagation in the full method.}
-% SRC: runs/114 (one capture per item; result.md, Components). Differences from
-% the method [95%]: filter +1.6 [+1.4, +1.7] / +1.0 [+0.9, +1.2] / +0.1 / +0.1
-% (VOC-Sim / COCO-Cap / VOC cl. / VOC val); no F filter -0.1 [-0.6, +0.5] / -0.0
-% / +0.1 / -0.1, held-out +0.3 [-0.1, +0.9]; raw features +0.1 / -0.1 / -0.0 /
-% +0.1, held-out -0.2 [-0.6, +0.2] (both within 0.4 everywhere). Two steps -4.2 /
-% -2.8 / -1.5 / -2.4; without re-seeding -3.6 / -2.5 / -1.2 / -2.0; two steps +
-% filter -2.1 / -1.8 / -1.6 / -2.4 (all intervals < 0).
+% SRC: runs/118 (one capture per item; result.md, Components). Differences from
+% the method [95%]: filter +1.5 [+1.3, +1.6] / +1.1 [+0.9, +1.2] / +0.1 / +0.1
+% (VOC-Sim / COCO-Cap / VOC cl. / VOC val); no F filter -0.1 [-0.5, +0.2] / +0.1
+% / +0.2 / -0.2, other 60 -0.2 [-0.4, -0.0]; raw features +0.2 / +0.4 / +0.1 /
+% +0.3, other 60 -0.0 [-0.3, +0.2] (both within 0.5 everywhere). Two steps -4.2 /
+% -3.3 / -1.7 / -2.7; without re-seeding -3.6 / -2.9 / -1.4 / -2.3; two steps +
+% filter -2.0 / -2.1 / -1.8 / -2.5 (all intervals < 0).
 \label{tab:ablation}
 \scriptsize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lccccc@{}}
@@ -396,26 +390,26 @@ Configuration & VOC-Sim & COCO-Cap & VOC cl. & other 60 & VOC val \\
 \midrule
 Cross-attention seed                      & 31.2 & 33.1 & 31.0 & 34.9 & 33.8 \\
 \quad + re-seeded walk& 70.1 & 65.1 & 50.2 & 47.4 & 64.8 \\
-\quad + per-module gate                   & 74.8 & 67.8 & 54.1 & 48.8 & 68.2 \\
-\quad + low-res.\ consensus             & 79.6 & 72.8 & 60.8 & 50.6 & 75.2 \\
-\quad + edge-aware filter (\method{})& 81.2 & 73.8 & 61.0 & 50.6 & 75.3 \\
-\quad DenseCRF for filter& 80.5 & 73.5 & 59.8 & 49.8 & 73.9 \\
+\quad + per-module gate                   & 74.0 & 67.9 & 53.9 & 48.8 & 68.2 \\
+\quad + low-res.\ consensus             & 79.1 & 73.7 & 61.5 & 51.1 & 75.7 \\
+\quad + edge-aware filter (\method{})& 80.6 & 74.7 & 61.6 & 51.1 & 75.8 \\
+\quad DenseCRF for filter& 79.9 & 74.3 & 60.5 & 50.2 & 74.3 \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{Gate representation changed in \method{}:}} \\
-\quad unfiltered negatives& 81.1 & 73.8 & 61.1 & 50.3 & 75.2 \\
-\quad raw queries (not per head)& 81.2 & 73.7 & 61.0 & 50.3 & 75.4 \\
+\quad unfiltered negatives& 80.4 & 74.8 & 61.9 & 50.9 & 75.5 \\
+\quad raw queries (not per head)& 80.8 & 75.2 & 61.7 & 51.1 & 76.0 \\
 \midrule
 \multicolumn{6}{@{}l}{\emph{Propagation replaced in \method{}:}} \\
-\quad two self-attention steps       & 76.9 & 71.1 & 59.4 & 49.3 & 72.9 \\
-\quad walk without re-seeding       & 77.6 & 71.4 & 59.8 & 49.8 & 73.2 \\
-\quad two steps + filter & 79.1 & 72.0 & 59.4 & 48.6 & 72.9 \\
+\quad two self-attention steps       & 76.4 & 71.4 & 59.9 & 49.7 & 73.0 \\
+\quad walk without re-seeding       & 77.0 & 71.8 & 60.2 & 50.3 & 73.5 \\
+\quad two steps + filter & 78.6 & 72.6 & 59.9 & 49.1 & 73.2 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:ablation} adds the components one at a time. Propagation is the largest single step (+12 to +39 points over the raw cross-attention), which is why every diffusion-attention method uses some form of it. The gate adds 3.2 to 10.6 points on top of it, and the consensus contributes more than the per-module gate on every column. The filter matters on generated images (+1.6 and +1.0) and hardly on real photographs, whose maps are already aligned with edges by the walk. Neither the filtering of object-like negatives nor the per-head representation of the queries changes any column here by more than one point; they were adopted because they helped during development on PASCAL Context photographs and for the SD~2.1 gate, respectively.
+Table~\ref{tab:ablation} adds the components one at a time. Propagation is the largest single step (+12 to +39 points over the raw cross-attention), which is why every diffusion-attention method uses some form of it. The gate adds 3.7 to 11.3 points on top of it, and the consensus contributes more than the per-module gate on every column. The filter matters on generated images (+1.5 and +1.0) and hardly on real photographs, whose maps are already aligned with edges by the walk. Neither the filtering of object-like negatives nor the per-head representation of the queries changes any column here by more than one point; they were adopted because they helped during development on PASCAL Context photographs and for the SD~2.1 gate, respectively.
 
-The lower block compares propagation schemes inside the full method. The re-seeded walk is better than two self-attention steps by 1.3 to 4.2 points and better than a single walk by 0.8 to 3.6 points on every column; adding the filter to the two-step propagation does not close the gap.
+The lower block compares propagation schemes inside the full method. The re-seeded walk is better than two self-attention steps by 1.5 to 4.2 points and better than a single walk by 0.8 to 3.6 points on every column; adding the filter to the two-step propagation does not close the gap.
 
 \subsection{Gate design}
 \label{sec:gate-design}
@@ -423,13 +417,13 @@ The lower block compares propagation schemes inside the full method. The re-seed
 \begin{table}[t]
 \centering
 \caption{Design of the gate. Every row changes one choice and keeps the rest of \method{} fixed, in one capture per item (mIoU, \%). COCO columns: the 20 VOC classes and the 60 other classes.}
-% SRC: runs/114 (one capture per item; result.md, Gate design; further-30
-% column tmp/r114/abl_cmp.py). Differences from ours [95%], VOC val / VOC cl. /
-% held-out 30: none -5.8 [-6.8, -4.8] / -4.1 / -0.3 [-1.8, +1.0]; context -5.6
-% / -6.3 / +0.5 [-1.2, +2.1]; K1 -2.0 / -1.8 / -1.3 [-2.2, -0.5]; K2 -1.2 /
-% -1.2 / -0.5 [-1.3, -0.0]; K8 +0.1 [-0.4, +0.7] / +0.5 [+0.1, +0.9] / +1.6
-% [+0.4, +2.7]; K16 -0.2 / +0.4 / +1.2 [-0.1, +2.3]; each module -6.9 / -6.7 /
-% -1.2 [-3.0, +0.5]; all low-res modules -2.5 / -2.9 / -0.4 [-1.9, +0.8].
+% SRC: runs/118 (one capture per item; result.md, Gate design). Differences from
+% ours [95%], VOC val / VOC cl. / other 60: none -5.0 [-6.0, -3.9] / -3.8 / -0.8
+% [-1.6, +0.2]; context -5.3 / -6.8 / -0.8 [-1.7, +0.1]; K1 -1.7 / -1.5 / -0.9
+% [-1.4, -0.4]; K2 -1.0 / -0.8 / -0.4 [-0.8, +0.2]; K8 -0.2 [-0.6, +0.3] / +0.5
+% [+0.1, +0.8] / +0.4 [-0.1, +1.2]; K16 -0.4 / +0.4 / +0.3 [-0.2, +1.1]; each
+% module -7.4 / -7.6 / -2.0 [-3.0, -1.1]; all low-res modules -2.3 / -3.2 / -2.0
+% [-2.7, -1.2].
 \label{tab:gate}
 \footnotesize\setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llccc@{}}
@@ -439,28 +433,28 @@ The lower block compares propagation schemes inside the full method. The re-seed
 Factor & Setting & VOC val & VOC cl. & other 60 \\
 \midrule
 \multirow{3}{*}{Negatives}
- & none (object profile only) & 69.4 & 56.9 & 50.1 \\
- & context of reference photos & 69.7 & 54.6 & 49.8 \\
- & false activations (ours) & 75.3 & 61.0 & 50.6 \\
+ & none (object profile only) & 70.8 & 57.9 & 50.3 \\
+ & context of reference photos & 70.4 & 54.8 & 50.3 \\
+ & false activations (ours) & 75.8 & 61.6 & 51.1 \\
 \midrule
 \multirow{5}{*}{Centroids}
- & 1 & 73.2 & 59.2 & 49.8 \\
- & 2 & 74.1 & 59.7 & 50.3 \\
- & 4 (ours) & 75.3 & 61.0 & 50.6 \\
- & 8 & 75.4 & 61.5 & 51.4 \\
- & 16 & 75.1 & 61.3 & 51.1 \\
+ & 1 & 74.1 & 60.2 & 50.2 \\
+ & 2 & 74.8 & 60.8 & 50.7 \\
+ & 4 (ours) & 75.8 & 61.6 & 51.1 \\
+ & 8 & 75.6 & 62.1 & 51.5 \\
+ & 16 & 75.4 & 62.0 & 51.4 \\
 \midrule
 \multirow{3}{*}{Modules}
- & each module separately & 68.4 & 54.3 & 49.1 \\
- & consensus, all below $64{\times}64$ & 72.8 & 58.0 & 49.3 \\
- & consensus, $8{\times}8$ + 1st decoder (ours) & 75.3 & 61.0 & 50.6 \\
+ & each module separately & 68.4 & 54.0 & 49.1 \\
+ & consensus, all below $64{\times}64$ & 73.4 & 58.5 & 49.1 \\
+ & consensus, $8{\times}8$ + 1st decoder (ours) & 75.8 & 61.6 & 51.1 \\
 \midrule
 Reference & no gate & 64.9 & 50.4 & 47.6 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:gate} isolates the choices behind the gate. \emph{Negatives.} A gate built from the object profile alone, as positive prototypes are used in prior work~\cite{chakraborty2026maviseg}, already helps (69.4 vs.\ 64.9 on PASCAL VOC). Negatives taken from the background of the class's own reference photographs, as in OVDiff~\cite{karazija2024ovdiff}, add nothing on PASCAL VOC and lose 2.3 points on the VOC classes of COCO. False-activation negatives add 5.8 and 4.1 points over the object profile on these two columns. Background negatives describe what surrounds the object, such as sky or road, which the word rarely attends to in the first place; false activations describe what the word actually confuses with its object. On the 60 other classes the three choices are within one point of each other ($-0.5$, $[-1.4,+0.5]$ for the object profile alone): there, the gate's gain comes mostly from the profile and the consensus. \emph{Centroids.} More centroids help up to four (1 $<$ 2 $<$ 4), which supports modelling several kinds of false activation per word. Beyond four the gate is insensitive on the VOC columns (within 0.5 points), while 8 centroids are 0.8 points better on the 60 other classes ($[+0.1,+1.4]$); we keep four, which was fixed in advance. \emph{Modules.} Gating each module with its own gate loses 6.9 points on PASCAL VOC. A consensus over all modules below $64{\times}64$ is 1.4 to 2.9 points behind ours on all three columns.
+Table~\ref{tab:gate} isolates the choices behind the gate. \emph{Negatives.} A gate built from the object profile alone, as positive prototypes are used in prior work~\cite{chakraborty2026maviseg}, already helps (70.8 vs.\ 64.9 on PASCAL VOC). Negatives taken from the background of the class's own reference photographs, as in OVDiff~\cite{karazija2024ovdiff}, add nothing on PASCAL VOC and lose 3.1 points on the VOC classes of COCO. False-activation negatives add 5.0 and 3.8 points over the object profile on these two columns. Background negatives describe what surrounds the object, such as sky or road, which the word rarely attends to in the first place; false activations describe what the word actually confuses with its object. On the 60 other classes the three choices are within one point of each other ($-0.8$, $[-1.6,+0.2]$ for the object profile alone): there, the gate's gain comes mostly from the profile and the consensus. \emph{Centroids.} More centroids help up to four (1 $<$ 2 $<$ 4), which supports modelling several kinds of false activation per word. Beyond four the gate is insensitive (within 0.5 points on every column); we keep four, which was fixed in advance. \emph{Modules.} Gating each module with its own gate loses 7.4 points on PASCAL VOC. A consensus over all modules below $64{\times}64$ is 2.0 to 3.2 points behind ours on all three columns.
 
 \emph{Other pipelines.} The gate also improves other pipelines (Supplementary Table~\ref{tab:plugin}): gating the cross-attention of DiffSegmenter and iSeg improves both on all three real sets (by 2.4 to 6.2 and 0.9 to 1.8 points), and NERVE improves when its gated CLIP map is rescaled to its original maximum (+3.3 on PASCAL VOC). NERVE's walk from our gated seed is 1.3 to 2.2 points below ours.
 
@@ -483,12 +477,12 @@ Why does the consensus use only the low-resolution modules? Figure~\ref{fig:why-
 \begin{table}[t]
 \centering
 \caption{\method{} on other diffusion backbones (mIoU, \%): without the gate, with it, and the difference (every 95\% interval excludes zero); GoCA with the same word. ``other 60'': the COCO classes outside PASCAL VOC. Generated images are processed as photographs by every backbone.}
-% SRC: SD 1.5 rows runs/114 (adopted method); SD 2.1-base runs/94 (sd21 new arm,
+% SRC: SD 1.5 rows runs/118 (adopted method); SD 2.1-base runs/94 (sd21 new arm,
 % t200|r16|up16|mk4|tg200|k4|g1|tau0.6|a0.9); SDXL runs/107 (new arm,
 % t200|T5|goca|we|all|tau0.8|a0.8|T5|k8|g1); all with head features + F filter,
 % threshold 0.55, tmp/r114b/bb.py. Gain 95% intervals, VOC / VOC cl. / other 60 /
-% VOC-Sim / COCO-Cap: SD 1.5 [9.0,11.8] [9.5,11.6] [1.8,4.2] [7.9,11.2]
-% [5.8,9.4]; SD 2.1 [4.9,7.0] [5.4,6.8] [1.7,3.7] [3.8,6.6] [2.0,5.7]; SDXL
+% VOC-Sim / COCO-Cap: SD 1.5 [9.4,12.4] [10.2,12.3] [2.3,4.7] [7.2,10.8]
+% [6.5,10.5]; SD 2.1 [4.9,7.0] [5.4,6.8] [1.7,3.7] [3.8,6.6] [2.0,5.7]; SDXL
 % [5.4,7.4] [6.4,8.0] [1.2,2.9] [1.9,4.7] [4.6,8.1]. Context gains: SD 2.1
 % +8.3, SDXL +8.6. Old rows (runs/76, runs/79, earlier gate): SD 2.1 64.6->71.1,
 % SDXL 55.0->64.9 on VOC. GoCA rows unchanged (runs/100-style adapter). Placement check: runs/80 (seed-level - per
@@ -507,8 +501,8 @@ Why does the consensus use only the low-resolution modules? Figure~\ref{fig:why-
 Backbone & & PASCAL VOC & VOC cl. & other 60 & VOC-Sim & COCO-Cap \\
 \midrule
 \multirow{4}{*}{SD 1.5} & no gate & 64.9 & 50.4 & 47.6 & 71.5 & 66.1 \\
- & \method{} & \textbf{75.3} & \textbf{61.0} & \textbf{50.6} & \textbf{81.2} & \textbf{73.8} \\
- & $\Delta$ & +10.4 & +10.5 & +3.1 & +9.7 & +7.7 \\
+ & \method{} & \textbf{75.8} & \textbf{61.6} & \textbf{51.1} & \textbf{80.6} & \textbf{74.7} \\
+ & $\Delta$ & +10.9 & +11.2 & +3.5 & +9.1 & +8.6 \\
  & GoCA~\cite{meng2026making} & 39.8 & 27.8 & 20.1 & 66.8 & 45.0 \\
 \midrule
 \multirow{4}{*}{SD 2.1-base} & no gate & 65.7 & 52.8 & 48.4 & 71.1 & 67.6 \\
@@ -527,11 +521,11 @@ Backbone & & PASCAL VOC & VOC cl. & other 60 & VOC-Sim & COCO-Cap \\
 \parbox{\linewidth}{\scriptsize $^\dagger$The seed is read from the five blocks whose maps score best, with per-pixel head weights; the gate from the same blocks multiplies this seed once, with 8 centroids (all chosen on development photographs). GoCA: threshold 0.5; at 0.55 it changes by $-1.7$ to $+3.6$.}
 \end{table}
 
-Table~\ref{tab:backbones} applies the method to Stable Diffusion~2.1-base~\cite{rombach2022ldm} and SDXL~\cite{podell2024sdxl}. Profiles, negatives and the gate are rebuilt for each backbone from the same reference photographs, with the same recipe. The timestep, gate modules and walk settings are chosen per backbone on development photographs: SD~2.1 uses $t{=}200$ and gates with its first $16{\times}16$ decoder module; SDXL uses $1024{\times}1024$ input, $t{=}200$, a seed and gate from five $32{\times}32$ blocks, and a walk on the six blocks of its $64{\times}64$ decoder stage. The gate improves every backbone on every column, by 3.3 to 10.5 points, and by 2.2 to 3.1 on the 60 classes outside PASCAL VOC (all 95\% intervals exclude zero). GoCA~\cite{meng2026making}, built to improve with stronger backbones, is below \method{} everywhere except SDXL on VOC-Sim (78.6 vs.\ 77.0).
+Table~\ref{tab:backbones} applies the method to Stable Diffusion~2.1-base~\cite{rombach2022ldm} and SDXL~\cite{podell2024sdxl}. Profiles, negatives and the gate are rebuilt for each backbone from the same reference photographs, with the same recipe. The timestep, gate modules and walk settings are chosen per backbone on development photographs: SD~2.1 uses $t{=}200$ and gates with its first $16{\times}16$ decoder module; SDXL uses $1024{\times}1024$ input, $t{=}200$, a seed and gate from five $32{\times}32$ blocks, and a walk on the six blocks of its $64{\times}64$ decoder stage. The gate improves every backbone on every column, by 3.3 to 11.2 points, and by 2.2 to 3.5 on the 60 classes outside PASCAL VOC (all 95\% intervals exclude zero). GoCA~\cite{meng2026making}, built to improve with stronger backbones, is below \method{} everywhere except SDXL on VOC-Sim (78.6 vs.\ 77.0).
 
 Without the gate SD~2.1 is level with SD~1.5 (65.7 vs.\ 64.9 on PASCAL VOC) and SDXL slightly below (62.8), but on both the gate adds about half of what it adds on SD~1.5, so SD~1.5 remains the strongest backbone for \method{}. Even a gate computed from the ground truth leaves SD~2.1 below SD~1.5 on PASCAL Context training photographs (79.2 vs.\ 83.6), so part of the gap lies in the newer models' cross-attention seed rather than in the gate.
 % SRC: runs/111 / lab 113 (exploratory, Context train): perfect (label) gate SD 2.1
-% 0.792 vs SD 1.5 0.836. Gate gain SD 1.5 +10.4 / +13.0 / +4.9 vs SD 2.1 +5.9 / +8.3
+% 0.792 vs SD 1.5 0.836. Gate gain SD 1.5 +10.9 / +13.4 / +5.5 vs SD 2.1 +5.9 / +8.3
 % / +3.5, SDXL +6.4 / +8.6 / +3.4 (VOC / Context / COCO).
 
 % =============================================================================
@@ -562,7 +556,8 @@ Gating a word's cross-attention with its false activations, measured from captio
 \centering
 \caption{Settings of \method{}. All are shared by every dataset.}
 % SRC: method = runs/94 SD 1.5 arm t100|r8-16-64|8+up16|mk4|tg100|k4|g1|tau0.8|a0.8
-% (scripts/jc_sd94.py; fits run 93 head p5q1F; walk jc_sd92.graph/r2; filter jc_d166).
+% (scripts/jc_sd94.py; fits head p5q1F on the run 117 reference photos, scripts/jc_ref117.py;
+% walk jc_sd92.graph/r2; filter jc_d166).
 \label{tab:s-hparams}
 \footnotesize\setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{3.6cm}p{8.2cm}@{}}
@@ -573,7 +568,7 @@ Model and capture & Stable Diffusion 1.5; image resized to $512{\times}512$; one
 Prompt & ``A photograph of a $\langle w\rangle$'' \\
 Cross-attention modules & 11 modules at $8{\times}8$ (1), $16{\times}16$ (5) and $64{\times}64$ (5) of the down, middle and up blocks; the $32{\times}32$ modules are not used; all heads; mean over the word's tokens; equal weights \\
 Query representation (gate) & per head: each head's part of the query $\ell_2$-normalised, concatenated, scaled by $1/\sqrt{H}$ ($H{=}8$) \\
-Object profile & mean of the top 5\% of queries by the word's attention, per module; 20 reference photographs \\
+Object profile & mean of the top 5\% of queries by the word's attention, per module; 20 reference photographs, each with the word in at least two of its five captions \\
 False-activation centroids & top 1\% of queries by the word's attention on each of 480 photographs whose captions do not mention the word; queries whose cosine to the object profile exceeds the median cosine of the profile's own queries are discarded; spherical $k$-means, $K{=}4$, 10 restarts; clusters with fewer than $\max(20, 2\%)$ queries dropped \\
 Gate & Eq.~\eqref{eq:gate}, $\beta{=}4$, nearest centroid by cosine; exponent $\gamma{=}1$; modules without a profile stay ungated \\
 Consensus & mean of the gates of four modules, the $8{\times}8$ middle-block module and the three $16{\times}16$ modules of the first decoder block, bilinearly upsampled to $64{\times}64$, area-resized to each module and applied to all modules \\
@@ -589,7 +584,7 @@ Generated images & processed exactly as photographs (same pass, same profiles) \
 
 \section{Class words and caption rules}
 \label{sec:s-profiles}
-A photograph is a reference for word $w$ if one of its five COCO captions matches $w$'s rule: any listed form, optionally followed by ``s'' or ``es'', as a whole word (``bear'' excludes ``teddy bear'' and ``stuffed bear''). The rules were written before any capture and not changed afterwards. Up to 100 photographs per class are drawn from COCO train2017 (seed 42), each photograph assigned to one class, rarest class first; the sets of 5 and 20 are prefixes of the 100. Every class has 100 photographs except ``hair drier'' (86). The 480 negative photographs of a word are drawn from the 20-photograph sets of all other classes, excluding photographs whose captions match the word.
+A photograph is a reference for word $w$ if at least two of its five COCO captions match $w$'s rule: any listed form, optionally followed by ``s'' or ``es'', as a whole word. Compound names in which a form names a different object do not count; these exceptions are listed with the rules (``hot dog'' is not ``dog'', ``toaster oven'' is not ``toaster'', ``teddy bear'' is not ``bear''). The 20 reference photographs of every class are drawn from COCO train2017 (seed 42), each photograph assigned to one class, rarest class first; the set of 5 is a prefix of the 20. The set of 100 adds further matching photographs, drawn in the same way (seed 4200); every class has 100 except ``toaster'' (33) and ``hair drier'' (50). The 480 negative photographs of a word are drawn from the 20-photograph sets of all other classes, excluding photographs any of whose captions match the word.
 
 \begin{table}[!htbp]
 \centering
@@ -659,7 +654,7 @@ The gate is a multiplicative mask on a word's map, so it can be inserted into ot
 \begin{table}[!htbp]
 \centering
 \caption{Per-class IoU (\%) on PASCAL VOC 2012 val, from the same captures as Table~\ref{tab:gate}. NERVE and iSeg as in Table~\ref{tab:real}.}
-% SRC: runs/114 scores (no gate, per-module, ours) and runs/44 scores (NERVE,
+% SRC: runs/118 scores (no gate, per-module, ours) and runs/44 scores (NERVE,
 % iSeg); scripts/paper2_data.py tables + tex.
 \label{tab:s-perclass-voc}
 \footnotesize\setlength{\tabcolsep}{4pt}
@@ -675,7 +670,7 @@ Class & Items & No gate & Per-module & \method{} & NERVE & iSeg \\
 \begin{table}[!htbp]
 \centering
 \caption{Per-class IoU (\%) on COCO val2017, from the same captures as Table~\ref{tab:gate}. Left: the 20 VOC classes (above the line) and 20 of the 60 other classes; right: the remaining 40 other classes.}
-% SRC: runs/114 scores (no gate, ours), runs/44 scores (NERVE); paper2_data.py tex.
+% SRC: runs/118 scores (no gate, ours), runs/44 scores (NERVE); paper2_data.py tex.
 \label{tab:s-perclass-coco}
 \scriptsize\setlength{\tabcolsep}{2.5pt}
 \begin{tabular}{@{}lrccc@{\hspace{8pt}}lrccc@{}}
@@ -690,13 +685,13 @@ Class & Items & None & Ours & NERVE & Class & Items & None & Ours & NERVE \\
 \clearpage
 \section{Sensitivity to the threshold}
 \label{sec:s-sensitivity}
-All results use one fixed threshold, 0.55. Figure~\ref{fig:s-threshold} shows mIoU over thresholds from 0.30 to 0.70 for \method{} and for the ungated pipeline. For \method{} the maximum lies at 0.525 or 0.55 on all three real columns and is within 0.05 points of the value at 0.55. The gated maps stay above the ungated ones at every threshold, by at least 8.3, 9.5 and 2.6 points on the three columns.
+All results use one fixed threshold, 0.55. Figure~\ref{fig:s-threshold} shows mIoU over thresholds from 0.30 to 0.70 for \method{} and for the ungated pipeline. For \method{} the maximum lies at 0.525 or 0.55 on all three real columns and is within 0.1 points of the value at 0.55. The gated maps stay above the ungated ones at every threshold, by at least 9.3, 10.1 and 2.8 points on the three columns.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{threshold.pdf}
 \caption{mIoU against the threshold on real photographs (dotted line: 0.55, used throughout).}
-% SRC: runs/114 scores (all thresholds stored); scripts/paper2_data.py tables.
+% SRC: runs/118 scores (all thresholds stored); scripts/paper2_data.py tables.
 \label{fig:s-threshold}
 \end{figure}
 

@@ -13,7 +13,7 @@ Sources (all already scored; ground truth is used for scoring and display only):
 """
 from __future__ import annotations
 
-import argparse, json, sys
+import argparse, json, os, sys
 from pathlib import Path
 
 import numpy as np
@@ -21,7 +21,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 OUT = Path("/home/shafa/sg_comp/paper2fig")
-D73 = D74 = Path("/home/shafa/sg_comp/jc_d114")                         # run 114 (was jc_d173 / jc_d174)
+D73 = D74 = Path(os.environ.get("D114_WORK", "/home/shafa/sg_comp/jc_d118"))   # run 118 (run 114 pipeline, corrected reference photos)
 REN = {"n": "u-", "R5": "L5", "R100": "L100"}                            # run 114 seed name -> run 73 / 74 name
 def _old(k):
     s, *r = k.split("|"); return "|".join([REN.get(s, s)] + r)
