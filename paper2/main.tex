@@ -482,13 +482,16 @@ Why does the consensus use only the low-resolution modules? Figure~\ref{fig:why-
 
 \begin{table}[t]
 \centering
-\caption{\method{} on other diffusion backbones (mIoU, \%): without the gate, with it, and the difference (every 95\% interval excludes zero); GoCA with the same word. ``other 60'': the COCO classes outside PASCAL VOC. Generated images are processed as photographs by every backbone. The SD~2.1 and SDXL rows use an earlier version of the gate (raw queries, unfiltered negatives, consensus over all modules below $64{\times}64$).}
-% SRC: SD 1.5 rows runs/114 (adopted method; Delta intervals all > 0); SD 2.1-base runs/76; SDXL
-% runs/79 (seed-level gate); reproduced exactly by runs/87,
-% 95% intervals, VOC / VOC cl. / other 60 / VOC-Sim / COCO-Cap: SD 1.5 [8.5,11.3]
-% [8.2,10.2] [1.1,3.3] [7.3,10.8] [5.7,9.5]; SD 2.1 [5.4,7.6] [5.0,6.6] [0.3,2.0]
-% [4.2,7.3] [3.3,7.0]; SDXL [8.7,11.1] [8.5,10.6] [4.0,5.9] [7.6,11.6] [9.9,14.0]. which adds the
-% generated columns and GoCA. Placement check: runs/80 (seed-level - per
+\caption{\method{} on other diffusion backbones (mIoU, \%): without the gate, with it, and the difference (every 95\% interval excludes zero); GoCA with the same word. ``other 60'': the COCO classes outside PASCAL VOC. Generated images are processed as photographs by every backbone.}
+% SRC: SD 1.5 rows runs/114 (adopted method); SD 2.1-base runs/94 (sd21 new arm,
+% t200|r16|up16|mk4|tg200|k4|g1|tau0.6|a0.9); SDXL runs/107 (new arm,
+% t200|T5|goca|we|all|tau0.8|a0.8|T5|k8|g1); all with head features + F filter,
+% threshold 0.55, tmp/r114b/bb.py. Gain 95% intervals, VOC / VOC cl. / other 60 /
+% VOC-Sim / COCO-Cap: SD 1.5 [9.0,11.8] [9.5,11.6] [1.8,4.2] [7.9,11.2]
+% [5.8,9.4]; SD 2.1 [4.9,7.0] [5.4,6.8] [1.7,3.7] [3.8,6.6] [2.0,5.7]; SDXL
+% [5.4,7.4] [6.4,8.0] [1.2,2.9] [1.9,4.7] [4.6,8.1]. Context gains: SD 2.1
+% +8.3, SDXL +8.6. Old rows (runs/76, runs/79, earlier gate): SD 2.1 64.6->71.1,
+% SDXL 55.0->64.9 on VOC. GoCA rows unchanged (runs/100-style adapter). Placement check: runs/80 (seed-level - per
 % module: SD 1.5 -2.6 / -1.6 / +2.1, SD 2.1 -2.4 / -1.6 / -0.1); SDXL
 % per-module gate (runs/77): 63.5 / 48.9 / 35.2. GoCA: class-word adapter of
 % its released code (prompt "<word>, background", affinity output, min-max),
@@ -508,29 +511,28 @@ Backbone & & PASCAL VOC & VOC cl. & other 60 & VOC-Sim & COCO-Cap \\
  & $\Delta$ & +10.4 & +10.5 & +3.1 & +9.7 & +7.7 \\
  & GoCA~\cite{meng2026making} & 39.8 & 27.8 & 20.1 & 66.8 & 45.0 \\
 \midrule
-\multirow{4}{*}{SD 2.1-base} & no gate & 64.6 & 52.8 & 50.9 & 69.8 & 64.8 \\
- & \method{} & \textbf{71.1} & \textbf{58.6} & \textbf{52.1} & \textbf{75.6} & \textbf{70.0} \\
- & $\Delta$ & +6.5 & +5.8 & +1.2 & +5.8 & +5.2 \\
+\multirow{4}{*}{SD 2.1-base} & no gate & 65.7 & 52.8 & 48.4 & 71.1 & 67.6 \\
+ & \method{} & \textbf{71.7} & \textbf{58.9} & \textbf{51.1} & \textbf{76.3} & \textbf{71.5} \\
+ & $\Delta$ & +5.9 & +6.1 & +2.7 & +5.3 & +3.9 \\
  & GoCA & 54.1 & 39.3 & 31.0 & 71.0 & 54.0 \\
 \midrule
-\multirow{4}{*}{SDXL$^\dagger$} & no gate & 55.0 & 40.9 & 37.8 & 68.7 & 54.7 \\
- & \method{} & \textbf{64.9} & \textbf{50.5} & \textbf{42.7} & 78.4 & \textbf{66.7} \\
- & $\Delta$ & +9.9 & +9.6 & +4.9 & +9.7 & +11.9 \\
+\multirow{4}{*}{SDXL$^\dagger$} & no gate & 62.8 & 46.3 & 42.1 & 73.7 & 63.3 \\
+ & \method{} & \textbf{69.2} & \textbf{53.5} & \textbf{44.2} & 77.0 & \textbf{69.7} \\
+ & $\Delta$ & +6.4 & +7.2 & +2.2 & +3.3 & +6.4 \\
  & GoCA & 57.6 & 41.0 & 32.9 & \textbf{78.6} & 60.4 \\
 \bottomrule
 \end{tabular}
 
 \smallskip
-\parbox{\linewidth}{\scriptsize $^\dagger$The gate, from the five blocks whose seeds score best, multiplies the averaged seed once (chosen on development photographs; gating each block: 63.5 / 48.9 / 35.2). GoCA: threshold 0.5; at 0.55 it changes by $-1.7$ to $+3.6$.}
+\parbox{\linewidth}{\scriptsize $^\dagger$The seed is read from the five blocks whose maps score best, with per-pixel head weights; the gate from the same blocks multiplies this seed once, with 8 centroids (all chosen on development photographs). GoCA: threshold 0.5; at 0.55 it changes by $-1.7$ to $+3.6$.}
 \end{table}
 
-Table~\ref{tab:backbones} applies the method to Stable Diffusion~2.1-base~\cite{rombach2022ldm} and SDXL~\cite{podell2024sdxl}. Profiles, negatives and the gate are rebuilt for each backbone from the same reference photographs, with the same recipe. The timestep, seed modules and walk layers are chosen per backbone on 80 development photographs: SD~2.1 uses $t{=}50$ and its $8{\times}8$ and $16{\times}16$ modules; SDXL uses $1024{\times}1024$ input, $t{=}100$ and its 60 blocks at $32{\times}32$. The gate improves every backbone on all five columns, by 5 to 12 points except on the 60 classes outside PASCAL VOC (1 to 5). GoCA~\cite{meng2026making}, built to improve with stronger backbones, is below \method{} everywhere except SDXL on VOC-Sim, where they tie (78.6 vs.\ 78.4).
+Table~\ref{tab:backbones} applies the method to Stable Diffusion~2.1-base~\cite{rombach2022ldm} and SDXL~\cite{podell2024sdxl}. Profiles, negatives and the gate are rebuilt for each backbone from the same reference photographs, with the same recipe. The timestep, gate modules and walk settings are chosen per backbone on development photographs: SD~2.1 uses $t{=}200$ and gates with its first $16{\times}16$ decoder module; SDXL uses $1024{\times}1024$ input, $t{=}200$, a seed and gate from five $32{\times}32$ blocks, and a walk on the six blocks of its $64{\times}64$ decoder stage. The gate improves every backbone on every column, by 3.3 to 10.5 points, and by 2.2 to 3.1 on the 60 classes outside PASCAL VOC (all 95\% intervals exclude zero). GoCA~\cite{meng2026making}, built to improve with stronger backbones, is below \method{} everywhere except SDXL on VOC-Sim (78.6 vs.\ 77.0).
 
-SDXL starts from a weaker map (55.0 vs.\ 64.9 on PASCAL VOC without the gate). Walking each backbone's seed on the other's $64{\times}64$ graph places the gap in SDXL's cross-attention seed (8.1 points below SD~1.5's on PASCAL VOC on the same graph; its graph costs at most 1.9), and the gate does not close it.
-% SRC: runs/88 (descriptive). SDXL seed - SD 1.5 seed, SD 1.5 graph, no gate:
-% -8.1 [-9.5, -6.5] VOC / -9.9 [-10.9, -9.0] COCO-Object / -1.0 [-3.0, +1.1]
-% VOC-Sim / -9.6 [-12.3, -7.0] COCO-Cap; graph SDXL - SD 1.5: -1.7 / -1.9 at
-% most; oracle threshold gain <= 1.0 on real (up to 5.9 on VOC-Sim ungated).
+Without the gate SD~2.1 is level with SD~1.5 (65.7 vs.\ 64.9 on PASCAL VOC) and SDXL slightly below (62.8), but on both the gate adds about half of what it adds on SD~1.5, so SD~1.5 remains the strongest backbone for \method{}. Even a gate computed from the ground truth leaves SD~2.1 below SD~1.5 on PASCAL Context training photographs (79.2 vs.\ 83.6), so part of the gap lies in the newer models' cross-attention seed rather than in the gate.
+% SRC: runs/111 / lab 113 (exploratory, Context train): perfect (label) gate SD 2.1
+% 0.792 vs SD 1.5 0.836. Gate gain SD 1.5 +10.4 / +13.0 / +4.9 vs SD 2.1 +5.9 / +8.3
+% / +3.5, SDXL +6.4 / +8.6 / +3.4 (VOC / Context / COCO).
 
 % =============================================================================
 \section{Limitations}
