@@ -1,12 +1,12 @@
 # backbones table: SD 2.1 (run 94 new) and SDXL (run 107 new), thr 0.55, guided; gain CIs, photo bootstrap 2000
-import sys, numpy as np
+import os, sys, numpy as np
 from pathlib import Path
 sys.path.insert(0, "/home/shafa/sd-lora-attention-segmentation/scripts")
 import jc_score44 as S44
 from jc_ladder70 import Set
 from jc_real44 import VOC20
 THRG = [round(float(v), 3) for v in S44.THR]; ti = THRG.index(0.55)
-src = {"sd21": Path("/home/shafa/sg_comp/jc_sd94/sd21/eval"), "sdxl": Path("/home/shafa/sg_comp/jc_xl107/eval")}
+src = {"sd21": Path(os.environ.get("BB_SD21", "/home/shafa/sg_comp/jc_sd119/sd21/eval")), "sdxl": Path(os.environ.get("BB_XL", "/home/shafa/sg_comp/jc_xl119/eval"))}
 for bb, d0 in src.items():
     out = []
     for dom, s, cols in (("real", "voc", ["all"]), ("real", "context", ["all"]), ("real", "coco", ["all", "voc", "oth"]), ("gen", "voc", ["all"]), ("gen", "coco", ["all"])):
