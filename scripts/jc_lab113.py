@@ -79,7 +79,7 @@ def cap(a):
             continue
         key, word = O44.keyword({"coco60d": "coco"}.get(x["col"], x["col"]), x["name"], Wm)
         word = json.loads(os.environ.get("LAB113_WORDMAP", "{}")).get(key, word)     # probe: another prompt word for this key
-        img = np.asarray(Image.open(ROOT / x["path"]).convert("RGB")); mk = np.load(DEVD / "masks" / f"{x['id']}.npz")
+        img = np.asarray(Image.open(ROOT / x["path"]).convert("RGB")); mk = np.load(W / "masks" / f"{x['id']}.npz") if (W / "masks" / f"{x['id']}.npz").exists() else np.load(DEVD / "masks" / f"{x['id']}.npz")
         if a.tag == "tok":                                            # same pass as the main capture; CA over all 77 tokens
             with torch.no_grad():
                 rec.pair = set(); pr = f"A photograph of a {word}"

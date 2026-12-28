@@ -23,7 +23,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import jc_iseg44 as I44  # noqa: E402
 
 W85 = Path(os.environ.get("LAB85_WORK", "/home/shafa/sg_comp/jc_base85"))
-W82 = Path("/home/shafa/sg_comp/jc_clip82")
+W82 = Path(os.environ.get("LAB85_GATE", "/home/shafa/sg_comp/jc_clip82"))
 
 
 def items_by_photo(s):

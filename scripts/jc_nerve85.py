@@ -25,8 +25,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import jc_nerve44 as N44  # noqa: E402
 
 W85 = Path(os.environ.get("LAB85_WORK", "/home/shafa/sg_comp/jc_base85"))
-W82 = Path("/home/shafa/sg_comp/jc_clip82")
-W66 = Path("/home/shafa/sg_comp/jc_d166")
+W82 = Path(os.environ.get("LAB85_GATE", "/home/shafa/sg_comp/jc_clip82"))   # [run 115] gate dir override
+W66 = Path(os.environ.get("LAB85_W66", "/home/shafa/sg_comp/jc_d166"))   # [run 115] seed capture override
+SEEDS = os.environ.get("LAB85_SEEDS", "u-,uL").split(",")        # [run 115] (ungated, gated) seed names
 
 
 def run(a):
@@ -98,14 +99,14 @@ def run(a):
                 onf = onw / f"{itm['id']}.npz"
                 if not onf.exists():
                     z = np.load(W66 / f"cap_real_{a.set}" / f"{itm['id']}.npz"); n66 = [str(n) for n in z["names"]]; nw = []
-                    for sd in ("u-", "uL"):
+                    for sd in SEEDS:
                         s = torch.from_numpy(z["maps"][n66.index(f"{sd}|seed")].astype(np.float32)).to(dev)
                         s = (s - s.min()) / (s.max() - s.min()).clamp_min(1e-12)
                         torch.manual_seed(N44.SEED); r = pipe.refinement(ori, torch.stack([s, 1 - s]))
                         nw.append(r[0].float().cpu().numpy())
                     arr = np.stack(nw); assert np.isfinite(arr).all()
                     tmp = onf.with_name(onf.stem + ".tmp.npz")
-                    np.savez(tmp, maps=arr.astype(np.float16), names=np.array(["nw:u-|R2", "nw:uL|R2"]), cls=itm["cls"], area=float(itm["area"]))
+                    np.savez(tmp, maps=arr.astype(np.float16), names=np.array([f"nw:{sd}|R2" for sd in SEEDS]), cls=itm["cls"], area=float(itm["area"]))
                     os.replace(tmp, onf)
         lab = lab.cpu().numpy().astype(np.uint8)
         f44 = N44.WORK / "nerve" / a.set / f"{img_id}.npz"

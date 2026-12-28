@@ -17,8 +17,9 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 W85 = Path(os.environ.get("LAB85_WORK", "/home/shafa/sg_comp/jc_base85"))
-W66 = Path("/home/shafa/sg_comp/jc_d166")
-OUT = ROOT / "runs/85_gate_on_baselines"
+W66 = Path(os.environ.get("LAB85_W66", "/home/shafa/sg_comp/jc_d166"))   # [run 115] overrides
+US, GS = os.environ.get("LAB85_SEEDS", "u-,uL").split(",")
+OUT = ROOT / os.environ.get("LAB85_OUT", "runs/85_gate_on_baselines")   # [run 115] override
 VOC20 = {"aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat", "chair", "cow", "dining table", "dog", "horse",
          "motorbike", "person", "potted plant", "sheep", "sofa", "train", "tv"}
 SETS = (("voc", "PASCAL VOC (20)"), ("context", "PASCAL Context (59)"), ("coco", "COCO-Object (80)"))
@@ -119,7 +120,7 @@ def report(a):
         Z = [np.load(f) for f in fs]; Z66 = [np.load(W66 / f"scores_real_{s}" / f.name) for f in fs]
         S = Set(np.array([str(z["cls"]) for z in Z]), np.array([str(z["img"]) for z in Z]), a.boot)
         g = lambda ZZ, k: np.stack([at(z[k]) for z in ZZ])
-        NW[nm] = dict(S=S, nwL=g(Z, "nw:uL|R2|g"), nwu=g(Z, "nw:u-|R2|g"), nwLr=g(Z, "nw:uL|R2|raw"), R2L=g(Z66, "uL|R2|g"), R2u=g(Z66, "u-|R2|g"))
+        NW[nm] = dict(S=S, nwL=g(Z, f"nw:{GS}|R2|g"), nwu=g(Z, f"nw:{US}|R2|g"), nwLr=g(Z, f"nw:{GS}|R2|raw"), R2L=g(Z66, f"{GS}|R2|g"), R2u=g(Z66, f"{US}|R2|g"))
     for lab, k in (("gated seed → NERVE's walk", "nwL"), ("gated seed → NERVE's walk, no filter", "nwLr"), ("gated seed → our walk (NEGATE, run 66)", "R2L"),
                    ("ungated seed → NERVE's walk", "nwu"), ("ungated seed → our walk (run 66)", "R2u")):
         L.append(f"| {lab} | " + " | ".join(f"{NW[nm]['S'].miou(NW[nm][k]):.3f}" if nm in NW else "—" for _, nm in SETS) + " |")

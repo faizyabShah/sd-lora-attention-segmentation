@@ -6,8 +6,9 @@ candidates per-item IoU at 0.55 for example selection                           
 examples   photo, ground truth, maps and masks for chosen item ids                       -> <OUT>/ex/<id>.npz
 
 Sources (all already scored; ground truth is used for scoring and display only):
-  runs/73 capture and scores (VOC val, COCO val2017): no gate (u-), per-module gate (each), ours, R2 + filter
-  runs/74 scores (COCO val2017): consensus gate with 5 / 20 / 100 reference photos
+  runs/114 capture and scores (VOC val, COCO val2017; adopted run 94 method): no gate (n), per-module gate (each), ours,
+  5 / 20 / 100 reference photos (R5 / ours / R100), R2 + filter. Run 114 names are mapped to the older run 73 / 74 names
+  used by paper2_figs.py (u- = n, L5 = R5, L20 = ours, L100 = R100).
   runs/44 scores and label maps: NERVE, iSeg (as released)
 """
 from __future__ import annotations
@@ -20,7 +21,11 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT)); sys.path.insert(0, str(ROOT / "scripts"))
 OUT = Path("/home/shafa/sg_comp/paper2fig")
-D73, D74 = Path("/home/shafa/sg_comp/jc_d173"), Path("/home/shafa/sg_comp/jc_d174")
+D73 = D74 = Path("/home/shafa/sg_comp/jc_d114")                         # run 114 (was jc_d173 / jc_d174)
+REN = {"n": "u-", "R5": "L5", "R100": "L100"}                            # run 114 seed name -> run 73 / 74 name
+def _old(k):
+    s, *r = k.split("|"); return "|".join([REN.get(s, s)] + r)
+
 VOC20 = ["aeroplane", "bicycle", "bird", "boat", "bottle", "bus", "car", "cat", "chair", "cow", "dining table", "dog", "horse",
          "motorbike", "person", "potted plant", "sheep", "sofa", "train", "tv"]
 
@@ -30,7 +35,13 @@ def load(d, keys):
     for f in sorted(Path(d).glob("*.npz")):
         if ".tmp" in f.name:
             continue
-        z = np.load(f); out[f.stem] = {"cls": str(z["cls"]), "img": str(z["img"]), **{k: z[k] for k in keys if k in z.files}}
+        z = np.load(f); out[f.stem] = {"cls": str(z["cls"]), "img": str(z["img"])}
+        for k in keys:                                                      # keys in the old names; read the run 114 name
+            k14 = {v: kk for kk, v in REN.items()}.get(k.split("|")[0], k.split("|")[0]) + k[len(k.split("|")[0]):]
+            if k14 in z.files:
+                out[f.stem][k] = z[k14]
+            elif k.startswith("L20|") and ("ours" + k[3:]) in z.files:
+                out[f.stem][k] = z["ours" + k[3:]]
     return out
 
 
@@ -62,7 +73,10 @@ def tables(a):
         pc.update({k: per_class(B, k, T55) for k in K44})
         n = {c: sum(1 for r in A.values() if r["cls"] == c) for c in classes}
         res[f"perclass_{s}"] = {"classes": classes, "n": n, **{k: {c: pc[k].get(c) for c in classes} for k in pc}}
-        groups = [("all", classes)] if s == "voc" else [("voc", [c for c in classes if c in VOC20]), ("other", [c for c in classes if c not in VOC20])]
+        import jc_sd93 as S93
+        H30 = set(S93.split30()[1]) if isinstance(S93.split30(), tuple) else set(S93.split30()["H30"])
+        groups = [("all", classes)] if s == "voc" else [("voc", [c for c in classes if c in VOC20]), ("other", [c for c in classes if c not in VOC20]),
+                                                        ("dev30", [c for c in classes if c not in VOC20 and c not in H30]), ("held30", [c for c in classes if c in H30])]
         for g, cl in groups:
             res[f"curve_{s}_{g}"] = {k: [macro(per_class(A, k, t), cl) for t in range(len(THR))] for k in ("u-|R2|g", "ours|R2|g")}
             res[f"macro_{s}_{g}"] = {k: macro(pc[k], cl) for k in pc}
@@ -100,7 +114,7 @@ def examples(a):
         s, x = X[k]; truth, valid, _ = S44.truth_of(s, x)
         p = ROOT / "datasets/coco2017" / x["path"] if s == "coco" else ROOT / x["path"]
         rgb = np.asarray(Image.open(p).convert("RGB"), np.uint8); hw = truth.shape
-        z = np.load(D73 / f"cap_real_{s}" / f"{k}.npz"); names = [str(n) for n in z["names"]]
+        z = np.load(D73 / f"cap_real_{s}" / f"{k}.npz"); names = [_old(str(n)) for n in z["names"]]
         mp = lambda nm: st.up(st.mm(z["maps"][names.index(nm)].astype(np.float32)), hw)
         out = {"rgb": rgb, "truth": truth, "valid": valid, "cls": x["cls"], "set": s}
         for nm in ("u-|seed", "ours|seed", "u-|R2", "ours|R2"):
