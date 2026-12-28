@@ -132,7 +132,7 @@ def examples(a):
 
 
 def tex(a):
-    """supplementary per-class tables -> paper2/tab_perclass_{voc,coco}.tex (held-out 30 classes marked with a dagger)"""
+    """supplementary per-class tables -> paper2/tab_perclass_{voc,coco}.tex """
     import jc_ov42 as O, jc_sd93 as S93
     T = json.loads((OUT / "tables.json").read_text()); H30 = set(S93.split30()[1]); f = lambda v: "--" if v is None else f"{100 * v:.1f}"
     V = T["perclass_voc"]
@@ -141,7 +141,7 @@ def tex(a):
     C = T["perclass_coco"]; order = [c for c in O.CLS80 if c in C["n"]]; voc = [c for c in order if c in VOC20]; oth = [c for c in order if c not in VOC20]
     assert len(voc) == 20 and len(oth) == 60, (len(voc), len(oth))
     DG = "$^\\dagger$"
-    cell = lambda c: f"{c}{DG if c in H30 else ''} & {C['n'][c]} & {f(C['u-|R2|g'][c])} & {f(C['ours|R2|g'][c])} & {f(C['nerve|own'][c])}"
+    cell = lambda c: f"{c} & {C['n'][c]} & {f(C['u-|R2|g'][c])} & {f(C['ours|R2|g'][c])} & {f(C['nerve|own'][c])}"
     left = voc + oth[:20]; right = oth[20:]; R = []
     for i in range(40):
         R.append(cell(left[i]) + " & " + cell(right[i]) + " \\\\" + (" \\midrule" if i == 19 else ""))

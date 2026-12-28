@@ -165,7 +165,7 @@ def openvocab():
 def threshold():
     T = json.loads((D / "tables.json").read_text()); thr = np.array(T["thr"])
     f, axs = plt.subplots(1, 3, figsize=(TW, 1.45), sharey=False)
-    for ax, (k, ti) in zip(axs, [("curve_voc_all", "PASCAL VOC val"), ("curve_coco_voc", "COCO, 20 VOC classes"), ("curve_coco_held30", "COCO, 30 held-out classes")]):
+    for ax, (k, ti) in zip(axs, [("curve_voc_all", "PASCAL VOC val"), ("curve_coco_voc", "COCO, 20 VOC classes"), ("curve_coco_other", "COCO, 60 other classes")]):
         c = T[k]
         ax.plot(thr, 100 * np.array(c["ours|R2|g"]), color=C_OURS, lw=1, label="ours")
         ax.plot(thr, 100 * np.array(c["u-|R2|g"]), color=C_NONE, lw=1, label="no gate")
