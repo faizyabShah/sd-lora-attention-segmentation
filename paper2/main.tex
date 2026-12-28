@@ -462,7 +462,7 @@ Reference & no gate & 64.9 & 50.4 & 47.6 \\
 
 Table~\ref{tab:gate} isolates the choices behind the gate. \emph{Negatives.} A gate built from the object profile alone, as positive prototypes are used in prior work~\cite{chakraborty2026maviseg}, already helps (69.4 vs.\ 64.9 on PASCAL VOC). Negatives taken from the background of the class's own reference photographs, as in OVDiff~\cite{karazija2024ovdiff}, add nothing on PASCAL VOC and lose 2.3 points on the VOC classes of COCO. False-activation negatives add 5.8 and 4.1 points over the object profile on these two columns. Background negatives describe what surrounds the object, such as sky or road, which the word rarely attends to in the first place; false activations describe what the word actually confuses with its object. On the 60 other classes the three choices are within one point of each other ($-0.5$, $[-1.4,+0.5]$ for the object profile alone): there, the gate's gain comes mostly from the profile and the consensus. \emph{Centroids.} More centroids help up to four (1 $<$ 2 $<$ 4), which supports modelling several kinds of false activation per word. Beyond four the gate is insensitive on the VOC columns (within 0.5 points), while 8 centroids are 0.8 points better on the 60 other classes ($[+0.1,+1.4]$); we keep four, which was fixed in advance. \emph{Modules.} Gating each module with its own gate loses 6.9 points on PASCAL VOC. A consensus over all modules below $64{\times}64$ is 1.4 to 2.9 points behind ours on all three columns.
 
-\emph{Other pipelines.} The gate also improves other pipelines (Supplementary Table~\ref{tab:plugin}): gating the cross-attention of DiffSegmenter and iSeg improves both on all three real sets (by 2.8 to 4.2 and 0.8 to 1.5 points), and NERVE improves when its gated CLIP map is rescaled to its original maximum (+3.3 on PASCAL VOC). NERVE's walk from our gated seed is 1.7 to 2.5 points below ours.
+\emph{Other pipelines.} The gate also improves other pipelines (Supplementary Table~\ref{tab:plugin}): gating the cross-attention of DiffSegmenter and iSeg improves both on all three real sets (by 2.4 to 6.2 and 0.9 to 1.8 points), and NERVE improves when its gated CLIP map is rescaled to its original maximum (+3.3 on PASCAL VOC). NERVE's walk from our gated seed is 1.3 to 2.2 points below ours.
 
 \subsection{Why low resolution}
 \label{sec:why-lowres}
@@ -625,29 +625,31 @@ Class & Caption forms & Class & Caption forms \\
 \begin{table}[!htbp]
 \centering
 \caption{The gate inserted into other released pipelines on real photographs (mIoU, \%; without the gate $\to$ with it, and the difference). Each pipeline keeps its released read-out; gated and ungated maps come from the same passes. For NERVE the gate multiplies its CLIP map of the queried class, either directly or rescaled to the map's original maximum (peak-matched).}
-% SRC: runs/85 (both NERVE arms pre-registered). Ungated = Table 2 exactly
-% (iSeg and NERVE label maps identical to runs/44 on every photo). 95%
-% intervals: DiffSegmenter [+2.1,+3.9] / [+3.0,+4.5] / [+2.2,+3.3]; iSeg
-% [+0.3,+1.9] / [+1.2,+1.8] / [+0.2,+1.4]; NERVE x gate [-4.3,-1.5] /
-% [-7.5,-6.3] / [-11.3,-8.7]; peak-matched [+2.5,+4.0] / [+0.9,+1.4] /
-% [+0.1,+0.9]. iSeg's gate acts only when its tagger lists the queried class
-% (77% / 49% / 53% of items). NERVE's walk from our gated seed (our read-out):
-% 72.4 / 45.6 / 51.1 vs our walk 74.9 / 47.2 / 52.8 (-2.5 / -1.7 / -1.8).
+% SRC: runs/115 (run 85 repeated with the adopted gate, run 114 ours arm;
+% descriptive). Ungated mIoU = runs/44 to 3 decimals (iSeg label maps identical;
+% NERVE pixel agreement 0.9994-0.9997). 95% intervals: DiffSegmenter
+% [+1.5,+3.4] / [+5.0,+6.5] / [+2.4,+3.6]; iSeg [+0.3,+2.0] / [+1.5,+2.1] /
+% [+0.3,+1.4]; NERVE x gate [-1.7,+0.6] / [-4.4,-3.4] / [-8.0,-5.5];
+% peak-matched [+2.6,+4.1] / [+0.9,+1.4] / [+0.3,+1.2]. iSeg's gate acts only
+% when its tagger lists the queried class (77% / 49% / 53% of items). NERVE's
+% walk from our gated seed: 73.0 / 49.3 / 51.9 vs our walk 75.3 / 50.7 / 53.2
+% (-2.2 / -1.5 / -1.3); gate gain under NERVE's walk +10.2 / +13.1 / +5.0, under
+% ours +10.4 / +13.0 / +4.9.
 \label{tab:plugin}
 \scriptsize\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Pipeline & VOC & Context & COCO-Object \\
 \midrule
-DiffSegmenter~\cite{wang2025diffsegmenter} & 65.8 $\to$ 68.8 (+3.0) & 43.3 $\to$ 47.5 (+4.2) & 50.0 $\to$ 52.8 (+2.8) \\
-iSeg~\cite{sun2024iseg}                    & 70.5 $\to$ 71.7 (+1.1) & 40.1 $\to$ 41.6 (+1.5) & 47.6 $\to$ 48.4 (+0.8) \\
-NERVE~\cite{mahatha2025nerve}, gate $\times$ CLIP map & 75.0 $\to$ 72.1 ($-$2.9) & 50.1 $\to$ 43.1 ($-$7.0) & 50.2 $\to$ 40.3 ($-$10.0) \\
-NERVE, peak-matched                        & 75.0 $\to$ 78.2 (+3.3) & 50.1 $\to$ 51.2 (+1.1) & 50.2 $\to$ 50.8 (+0.5) \\
+DiffSegmenter~\cite{wang2025diffsegmenter} & 65.8 $\to$ 68.2 (+2.4) & 43.3 $\to$ 49.5 (+6.2) & 50.0 $\to$ 53.0 (+3.0) \\
+iSeg~\cite{sun2024iseg}                    & 70.5 $\to$ 71.7 (+1.2) & 40.1 $\to$ 41.9 (+1.8) & 47.6 $\to$ 48.5 (+0.9) \\
+NERVE~\cite{mahatha2025nerve}, gate $\times$ CLIP map & 75.0 $\to$ 74.4 ($-$0.5) & 50.1 $\to$ 46.1 ($-$3.9) & 50.2 $\to$ 43.5 ($-$6.7) \\
+NERVE, peak-matched                        & 75.0 $\to$ 78.3 (+3.3) & 50.1 $\to$ 51.2 (+1.1) & 50.2 $\to$ 51.1 (+0.8) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The gate is a multiplicative mask on a word's map, so it can be inserted into other pipelines. Table~\ref{tab:plugin} gates the cross-attention of DiffSegmenter and iSeg before their self-attention refinement, and NERVE's CLIP map before its walk. The gate improves both diffusion pipelines on all three sets, DiffSegmenter by 2.8 to 4.2 points. The gain for iSeg is smaller, partly because its released pipeline segments only the classes its tagger predicts, so the gate cannot act on 23\% to 51\% of the items. For NERVE, multiplying the CLIP map by the gate lowers its scores. When the gated map is rescaled to its original maximum, the gate improves NERVE as well, which points to the lowered maximum of the map, against which NERVE compares classes, as the cause of the loss. The peak-matched gate adds 3.3 points on PASCAL VOC and about one point or less on the other two sets. Conversely, replacing our re-seeded walk by NERVE's walk, started from our gated seed, costs 1.7 to 2.5 points; the gate's own gain is the same under either walk (+9.6 and +9.9 on PASCAL VOC).
+The gate is a multiplicative mask on a word's map, so it can be inserted into other pipelines. Table~\ref{tab:plugin} gates the cross-attention of DiffSegmenter and iSeg before their self-attention refinement, and NERVE's CLIP map before its walk. The gate improves both diffusion pipelines on all three sets, DiffSegmenter by 2.4 to 6.2 points. The gain for iSeg is smaller, partly because its released pipeline segments only the classes its tagger predicts, so the gate cannot act on 23\% to 51\% of the items. For NERVE, multiplying the CLIP map by the gate lowers its scores on PASCAL Context and COCO-Object and leaves PASCAL VOC unchanged ($-0.5$, $[-1.7,+0.6]$). When the gated map is rescaled to its original maximum, the gate improves NERVE as well, which points to the lowered maximum of the map, against which NERVE compares classes, as the cause of the loss. The peak-matched gate adds 3.3 points on PASCAL VOC and about one point on the other two sets. Conversely, replacing our re-seeded walk by NERVE's walk, started from our gated seed, costs 1.3 to 2.2 points; the gate's own gain is the same under either walk (+10.2 and +10.4 on PASCAL VOC).
 
 \section{Per-class results}
 \label{sec:s-perclass}
