@@ -131,7 +131,24 @@ def examples(a):
         np.savez_compressed(OUT / "ex" / f"{k}.npz", **out); print("example", k, x["cls"], flush=True)
 
 
+def tex(a):
+    """supplementary per-class tables -> paper2/tab_perclass_{voc,coco}.tex (held-out 30 classes marked with a dagger)"""
+    import jc_ov42 as O, jc_sd93 as S93
+    T = json.loads((OUT / "tables.json").read_text()); H30 = set(S93.split30()[1]); f = lambda v: "--" if v is None else f"{100 * v:.1f}"
+    V = T["perclass_voc"]
+    L = [f"{c} & {V['n'][c]} & {f(V['u-|R2|g'][c])} & {f(V['each|R2|g'][c])} & {f(V['ours|R2|g'][c])} & {f(V['nerve|own'][c])} & {f(V['iseg|own'][c])} \\\\" for c in VOC20]
+    (ROOT / "paper2/tab_perclass_voc.tex").write_text("\n".join(L) + "\n")
+    C = T["perclass_coco"]; order = [c for c in O.CLS80 if c in C["n"]]; voc = [c for c in order if c in VOC20]; oth = [c for c in order if c not in VOC20]
+    assert len(voc) == 20 and len(oth) == 60, (len(voc), len(oth))
+    DG = "$^\\dagger$"
+    cell = lambda c: f"{c}{DG if c in H30 else ''} & {C['n'][c]} & {f(C['u-|R2|g'][c])} & {f(C['ours|R2|g'][c])} & {f(C['nerve|own'][c])}"
+    left = voc + oth[:20]; right = oth[20:]; R = []
+    for i in range(40):
+        R.append(cell(left[i]) + " & " + cell(right[i]) + " \\\\" + (" \\midrule" if i == 19 else ""))
+    (ROOT / "paper2/tab_perclass_coco.tex").write_text("\n".join(R) + "\n"); print("tex tables written", flush=True)
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); sp = ap.add_subparsers(dest="cmd", required=True)
-    sp.add_parser("tables"); sp.add_parser("candidates"); p = sp.add_parser("examples"); p.add_argument("--ids", required=True)
-    a = ap.parse_args(); {"tables": tables, "candidates": candidates, "examples": examples}[a.cmd](a)
+    sp.add_parser("tables"); sp.add_parser("candidates"); sp.add_parser("tex"); p = sp.add_parser("examples"); p.add_argument("--ids", required=True)
+    a = ap.parse_args(); {"tables": tables, "candidates": candidates, "examples": examples, "tex": tex}[a.cmd](a)
