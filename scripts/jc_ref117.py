@@ -68,10 +68,10 @@ def jobs(a):
     words = list(CLS80) + list(NEW)
     cnt = {i: {w: sum(P[w].search(s) is not None for s in cs) for w in words} for i, cs in caps.items() if i not in fit40}
     # 80 COCO words (run 42 procedure: smaller pools first, a photo is a positive of one word only)
-    rng = random.Random(42); used = set(); pos = {}
+    rng = random.Random(42); used = set(); pos = {}; rank = {}
     pools = {c: sorted(i for i, m in cnt.items() if m[c] >= KMIN) for c in CLS80}
     for c in sorted(CLS80, key=lambda c: (len(pools[c]), c)):
-        pool = [i for i in pools[c] if i not in used]; rng.shuffle(pool); pos[c] = sorted(pool[:N_POS]); used.update(pos[c])
+        pool = [i for i in pools[c] if i not in used]; rng.shuffle(pool); rank[c] = pool[:N_POS]; pos[c] = sorted(rank[c]); used.update(pos[c])
     own = {i: c for c in CLS80 for i in pos[c]}; pool80 = sorted(own)
     neg42 = defaultdict(list)
     for k, c in enumerate(CLS80):
@@ -89,13 +89,27 @@ def jobs(a):
         cand = [i for i in negpool if cnt[i][w] == 0]
         for i in random.Random(4400 + k).sample(cand, min(N_NEG, len(cand))):
             neg44[i].append(w)
+    # 100 ranked photos per COCO word for the reference-photo table: ranks 0-19 = the 20 references (shuffle order), ranks
+    # 20-99 = further >= KMIN photos not used anywhere above (exclusive, smaller pools first, seed 4200)
+    rng = random.Random(4200); used100 = set(used)
+    for c in sorted(CLS80, key=lambda c: (len(pools[c]), c)):
+        pool = [i for i in pools[c] if i not in used100]; rng.shuffle(pool); rank[c] = rank[c] + pool[:100 - N_POS]; used100.update(rank[c])
+    prof = [{"id": f"p{i:012d}_{CLS80.index(c) + 1:02d}", "img": i, "path": f"train2017/{i:012d}.jpg", "cls": c, "rank": r_}
+            for c in CLS80 for r_, i in enumerate(rank[c])]
+    id42 = {(p["img"], p["cls"]): p["id"] for p in prof if p["rank"] < N_POS}
     X = []
     for i in sorted(own):
         w = own[i]
-        X.append({"img": i, "path": f"train2017/{i:012d}.jpg", "own": w, "id42": None, "pos42": w if w in CLS80 else None,
+        X.append({"img": i, "path": f"train2017/{i:012d}.jpg", "own": w, "id42": id42.get((i, w)), "pos42": w if w in CLS80 else None,
                   "neg42": sorted(neg42.get(i, [])), "id44": None, "pos44": w if w in NEW else None, "neg44": sorted(neg44.get(i, []))})
     assert not ({x["img"] for x in X} & fit40)
-    W.mkdir(parents=True, exist_ok=True); (W / "jobs.json").write_text(json.dumps(X))
+    W.mkdir(parents=True, exist_ok=True)
+    if (W / "jobs.json").exists():                                 # the profile pass already ran on these jobs: must be identical
+        P0 = json.loads((W / "jobs.json").read_text()); strip = lambda L: [{k: v for k, v in x.items() if k != "id42"} for x in L]
+        assert strip(P0) == strip(X), "jobs changed"
+    (W / "jobs.json").write_text(json.dumps(X))
+    (W / "items_prof.json").write_text(json.dumps({"items": prof, "npos": {c: sum(p["cls"] == c for p in prof) for c in CLS80}}))
+    print(f"ranked photos {len(prof)}; per word min {min(sum(p['cls'] == c for p in prof) for c in CLS80)}", flush=True)
     old = json.loads((CACHE / "jc_neg90" / "jobs.json").read_text())
     print(f"jobs {len(X)} (old {len(old)}); positives per word min {min(len(v) for v in list(pos.values()) + list(pos44.values()))}; "
           f"negative pairs 80 {sum(len(v) for v in neg42.values())} / ctx {sum(len(v) for v in neg44.values())}; "
