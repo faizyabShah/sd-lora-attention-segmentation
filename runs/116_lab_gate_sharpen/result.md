@@ -13,3 +13,11 @@ class-macro mIoU at 0.55, guided filter; 95% image bootstrap (1000) of the mean 
 
 **Primary R40 FAILED** (lower bound −0.10 ≤ 0; worst group −0.1 passes the −0.5 guard). The in-sample +1.0 shrank to +0.4.
 Shares switched to γ 2: R30 27%, R40 38%, R50 49%. Not a candidate for a benchmark run.
+
+## After the confirmation: threshold screen (dev94, descriptive; `lab116d.py`, `aggd.py`)
+
+Mean of the four groups by fixed threshold: inc 0.50 60.6 / 0.55 60.7 / 0.60 60.1; γ 2 0.45 61.3 / 0.50 61.4 / 0.55 61.0.
+Per-bin (variant, threshold) rules on 7 signals, 2-fold image cross-fitting × 5 splits: best +1.07 (worst group −0.70), the
+same compact-seed → γ 2 family that gave +0.39 on fresh items; threshold switching with inc only never reaches the top 12.
+Conclusion: no cheap inference-time knob (gate exponent, threshold, seed modules, re-seeding, graph gating, TTA) improves
+the adopted SD 1.5 method on all groups; the gains are trade-offs between VOC classes and other words.
