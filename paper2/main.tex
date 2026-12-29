@@ -195,8 +195,8 @@ Table~\ref{tab:sets} lists the sets. The generated benchmarks VOC-Sim and COCO-C
 \toprule
 Set & Type & Classes & Images & Items & Role \\
 \midrule
-VOC-Sim~\cite{marcosmanchon2024ovam}  & generated & 20 & 490 & 490 & dev.\ + eval. \\
-COCO-Cap~\cite{marcosmanchon2024ovam} & generated & 20 & 707 & 707 & dev.\ + eval. \\
+VOC-Sim~\cite{marcosmanchon2024ovam}  & generated & 20 & 490 & 490 & evaluation \\
+COCO-Cap~\cite{marcosmanchon2024ovam} & generated & 20 & 707 & 707 & evaluation \\
 VOC 2012 train~\cite{everingham2010voc} & real & 20 & 1,464 & 2,170 & development \\
 Context train, COCO train2017 & real & -- & -- & -- & development \\
 VOC 2012 val~\cite{everingham2010voc}   & real & 20 & 1,409 & 1,947 & evaluation \\
@@ -210,7 +210,7 @@ COCO train2017~\cite{chen2015cococaptions} & real & 80 & 7,883 & -- & reference 
 \end{table}
 
 \paragraph{Development and new words.}
-The method was developed on training photographs, PASCAL VOC train, PASCAL Context train and COCO train2017, and on the generated sets. The 60 COCO classes outside PASCAL VOC (Supplementary Table~\ref{tab:s-words-other}) test whether the gate transfers to new words, given only their names and captioned photographs (Sect.~\ref{sec:res-openvocab}). Each experiment was specified and committed before it was scored. The propagation step was chosen after comparing a small number of variants on the evaluation benchmarks; all compared variants are reported in Table~\ref{tab:ablation}.
+The method was developed on training photographs, PASCAL VOC train, PASCAL Context train and COCO train2017. The 60 COCO classes outside PASCAL VOC (Supplementary Table~\ref{tab:s-words-other}) test whether the gate transfers to new words, given only their names and captioned photographs (Sect.~\ref{sec:res-openvocab}). Each experiment was specified and committed before it was scored. The fixed threshold was set on VOC-Sim, and the propagation step and filter were chosen after comparing a small number of variants on the evaluation benchmarks; all compared variants are reported in Table~\ref{tab:ablation}.
 
 \paragraph{Baselines.}
 On real photographs we run every method, as released, on the same photographs and items: DAAM~\cite{tang2023daam}, OVAM without token optimisation~\cite{marcosmanchon2024ovam}, DiffSegmenter~\cite{wang2025diffsegmenter}, iSeg~\cite{sun2024iseg} (with its own image-tagging step), SCLIP~\cite{wang2024sclip}, ClearCLIP~\cite{lan2024clearclip}, NACLIP~\cite{hajimiri2025naclip}, ProxyCLIP~\cite{lan2024proxyclip}, NERVE~\cite{mahatha2025nerve} and OVDiff~\cite{karazija2024ovdiff}. For methods that output a label map, the mask of an item is the set of pixels labelled with its class; methods that output a score map use the threshold of their release (0.4 for DAAM and OVAM, 0.5 for DiffSegmenter). On the generated benchmarks we quote the published numbers of OVAM's table~\cite{marcosmanchon2024ovam} and re-run the two strongest training-free baselines on the regenerated images.
