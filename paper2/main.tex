@@ -51,7 +51,7 @@
 \maketitle
 
 \begin{abstract}
-The cross-attention maps of text-to-image diffusion models localise words in images and have become a popular basis for training-free segmentation. They are, however, unreliable in a specific way: a word also attends strongly to regions where its object is absent, such as other objects that co-occur with it or resemble it. We show that these false activations are systematic for each word and can be measured without any masks: we collect the queries that a word attends to most in photographs whose captions do not mention it. We turn these false activations into a per-word negative profile and gate the word's cross-attention by contrasting each query with its object profile and its nearest false-activation centroid. Gates from the low-resolution layers, where the queries are most semantic, are combined into one consensus gate. The gated map is then propagated with a re-seeded random walk on self-attention and refined with an edge-aware filter. The method, \method{}, needs no training, no annotation and no list of the other classes in the image, and the profiles of a new word are built from a few captioned photos. On the generated benchmarks VOC-Sim and COCO-Cap it reaches 80.6 and 74.7 mIoU, and 70.5 when the queried word is absent from the generation prompt (strongest re-run baseline: 61.5). On real photographs it matches the strongest training-free baseline on PASCAL VOC (75.8 vs.\ 75.0) and exceeds it on PASCAL Context and COCO-Object (51.1 vs.\ 50.1, 53.8 vs.\ 50.2). On the 60 COCO classes outside PASCAL VOC, given only their names and captioned photographs, the gate adds 3.5 points.
+The cross-attention maps of text-to-image diffusion models localise words in images and have become a popular basis for training-free segmentation. They are, however, unreliable in a specific way: a word also attends strongly to regions where its object is absent, such as other objects that co-occur with it or resemble it. We show that these false activations are systematic for each word and can be measured without any masks: we collect the queries that a word attends to most in photographs whose captions do not mention it. We turn these false activations into a per-word negative profile and gate the word's cross-attention by contrasting each query with its object profile and its nearest false-activation centroid. Gates from the low-resolution layers, where the queries are most semantic, are combined into one consensus gate. The gated map is then propagated with a re-seeded random walk on self-attention and refined with an edge-aware filter. The method, \method{}, needs no training, no annotation and no list of the other classes in the image, and the profiles of a new word are built from a few captioned photos. On the generated benchmarks VOC-Sim and COCO-Cap it reaches 80.6 and 74.7 mIoU, and 70.5 when the queried word is absent from the generation prompt (strongest re-run baseline: 65.1). On real photographs it matches the strongest training-free baseline on PASCAL VOC (75.8 vs.\ 75.0) and exceeds it on PASCAL Context and COCO-Object (51.1 vs.\ 50.1, 53.8 vs.\ 50.2). On the 60 COCO classes outside PASCAL VOC, given only their names and captioned photographs, the gate adds 3.5 points.
 \keywords{Training-free segmentation \and Diffusion models \and Cross-attention}
 \end{abstract}
 
@@ -213,7 +213,7 @@ COCO train2017~\cite{chen2015cococaptions} & real & 80 & 7,883 & -- & reference 
 The method was developed on training photographs, PASCAL VOC train, PASCAL Context train and COCO train2017. The 60 COCO classes outside PASCAL VOC (Supplementary Table~\ref{tab:s-words-other}) test whether the gate transfers to new words, given only their names and captioned photographs (Sect.~\ref{sec:res-openvocab}). Each experiment was specified and committed before it was scored. The fixed threshold was set on VOC-Sim, and the propagation step and filter were chosen after comparing a small number of variants on the evaluation benchmarks; all compared variants are reported in Table~\ref{tab:ablation}.
 
 \paragraph{Baselines.}
-On real photographs we run every method, as released, on the same photographs and items: DAAM~\cite{tang2023daam}, OVAM without token optimisation~\cite{marcosmanchon2024ovam}, DiffSegmenter~\cite{wang2025diffsegmenter}, iSeg~\cite{sun2024iseg} (with its own image-tagging step), SCLIP~\cite{wang2024sclip}, ClearCLIP~\cite{lan2024clearclip}, NACLIP~\cite{hajimiri2025naclip}, ProxyCLIP~\cite{lan2024proxyclip}, NERVE~\cite{mahatha2025nerve} and OVDiff~\cite{karazija2024ovdiff}. For methods that output a label map, the mask of an item is the set of pixels labelled with its class; methods that output a score map use the threshold of their release (0.4 for DAAM and OVAM, 0.5 for DiffSegmenter). On the generated benchmarks we quote the published numbers of OVAM's table~\cite{marcosmanchon2024ovam} and re-run the two strongest training-free baselines on the regenerated images.
+On real photographs we run every method, as released, on the same photographs and items: DAAM~\cite{tang2023daam}, OVAM without token optimisation~\cite{marcosmanchon2024ovam}, DiffSegmenter~\cite{wang2025diffsegmenter}, iSeg~\cite{sun2024iseg} (with its own image-tagging step), SCLIP~\cite{wang2024sclip}, ClearCLIP~\cite{lan2024clearclip}, NACLIP~\cite{hajimiri2025naclip}, ProxyCLIP~\cite{lan2024proxyclip}, NERVE~\cite{mahatha2025nerve} and OVDiff~\cite{karazija2024ovdiff}. For methods that output a label map, the mask of an item is the set of pixels labelled with its class; methods that output a score map use the threshold of their release (0.4 for DAAM and OVAM, 0.5 for DiffSegmenter). On the generated benchmarks we quote the published numbers of OVAM's table~\cite{marcosmanchon2024ovam} and re-run the other methods, as released, on the same regenerated images as ours.
 
 \paragraph{Implementation.}
 All settings are listed in Supplementary Table~\ref{tab:s-hparams} and are shared by all datasets. Profiles are computed once per word. Building those of all 80 COCO classes took about one GPU-hour: one pass per reference photograph, with the negatives of every word read from the same passes using the word's own keys. Inference is one forward pass, the gate, and the walk on a $4096{\times}4096$ transition matrix.
@@ -228,8 +228,11 @@ All settings are listed in Supplementary Table~\ref{tab:s-hparams} and are share
 \begin{table}[t]
 \centering
 \caption{Class-word segmentation on the generated benchmarks (mIoU, \%). The last two columns split COCO-Cap by whether the queried word appears in the generation prompt (465 / 242 images). Published rows are quoted from~\cite{marcosmanchon2024ovam} and report only the full sets; $^\dagger$~re-run by us, as released, on the same images. Our maps use a fixed threshold of 0.55, chosen on VOC-Sim during development. Indented rows replace our re-seeded walk and filter by two self-attention propagation steps. Bold: best method without annotated masks.}
-% SRC: published rows OVAM Table 1; NERVE and SCLIP runs/43 (same truth masks,
-% images regenerated, not paired); ours, no gate, DenseCRF, two-step and token
+% SRC: published rows OVAM Table 1; re-run rows runs/120 (as released, on the
+% runs/118 images, paired with ours). Ours - method [95%], VOC-Sim / COCO-Cap / in /
+% not in: NERVE +0.0 [-1.6,+1.6] / +4.2 [+2.1,+6.6] / +1.4 [-1.2,+4.7] / +8.9
+% [+5.6,+13.8]; OVDiff -1.2 [-2.8,+0.6] / +5.0 [+3.0,+7.5] / +4.6 [+2.1,+7.8] /
+% +5.5 [+2.5,+15.0]; iSeg +1.9 [+0.4,+3.6] / +9.0 [+6.6,+11.4]; all others > 0. Ours, no gate, DenseCRF, two-step and token
 % rows runs/118 (run 114 pipeline, one capture per item, adopted method, generated
 % images processed as photographs). Ours - two steps (raw): +4.2 [+3.6, +4.8] / +3.3
 % [+2.7, +4.1]; - two steps + filter +2.0 [+1.4, +2.5] / +2.1 [+1.5, +2.7].
@@ -247,8 +250,14 @@ Method & Training & VOC-Sim & COCO-Cap & in & not in \\
 DAAM~\cite{tang2023daam}                 & no  & 66.2 & 48.4 & -- & -- \\
 Attn2Mask~\cite{yoshihashi2023attn2mask} & no  & 68.7 & 55.0 & -- & -- \\
 OVAM~\cite{marcosmanchon2024ovam}        & no  & 70.4 & 58.2 & -- & -- \\
-NERVE~\cite{mahatha2025nerve}$^\dagger$  & no  & 80.5 & 70.2 & 73.8 & 61.5 \\
-SCLIP~\cite{wang2024sclip}$^\dagger$     & no  & 71.9 & 58.3 & 61.6 & 51.4 \\
+DiffSegmenter~\cite{wang2025diffsegmenter}$^\dagger$ & no & 69.8 & 65.2 & 66.1 & 61.7 \\
+iSeg~\cite{sun2024iseg}$^\dagger$        & no  & 78.7 & 65.8 & 68.6 & 60.5 \\
+SCLIP~\cite{wang2024sclip}$^\dagger$     & no  & 71.9 & 58.5 & 61.8 & 51.3 \\
+ClearCLIP~\cite{lan2024clearclip}$^\dagger$ & no & 62.6 & 51.2 & 55.2 & 42.0 \\
+NACLIP~\cite{hajimiri2025naclip}$^\dagger$ & no & 76.3 & 65.1 & 70.1 & 54.9 \\
+ProxyCLIP~\cite{lan2024proxyclip}$^\dagger$ & no & 73.0 & 60.1 & 65.5 & 49.1 \\
+NERVE~\cite{mahatha2025nerve}$^\dagger$  & no  & 80.5 & 70.5 & 74.2 & 61.6 \\
+OVDiff~\cite{karazija2024ovdiff}$^\dagger$ & no & \textbf{81.8} & 69.7 & 71.0 & 65.1 \\
 \midrule
 Grounded Diffusion~\cite{li2023groundeddiffusion} & yes & 62.1 & 50.2 & -- & -- \\
 DatasetDM~\cite{wu2023datasetdm}         & yes & 80.3 & 59.3 & -- & -- \\
@@ -256,7 +265,7 @@ OVAM + token opt.~\cite{marcosmanchon2024ovam} & 1 mask &  82.5 & 69.2 & -- & --
 \method{} + OVAM's token                 & 1 mask & 85.0 & 76.9 & 78.5 & 73.2 \\
 \midrule
 No gate (ablation)                       & no  & 71.5 & 66.1 & 66.7 & 63.2 \\
-\method{}                                & no  & \textbf{80.6} & \textbf{74.7} & \textbf{75.6} & \textbf{70.5} \\
+\method{}                                & no  & 80.6 & \textbf{74.7} & \textbf{75.6} & \textbf{70.5} \\
 \method{}, DenseCRF for filter          & no  & 79.9 & 74.3 & 75.0 & 70.2 \\
 \quad two steps (raw)                      & no  & 76.4 & 71.4 & 72.0 & 67.8 \\
 \quad two steps + DenseCRF                & no  & 76.8 & 71.9 & 72.5 & 68.2 \\
@@ -264,7 +273,7 @@ No gate (ablation)                       & no  & 71.5 & 66.1 & 66.7 & 63.2 \\
 \end{tabular}
 \end{table}
 
-Table~\ref{tab:generated} compares \method{} with published and re-run methods on OVAM's benchmarks. \method{} reaches 80.6 on VOC-Sim and 74.7 on COCO-Cap. It is above every other training-free method and above DatasetDM, which trains a decoder, and on COCO-Cap it exceeds OVAM with a token optimised from one annotated mask per class (69.2). The gate accounts for most of the gain over the ungated pipeline: +9.1 on VOC-Sim and +8.6 on COCO-Cap. The largest difference is on images whose prompt does not contain the queried word, OVAM's open-vocabulary setting: \method{} scores 70.5 against 61.5 for NERVE, which drops 12.3 points from the in-prompt images while \method{} drops 5.1. Our propagation is better than two self-attention steps by 4.2 and 3.3 points, and by 2.0 and 2.1 when both are followed by the filter.
+Table~\ref{tab:generated} compares \method{} with published and re-run methods on OVAM's benchmarks. \method{} reaches 80.6 on VOC-Sim and 74.7 on COCO-Cap. On COCO-Cap it is above every other method without annotated masks (by 4.2 points over NERVE, $[+2.1,+6.6]$) and above OVAM with a token optimised from one annotated mask per class (69.2); on VOC-Sim it is level with NERVE and OVDiff ($+0.0$ and $-1.2$, both intervals include zero). The gate accounts for most of the gain over the ungated pipeline: +9.1 on VOC-Sim and +8.6 on COCO-Cap. The largest difference is on images whose prompt does not contain the queried word, OVAM's open-vocabulary setting: \method{} scores 70.5, 5.5 points above OVDiff ($[+2.5,+15.0]$), and loses 5.1 points from the in-prompt images, NERVE 12.6. Our propagation is better than two self-attention steps by 4.2 and 3.3 points, and by 2.0 and 2.1 when both are followed by the filter.
 With OVAM's optimised token in place of the word, \method{} reaches 85.0 and 76.9, above OVAM with the same token and above the word ($+4.4$, $[+3.2,+5.6]$; $+2.2$, $[+0.5,+3.9]$); the gate then adds 6.4 on COCO-Cap and nothing on VOC-Sim.
 
 \subsection{Real photographs}
@@ -351,7 +360,7 @@ Low-res.\ consensus, 100 photos     & 61.4 & +11.0 & 51.4 & +3.8 \\
 
 A new word needs only its name and some captioned photographs. Table~\ref{tab:openvocab} measures how much the gate helps on COCO classes outside PASCAL VOC and how this depends on the number of reference photographs. On the 60 other classes the gate adds 3.5 points with 20 photographs (95\% interval $[+2.3,+4.6]$), and the low-resolution consensus more than doubles the gain of the per-module gate (+1.5). The gain is smaller than on the 20 VOC classes (+11.2). Five photographs already give nearly the full gain (0.7 points less on the VOC classes), and 100 add nothing over 20. On the 60 other classes \method{} is 1.9 points above NERVE ($51.1$ vs.\ $49.2$; $[+0.4,+4.4]$).
 
-\begin{figure}[t]
+\begin{figure}[tb]
 \centering
 \includegraphics[width=\linewidth]{openvocab_classes.pdf}
 \caption{Per-class IoU gain of the gate over no gate on COCO val2017, sorted; bars use 20 reference photographs (blue: VOC classes), markers 5 and 100. The gate helps most classes; it hurts mainly words that are ambiguous in captions (``tie'', ``sports ball'') and small objects held by people (scissors, baseball bat, utensils).}
@@ -456,7 +465,7 @@ Reference & no gate & 64.9 & 50.4 & 47.6 \\
 
 Table~\ref{tab:gate} isolates the choices behind the gate. \emph{Negatives.} A gate built from the object profile alone, as positive prototypes are used in prior work~\cite{chakraborty2026maviseg}, already helps (70.8 vs.\ 64.9 on PASCAL VOC). Negatives taken from the background of the class's own reference photographs, as in OVDiff~\cite{karazija2024ovdiff}, add nothing on PASCAL VOC and lose 3.1 points on the VOC classes of COCO. False-activation negatives add 5.0 and 3.8 points over the object profile on these two columns. Background negatives describe what surrounds the object, such as sky or road, which the word rarely attends to in the first place; false activations describe what the word actually confuses with its object. On the 60 other classes the three choices are within one point of each other ($-0.8$, $[-1.6,+0.2]$ for the object profile alone): there, the gate's gain comes mostly from the profile and the consensus. \emph{Centroids.} More centroids help up to four (1 $<$ 2 $<$ 4), which supports modelling several kinds of false activation per word. Beyond four the gate is insensitive (within 0.5 points on every column); we keep four, which was fixed in advance. \emph{Modules.} Gating each module with its own gate loses 7.4 points on PASCAL VOC. A consensus over all modules below $64{\times}64$ is 2.0 to 3.2 points behind ours on all three columns.
 
-\emph{Other pipelines.} The gate also improves other pipelines (Supplementary Table~\ref{tab:plugin}): gating the cross-attention of DiffSegmenter and iSeg improves both on all three real sets (by 2.4 to 6.2 and 0.9 to 1.8 points), and NERVE improves when its gated CLIP map is rescaled to its original maximum (+3.3 on PASCAL VOC). NERVE's walk from our gated seed is 1.3 to 2.2 points below ours.
+\emph{Other pipelines.} The gate also improves DAAM, OVAM, DiffSegmenter and iSeg on all three real sets, by 0.9 to 14.3 points (Supplementary Table~\ref{tab:plugin}). NERVE's walk from our gated seed is 1.3 to 2.1 points below ours.
 
 \subsection{Why low resolution}
 \label{sec:why-lowres}
@@ -535,7 +544,7 @@ Without the gate SD~2.1 is level with SD~1.5 (65.7 vs.\ 64.9 on PASCAL VOC) and 
 
 \section{Conclusion}
 \label{sec:conclusion}
-Gating a word's cross-attention with its false activations, measured from captioned photographs, gives the best training-free method on the generated benchmarks, matches or exceeds the strongest baseline on all three real ones, and helps other backbones and pipelines.
+Gating a word's cross-attention with its false activations, measured from captioned photographs, matches or exceeds the strongest training-free baselines on all five benchmarks, generated and real, and helps other backbones and pipelines.
 
 % =============================================================================
 \bibliographystyle{splncs04}
@@ -621,32 +630,32 @@ Class & Caption forms & Class & Caption forms \\
 
 \begin{table}[!htbp]
 \centering
-\caption{The gate inserted into other released pipelines on real photographs (mIoU, \%; without the gate $\to$ with it, and the difference). Each pipeline keeps its released read-out; gated and ungated maps come from the same passes. For NERVE the gate multiplies its CLIP map of the queried class, either directly or rescaled to the map's original maximum (peak-matched).}
-% SRC: runs/115 (run 85 repeated with the adopted gate, run 114 ours arm;
-% descriptive). Ungated mIoU = runs/44 to 3 decimals (iSeg label maps identical;
-% NERVE pixel agreement 0.9994-0.9997). 95% intervals: DiffSegmenter
-% [+1.5,+3.4] / [+5.0,+6.5] / [+2.4,+3.6]; iSeg [+0.3,+2.0] / [+1.5,+2.1] /
-% [+0.3,+1.4]; NERVE x gate [-1.7,+0.6] / [-4.4,-3.4] / [-8.0,-5.5];
-% peak-matched [+2.6,+4.1] / [+0.9,+1.4] / [+0.3,+1.2]. iSeg's gate acts only
-% when its tagger lists the queried class (77% / 49% / 53% of items). NERVE's
-% walk from our gated seed: 73.0 / 49.3 / 51.9 vs our walk 75.3 / 50.7 / 53.2
-% (-2.2 / -1.5 / -1.3); gate gain under NERVE's walk +10.2 / +13.1 / +5.0, under
-% ours +10.4 / +13.0 / +4.9.
+\caption{The gate inserted into other released pipelines on real photographs (mIoU, \%; without the gate $\to$ with it, and the difference). Each pipeline keeps its released read-out; gated and ungated maps come from the same passes. For DAAM and OVAM the gate multiplies their stored maps before the released threshold.}
+% SRC: runs/119 (DiffSegmenter, iSeg: gate inside the released pipelines, corrected
+% reference photos) and runs/120 (DAAM, OVAM: runs/44 maps x runs/119 gate; ungated
+% reproduces runs/44 exactly). 95% intervals: DAAM [+12.2,+14.0] / [+13.3,+14.7] /
+% [+6.9,+8.0]; OVAM [+8.1,+10.4] / [+11.2,+12.7] / [+9.7,+11.1]; DiffSegmenter
+% [+0.8,+2.8] / [+4.7,+6.2] / [+2.3,+3.7]; iSeg [+0.5,+2.0] / [+1.2,+1.9] /
+% [+0.4,+1.4]. iSeg's gate acts only when its tagger lists the queried class (77% /
+% 49% / 53% of items). NERVE's walk from our gated seed (runs/119): 73.6 / 49.5 /
+% 52.5 vs our walk 75.8 / 51.1 / 53.8 (-2.1 [-2.8,-1.5] / -1.6 [-1.9,-1.3] / -1.3
+% [-1.7,-0.7]); gate gain under NERVE's walk +10.8 / +13.4 / +5.5, under ours +10.9
+% / +13.4 / +5.5.
 \label{tab:plugin}
 \scriptsize\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lccc@{}}
 \toprule
 Pipeline & VOC & Context & COCO-Object \\
 \midrule
-DiffSegmenter~\cite{wang2025diffsegmenter} & 65.8 $\to$ 68.2 (+2.4) & 43.3 $\to$ 49.5 (+6.2) & 50.0 $\to$ 53.0 (+3.0) \\
-iSeg~\cite{sun2024iseg}                    & 70.5 $\to$ 71.7 (+1.2) & 40.1 $\to$ 41.9 (+1.8) & 47.6 $\to$ 48.5 (+0.9) \\
-NERVE~\cite{mahatha2025nerve}, gate $\times$ CLIP map & 75.0 $\to$ 74.4 ($-$0.5) & 50.1 $\to$ 46.1 ($-$3.9) & 50.2 $\to$ 43.5 ($-$6.7) \\
-NERVE, peak-matched                        & 75.0 $\to$ 78.3 (+3.3) & 50.1 $\to$ 51.2 (+1.1) & 50.2 $\to$ 51.1 (+0.8) \\
+DAAM~\cite{tang2023daam}                   & 41.7 $\to$ 54.8 (+13.1) & 23.4 $\to$ 37.7 (+14.3) & 35.3 $\to$ 42.8 (+7.5) \\
+OVAM (no tok.\ opt.)~\cite{marcosmanchon2024ovam} & 46.0 $\to$ 55.2 (+9.3) & 26.0 $\to$ 38.3 (+12.3) & 30.9 $\to$ 41.4 (+10.5) \\
+DiffSegmenter~\cite{wang2025diffsegmenter} & 65.8 $\to$ 67.6 (+1.8) & 43.3 $\to$ 49.2 (+5.9) & 50.0 $\to$ 53.1 (+3.1) \\
+iSeg~\cite{sun2024iseg}                    & 70.5 $\to$ 71.8 (+1.3) & 40.1 $\to$ 41.6 (+1.5) & 47.6 $\to$ 48.6 (+0.9) \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The gate is a multiplicative mask on a word's map, so it can be inserted into other pipelines. Table~\ref{tab:plugin} gates the cross-attention of DiffSegmenter and iSeg before their self-attention refinement, and NERVE's CLIP map before its walk. The gate improves both diffusion pipelines on all three sets, DiffSegmenter by 2.4 to 6.2 points. The gain for iSeg is smaller, partly because its released pipeline segments only the classes its tagger predicts, so the gate cannot act on 23\% to 51\% of the items. For NERVE, multiplying the CLIP map by the gate lowers its scores on PASCAL Context and COCO-Object and leaves PASCAL VOC unchanged ($-0.5$, $[-1.7,+0.6]$). When the gated map is rescaled to its original maximum, the gate improves NERVE as well, which points to the lowered maximum of the map, against which NERVE compares classes, as the cause of the loss. The peak-matched gate adds 3.3 points on PASCAL VOC and about one point on the other two sets. Conversely, replacing our re-seeded walk by NERVE's walk, started from our gated seed, costs 1.3 to 2.2 points; the gate's own gain is the same under either walk (+10.2 and +10.4 on PASCAL VOC).
+The gate is a multiplicative mask on a word's map, so it can be inserted into other diffusion pipelines. Table~\ref{tab:plugin} multiplies the aggregated cross-attention maps of DAAM and OVAM by the gate before their released threshold, and gates the cross-attention of DiffSegmenter and iSeg before their self-attention refinement. The gate improves all four pipelines on all three sets. The gains are largest for DAAM and OVAM (7.5 to 14.3 points), whose maps have no propagation step that could remove a false activation. DiffSegmenter gains 1.8 to 5.9 points. The gain for iSeg is smallest, partly because its released pipeline segments only the classes its tagger predicts, so the gate cannot act on 23\% to 51\% of the items. Replacing our re-seeded walk by NERVE's walk, started from our gated seed, costs 1.3 to 2.1 points; the gate's own gain is the same under either walk (+10.8 and +10.9 on PASCAL VOC).
 
 \section{Per-class results}
 \label{sec:s-perclass}
