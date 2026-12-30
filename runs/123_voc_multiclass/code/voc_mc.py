@@ -8,8 +8,12 @@ ROOT = Path("/home/shafa/sd-lora-attention-segmentation"); sys.path.insert(0, st
 VOC = ROOT / "datasets/voc2012/VOCdevkit/VOC2012"
 
 
-def ids100():
-    ids = (VOC / "ImageSets/Segmentation/train.txt").read_text().split(); random.Random(2026).shuffle(ids); return sorted(ids[:100])
+def ids100(which=None):
+    """dev: first 100 of the seed-2026 shuffle; conf: the next 100 (disjoint)."""
+    import os
+    which = which or os.environ.get("VOCSET", "dev")
+    ids = (VOC / "ImageSets/Segmentation/train.txt").read_text().split(); random.Random(2026).shuffle(ids)
+    return sorted(ids[:100] if which == "dev" else ids[100:200])
 
 
 def main():
