@@ -44,6 +44,23 @@ def main():
         out = np.full(M.shape[1:], 255, np.uint8)
         if not keep:
             return out
+        if rule.startswith("dedup"):            # drop a word whose mask mostly overlaps masks of words kept before it (order: retention)
+            ov = float(rule[5:] or 0.5); ret_ = {i: R[(img, ws[i])]["gmean"] / max(R[(img, ws[i])]["nmean"], 1e-12) for i in keep}
+            B = {i: M[i] >= a.thr for i in keep}; kept = []
+            groups = ([i for i in keep if ws[i] in THINGS], [i for i in keep if ws[i] not in THINGS])
+            for grp in groups:
+                acc = np.zeros(M.shape[1:], bool)
+                for i in sorted(grp, key=lambda i: -ret_[i]):
+                    if B[i].sum() == 0 or (B[i] & acc).sum() / B[i].sum() < ov:
+                        kept.append(i); acc |= B[i]
+            st = [i for i in kept if ws[i] not in THINGS]; th = [i for i in kept if ws[i] in THINGS]
+            if st:
+                Ms = M[st]; am = Ms.argmax(0); mx = Ms.max(0)
+                for j, i in enumerate(st):
+                    out[(am == j) & (mx >= a.thr)] = idx[ws[i]]
+            for i in sorted(th, key=lambda i: -(M[i] >= a.thr).sum()):
+                out[M[i] >= a.thr] = idx[ws[i]]
+            return out
         if rule.startswith("raw"):
             import torch, torch.nn.functional as Fn
             Rw = Fn.interpolate(torch.from_numpy(z["raw"][keep])[None], size=M.shape[1:], mode="bilinear", align_corners=False)[0].numpy()

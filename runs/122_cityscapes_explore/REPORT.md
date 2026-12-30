@@ -63,6 +63,7 @@ The development set (all 18 words queried, so absent words included) gave the sa
   - argmax over per-word maps;
   - raw-attention competition;
   - one joint prompt with all classes (with and without word-order averaging and per-word normalisation): 12–14 mIoU.
+  - overlap de-duplication (drop a word whose mask overlaps 30–70% with stronger words' masks): 18.1–18.5 vs 18.7 on development, not adopted.
 
 ## 3. Verdict for TRDP
 
