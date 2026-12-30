@@ -85,6 +85,9 @@ def main():
 
         full, Gfull = walked(img)
         put("E", list(full[:K].reshape(K, -1)), full[K].reshape(-1))
+        if True:                                                    # our R2 at 0.55 reference (same capture)
+            P0 = [cls_pass(img, KW[VOC20[k]][1], KW[VOC20[k]][0]) for k in cls]
+            put("R", [x[3][0] for x in P0], P0[0][3][1])
         # 2x2 tiles with 1/3 overlap (tile = 0.6 of each side), stitched on a 128 grid, then back to 64
         Z = torch.zeros(K + 1, 128, 128, device=full.device); Cn = torch.zeros(1, 128, 128, device=full.device)
         for ty in (0, 1):
