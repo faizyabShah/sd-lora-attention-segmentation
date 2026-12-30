@@ -28,3 +28,22 @@ Thresholds were swept on these same 100 images (in-sample), so the best rows are
 - Smallest-on-top assignment was never better than argmax.
 - Gate-based presence signals are weak, although the gate suppresses false activations within an image.
 - Without a presence step the method is unusable for standard multi-class segmentation. With the true class list it loses only 5 points against Task 1.
+
+## Run 123b: our maps × iSeg (plan `PLAN_123b.md`, frozen on dev before scoring 100 fresh VOC train images)
+
+| Setting (standard 21-class mIoU) | Dev (100, in-sample) | Confirmation (100 fresh) |
+|---|---:|---:|
+| iSeg as released (TagCLIP labels) | 72.0 | 69.9 |
+| ours + CLIP&joint check | 63.7 | 69.8 |
+| fused maps + TagCLIP | 74.9 | 71.9 |
+| **fused maps + 2-of-3 presence vote (frozen rule)** | **77.3** | **73.3** |
+| ceiling: ours, true class list | 72.8 | 79.9 |
+| ceiling: iSeg, true class list | 75.0 | 79.8 |
+| ceiling: fused, true class list | 81.9 | 81.6 |
+
+- **Primary passed:** fused + vote2 − iSeg released = **+3.4 [+0.3, +7.6]** (image bootstrap, 2,000 resamples).
+- **Secondary:**
+  - fused + TagCLIP − iSeg = +2.0 [+1.2, +3.2];
+  - fused + vote2 − ours with our check = +3.4 [−1.8, +10.2].
+- **Paper task on the confirmation images:** ours 81.3; iSeg 67.2, taking its label map's pixels for each present class.
+- The remaining loss is presence: 73.3 against the 81.6 ceiling.

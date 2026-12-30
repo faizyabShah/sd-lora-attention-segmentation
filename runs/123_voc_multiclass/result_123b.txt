@@ -1,0 +1,13 @@
+100 images | paper task (ours, class given): 81.3 | iSeg Task 1 (from its label map): 67.2
+  iSeg released (TagCLIP)          multi-class mIoU 69.9
+  ours + CLIP&joint check          multi-class mIoU 69.8
+  fused + TagCLIP                  multi-class mIoU 71.9
+  FUSED + VOTE2 (frozen rule)      multi-class mIoU 73.3
+  ceiling: ours, true list         multi-class mIoU 79.9
+  ceiling: iSeg, true list         multi-class mIoU 79.8
+  ceiling: fused, true list        multi-class mIoU 81.6
+PRIMARY:
+  FUSED + VOTE2 (frozen rule) − iSeg released (TagCLIP): +3.4 [+0.3, +7.6]
+secondary:
+  fused + TagCLIP − iSeg released (TagCLIP): +2.0 [+1.2, +3.2]
+  FUSED + VOTE2 (frozen rule) − ours + CLIP&joint check: +3.4 [-1.8, +10.2]
