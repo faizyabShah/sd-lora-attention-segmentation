@@ -27,3 +27,11 @@
 - **Images:** fresh VOC train 900–1100 (`conf6`), never scored. Captured in the same run (xsp4f), bgc decoder.
 - **Pass:** Δ mIoU (cn2 − base) with paired-image bootstrap (2,000) 95% CI lower bound > 0.
 - **Also reported (descriptive):** Task 1; the isg decoder; cn; per-class chair / tv / bus / sheep / table / sofa.
+
+## Amendment 2026-12-30: bigger test (owner request), frozen before capture
+
+- **Arm:** cn2 vs current gate, unchanged.
+- **New images:** VOC train 1100–1300 (`conf7`), never captured or scored.
+- **PRIMARY:** Δ mIoU (cn2 − base, bgc) on the 400 non-development images 900–1300 (900–1100 from run 135's capture plus 1100–1300 new), paired-image bootstrap (2,000). Pass if the 95% lower bound > 0.
+- **Descriptive:** 1100–1300 alone; pooled 600 including dev 400–600 (that set chose cn2, so it is biased); the isg decoder.
+- **Code:** captured with xs5.py (same base and cn2 code as xs4.py, plus run 137's joint-gate arms, which do not affect base or cn2).
