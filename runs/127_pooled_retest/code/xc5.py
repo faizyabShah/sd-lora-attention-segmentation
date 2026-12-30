@@ -43,7 +43,7 @@ def main():
         G64 = L76.consensus(g, s_, {"x": 64}, 64)["x"] if s_ else torch.ones(4096, device=R.DEV)
         seed = S92.mm(sum(up64(CA[m] * (Gm[m].clamp(0, 1) if m in Gm else 1), side[m]) for m in ms) / len(ms))
         with torch.no_grad():
-            A2 = S92.graph(PQ[1:], 1.0).mean(0); Gr = S92.graph(PQ, float(c["tau"]))
+            A2 = S92.graph(PQ[1:], 1.0).mean(0); Gr = S92.graph(PQ, float(c["tau"])).half().cpu()
         return seed, G64, A2, Gr
 
     for n_, iid in enumerate(ids100()):
@@ -65,7 +65,7 @@ def main():
                 L = P[nz]; Gmax = torch.stack([x[1] for x in L]).max(0).values; bgs = S92.mm(1 - Gmax)
                 S = torch.stack([x[0] for x in L] + [bgs])
                 E = [S92.mm(ers(L[j][2], S[j][None]))[0] for j in range(len(L))] + [S92.mm(ers(L[0][2], bgs[None]))[0]]
-                Rw = [S92.r2(L[j][3], S[j][None], float(c["alpha"]))[0] for j in range(len(L))] + [S92.r2(L[0][3], bgs[None], float(c["alpha"]))[0]]
+                Rw = [S92.r2(L[j][3].cuda().float(), S[j][None], float(c["alpha"]))[0] for j in range(len(L))] + [S92.r2(L[0][3].cuda().float(), bgs[None], float(c["alpha"]))[0]]
                 per[nz] = {"E": E, "R": Rw}
             for w in ("E", "R"):
                 put(f"{w}n0", per[0][w][:-1], per[0][w][-1])
