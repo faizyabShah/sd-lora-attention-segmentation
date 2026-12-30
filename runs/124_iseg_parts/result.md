@@ -41,3 +41,15 @@ Metric: standard 21-class mIoU, no guided filter on either side.
   - with our re-seeding added it is worse (72.9);
   - running ours then iSeg's (75.1), or iSeg's then ours (70.0), adds nothing.
 - **Clustering:** hurts with the single-word prompt (−3).
+
+## Late check: guided filter on dev (in-sample, finished after the fresh scoring)
+
+With the guided filter, the dev ranking is unchanged:
+
+| Setting (background rule) | Dev mIoU with filter |
+|---|---:|
+| iSeg walk | 75.2 |
+| our walk | 74.1 |
+| joint prompt + clustering + iSeg walk | 75.0 |
+
+The filter does not change the conclusion.
