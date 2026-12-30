@@ -108,3 +108,30 @@ Figures:
   1. A label-free class-presence check, so absent prompt words don't get masks.
   2. A road-vs-sidewalk rule, or merging those two classes.
   3. Prompts with fewer, larger objects.
+
+## 5. Run 122b: presence check for absent classes (plan in `PLAN_122b_presence.md`, fixed before scoring)
+
+- **Rule:**
+  - CLIP ViT-L/14 (image-text pretraining only) checks each queried word's gated mask in two views: a crop filled with the mean colour outside the mask, and patches inside the mask.
+  - The word is kept if its probability among the 18 class names is ≥ 0.2.
+  - Stuff masks are painted largest first, with thing masks on top.
+- **Confirmation set:** 48 fresh light-LoRA images (seeds 300–305), all 18 words queried. Dataset mIoU vs SegFormer, image bootstrap. Full output in `result_122b.txt`.
+
+| | all 18 words queried | prompt words queried |
+|---|---:|---:|
+| NEGATE, keep every word (before) | 12.3 | 20.2 |
+| **NEGATE + presence check** | **24.1** | **26.3** |
+| No gate + same presence check | 11.8 | 13.6 |
+
+- **Primary passed:** check − before (all 18) = **+11.8 [+7.9, +14.7]**.
+- **Secondary:**
+  - prompt words: +6.1 [+2.6, +8.3];
+  - gate vs no gate, both with the check: +12.4 (all 18), +12.7 (prompt words);
+  - all-18 with the check vs the earlier report's setting (prompt words, keep all): +4.0 [+0.4, +6.7].
+- **What changed** (`fig/presence_check_1.jpg`, `_2.jpg`: first image per prompt, not hand-picked):
+  - false sign, traffic-light and sidewalk masks over buildings and the road are mostly gone;
+  - building rises 12 → 65; tree, grass, car and bus improve.
+- **New weakness:** the check sometimes drops road or sky, which are present in every image. Road falls from 61 (prompt words, keep all) to 30–40.
+  - CLIP crops of large stuff regions are ambiguous.
+  - This is the next thing to fix.
+- **The method no longer needs the prompt's word list:** querying all 18 classes with the check beats the old prompt-word setting.

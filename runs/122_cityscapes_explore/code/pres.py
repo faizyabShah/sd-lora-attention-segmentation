@@ -97,7 +97,7 @@ def run(dirs, kinds, taus, mode, arm="ours", verbose=False):
     data = []
     for d in dirs:
         R, C = load(d, arm); d = Path(d)
-        for f in sorted(d.glob(f"*_{arm}.npz")):
+        for f in sorted(x for x in d.glob(f"*_{arm}.npz") if not x.name.startswith("clip")):
             stem = f.name[:-len(f"_{arm}.npz")]; img = f"{stem}.png"; z = np.load(f); ws = [str(w) for w in z["words"]]
             sel = [i for i, w in enumerate(ws) if mode == "all" or R[(img, w)].get("listed")]
             SRC[img] = Path(json.loads((d / "src.json").read_text())["images"]) / img

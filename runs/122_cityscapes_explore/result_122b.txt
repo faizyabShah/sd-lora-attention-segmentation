@@ -1,0 +1,13 @@
+all    ours base  mIoU 12.3 | road:37 sidewalk:1 building:12 wall:0 fence:0 traffic light:1 sign:2 tree:52 grass:10 sky:56 person:20 car:15 truck:1 bus:15 train:1 motorbike:1 bicycle:0 pole:1
+all    ours check mIoU 24.1 | road:30 sidewalk:3 building:65 wall:0 fence:8 traffic light:8 sign:1 tree:78 grass:49 sky:58 person:27 car:36 truck:1 bus:38 train:15 motorbike:6 bicycle:8 pole:5
+all    n    base  mIoU 6.5 | road:2 sidewalk:0 building:2 wall:0 fence:0 traffic light:1 sign:1 tree:34 grass:25 sky:4 person:1 car:30 truck:1 bus:9 train:0 motorbike:1 bicycle:5 pole:1
+all    n    check mIoU 11.8 | road:12 sidewalk:0 building:38 wall:0 fence:0 traffic light:10 sign:1 tree:14 grass:41 sky:0 person:4 car:45 truck:1 bus:30 train:0 motorbike:4 bicycle:12 pole:0
+listed ours base  mIoU 20.2 | road:61 sidewalk:1 building:28 wall:4 fence:1 traffic light:1 sign:6 tree:75 grass:39 sky:61 person:19 car:33 truck:0 bus:25 train:0 motorbike:2 bicycle:7 pole:0
+listed ours check mIoU 26.3 | road:40 sidewalk:3 building:65 wall:0 fence:6 traffic light:12 sign:19 tree:79 grass:49 sky:58 person:29 car:45 truck:0 bus:33 train:0 motorbike:17 bicycle:20 pole:0
+listed n    base  mIoU 8.5 | road:8 sidewalk:3 building:3 wall:0 fence:0 traffic light:1 sign:1 tree:35 grass:25 sky:4 person:2 car:37 truck:2 bus:20 train:0 motorbike:4 bicycle:8 pole:0
+listed n    check mIoU 13.6 | road:13 sidewalk:1 building:43 wall:0 fence:0 traffic light:23 sign:2 tree:14 grass:41 sky:0 person:5 car:46 truck:1 bus:26 train:0 motorbike:17 bicycle:12 pole:0
+PRIMARY all-18: NEGATE check - NEGATE base              +11.8 [+7.9, +14.7]  (n=48 images)
+listed: NEGATE check - NEGATE base                      +6.1 [+2.6, +8.3]  (n=48 images)
+all-18: NEGATE check - no gate check                    +12.4 [+9.3, +14.9]  (n=48 images)
+listed: NEGATE check - no gate check                    +12.7 [+9.9, +15.2]  (n=48 images)
+all-18 check - listed base (earlier report's setting)   +4.0 [+0.4, +6.7]  (n=48 images)
