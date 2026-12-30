@@ -1,4 +1,4 @@
-"""Run 138: as run 131 (K = 4) with confuser negatives (run 135 cn2) in the same pass: keys K1/K4 (current gate), K1cn/K4cn.\nRun 131: best multi-class system on the real sets, true class list (each image's primary classes, the same list iSeg's
+"""Run 138: as run 131 (K = 8) with confuser negatives (run 135 cn2) in the same pass: keys K1/K8 (current gate), K1cn/K8cn.\nRun 131: best multi-class system on the real sets, true class list (each image's primary classes, the same list iSeg's
 `_given` runs used). Per class: gate (run 118 NEGATE, head MK4, 8+up16) x cross-attention seed -> iSeg walk; background map
 = iSeg walk of (1 - max over listed classes of the gate). Mean of walked maps over K noise draws; K = 1, 4, 8 saved.
 usage: xr.py --set voc|context|coco --out DIR --shard i/n"""
@@ -24,7 +24,7 @@ def photos(s):
 def main():
     import argparse
     ap = argparse.ArgumentParser(); ap.add_argument("--set", required=True); ap.add_argument("--out", required=True)
-    ap.add_argument("--shard", default="0/1"); ap.add_argument("--K", type=int, default=4); a = ap.parse_args()
+    ap.add_argument("--shard", default="0/1"); ap.add_argument("--K", type=int, default=8); a = ap.parse_args()
     out = Path(a.out); out.mkdir(parents=True, exist_ok=True); si, sn = map(int, a.shard.split("/"))
     import torch
     import torch.nn.functional as F

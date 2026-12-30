@@ -13,3 +13,7 @@
 **SECONDARY:** cn2 K4 bgc − iSeg given, per set (do we pass iSeg).
 
 **Descriptive:** current K4 − iSeg; isg decoder; Task 1; K1.
+
+## Amendment 2026-12-30 (owner, before any scoring): K = 8
+
+For consistency with run 131, all K4 quantities above become K8: PRIMARY = cn2 K8 bgc − current K8 bgc; SECONDARY = cn2 K8 bgc − iSeg given. The K4 capture was stopped after a few VOC images, deleted, and never scored. Jobs run on any GPU.

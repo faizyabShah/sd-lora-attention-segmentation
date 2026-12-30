@@ -40,7 +40,7 @@ def one(f):
     st = O.st; name = f.stem; z = np.load(f); cls = [str(c) for c in z["cls"]]; idx = np.array([CL.index(c) + 1 for c in cls])
     g, v = gt_of(name); H, W = g.shape; out = {}
     prim = [x["cls"] for x in BYIMG[name] if x["primary"]]
-    for K in [k for k in ("K1", "K4", "K8", "K1cn", "K4cn") if k in z.files]:
+    for K in [k for k in ("K1", "K4", "K8", "K1cn", "K8cn") if k in z.files]:
         M = np.stack([st.up(st.mm(m.astype(np.float32).reshape(64, 64)), (H, W)) for m in z[K]]); bg = M[-1]; M = M[:-1]
         am = M.argmax(0); mx = M.max(0)
         for dn, fg in (("bgc", mx > bg), ("isg", mx > (1 - mx) ** 2)):
@@ -81,8 +81,8 @@ if __name__ == "__main__":
         for _ in range(2000):
             j = rng.integers(0, n, n); bs.append(miou(IA[j].sum(0), UA[j].sum(0)) - miou(IB_[j].sum(0), UB_[j].sum(0)))
         lo, hi = np.percentile(bs, [2.5, 97.5]); print(f"  {lab}{a} − {b}: {d:+.1f} [{lo:+.1f}, {hi:+.1f}]")
-    if "K4cn bgc" in P:
-        dd("K4cn bgc", "K4 bgc", "PRIMARY "); dd("K4cn bgc", "iSeg given", "SECONDARY "); dd("K4 bgc", "iSeg given", ""); dd("K4cn isg", "K4 isg", "")
+    if "K8cn bgc" in P:
+        dd("K8cn bgc", "K8 bgc", "PRIMARY "); dd("K8cn bgc", "iSeg given", "SECONDARY "); dd("K8 bgc", "iSeg given", ""); dd("K8cn isg", "K8 isg", "")
         sys.exit(0)
     for k in ("K8 bgc", "K1 bgc", "K8 isg"):
         IA, UA, _ = P[k]; d = miou(IA.sum(0), UA.sum(0)) - miou(IB.sum(0), UB.sum(0)); bs = []
