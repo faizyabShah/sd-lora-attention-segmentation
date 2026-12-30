@@ -135,3 +135,49 @@ Figures:
   - CLIP crops of large stuff regions are ambiguous.
   - This is the next thing to fix.
 - **The method no longer needs the prompt's word list:** querying all 18 classes with the check beats the old prompt-word setting.
+
+## 6. Why Cityscapes scores far below VOC/COCO (analysis, 2026-12-30)
+
+- **Sets:**
+  - 48 fresh generated images (`s_lconf`, light LoRA at 0.7);
+  - 48 real Cityscapes train frames (`s_real`), same crop and same method, all 18 words queried.
+- Pseudo-truth is SegFormer. It was trained on these real frames, so its truth there is cleaner than on the generated images.
+- **Joint-gate exploration (stopped, dev only):**
+  - Per-class profile competition as a presence check matched the CLIP check (22.5–24.6 vs 22.2–24.5).
+  - Seed-level competition raised the oracle-presence ceiling on the 16 light-LoRA dev images (33.3 → 38.4), but not the result after the presence check by much (22.5 → 24.5–25.2).
+  - sdev2 was not finished when stopped.
+
+**Where the points go (generated / real):**
+
+| Step | Generated | Real Cityscapes |
+|---|---:|---:|
+| Paper metric (class given and present ≥ 1%, binary, class-macro) | 39.6 | 49.5 |
+| Same, VOC/COCO-type classes only | 52.6 | 63.1 |
+| Merged label map, oracle presence | 33.5 | 43.8 |
+| Merged, CLIP presence check | 24.1 | 29.5 |
+| Merged, every queried class kept | 12.3 | 12.0 |
+| 7 Cityscapes categories, merged, oracle / check / keep all | 58.8 / 51.3 / 36.9 | 58.1 / 47.9 / 32.9 |
+
+Paper numbers in the same paper metric: VOC val 75.8, Context 51.1, COCO 53.8.
+
+**Causes:**
+
+1. **A different task.**
+   - VOC/COCO numbers are class-word segmentation: the class is given, known to be present, and scored as its own mask.
+   - In that metric, real Cityscapes is at the Context level (49.5 vs 51.1).
+   - The 24–26 is a multi-class label map with absent classes queried. The paper never measures that task.
+2. **Absent classes:** −10 to −14 points with the CLIP check, about −21 to −32 with no check (oracle vs check vs keep all). This is the largest single loss.
+3. **Overlap between classes:** −6 points from the paper metric to the oracle merge.
+4. **Small and thin objects:**
+   - Street scenes have 6.6 classes per image vs 1.3 in VOC.
+   - The median item is 6–8% of the image vs 13% in VOC; 39–42% of items are under 5% of the image (VOC 23%).
+   - IoU falls with size: 75 above 20% of the image, 59 at 5–20%, 34 at 2–5%, 22 at 1–2%.
+   - Poles, signs and traffic lights are instances of 0.3–0.5% of the image.
+5. **Resolution:**
+   - The 64×64 attention ceiling is 79.6 (pole 48).
+   - The gate is computed at 8×8 and 16×16. The 16×16 ceiling is 51.6, with sign 13, traffic light 15, pole 7.
+6. **Classes SD cannot separate even when given:** sidewalk 5–11, wall 4–10, pole 9–19.
+7. **Generated vs real:**
+   - Real frames score about 10 higher with oracle presence (43.8 vs 33.5) and in the paper metric (49.5 vs 39.6). The CLIP-check gap is smaller (29.5 vs 24.1), and keeping every class gives the same (12.0 vs 12.3).
+   - Part of this is objects: generated buses and cars are smaller.
+   - Part is cleaner pseudo-truth on real frames: SegFormer's mean confidence on small classes is 0.78–0.93 on generated images vs 0.91–0.98 on real.
