@@ -26,7 +26,7 @@ from pathlib import Path
 import numpy as np
 sys.path.insert(0, "/home/shafa/sg_comp/tmp/cs")
 from xc import ers
-from xj import items
+from xj3 import items
 ROOT = Path("/home/shafa/sd-lora-attention-segmentation")
 ARMS = ("cur", "oG", "oP", "oN", "oPN", "L", "IN", "IP", "INP", "g2", "g8", "JQ")
 
