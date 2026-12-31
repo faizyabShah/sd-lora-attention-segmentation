@@ -96,3 +96,10 @@ Selection on the dev sets: largest minimum gain over `cur` among RP8 / RPc / TP8
 reported too). Confirmation of a selected arm: NEW fresh sets Context train `conf3` and COCO train `coco_conf3` (200 each,
 disjoint from every earlier set, drawn only if needed) plus VOC `vconf` (its `cur` / Lcg2 scores were seen in amendment 4;
 disclosed). Pass: gain over `cur` > 0 on each.
+
+## Amendment 6 (2026-12-31, after round 6 selected nothing; before any round 7 scoring)
+
+In-photo positives (WP) help Context but raise the gate on the background. Round 7 adds in-photo background negatives
+(`code/xg140g.py`), all with LcPg8's suppression: `WP8` (repeat), `B8` negatives += 2 centroids of pixels LcPg8's final map
+calls background, `WPB8` WP + B, `WP25B8` positives weight 0.25 + B. Same selection rule (vs `cur`, needs min ≥ +0.3) and
+the same confirmation as amendment 5.

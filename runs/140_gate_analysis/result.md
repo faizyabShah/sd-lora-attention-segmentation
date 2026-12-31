@@ -78,3 +78,16 @@ Context conf2 +3.0 [+1.4, +4.1], VOC vconf +0.3 [−0.4, +1.0], COCO coco_conf2 
 Presence weighting does what it was meant to: VOC becomes neutral (most VOC photos list 1–2 classes, so there is little
 to suppress) while Context keeps +3. But no arm reaches +0.3 on VOC, and Lcg2's fresh COCO result (−0.4) shows the COCO
 dev gain does not reliably carry over. Fresh sets not scored for round 5 arms.
+
+## Round 6 (amendment 5; `dev_round6.txt`): positives — nothing selected
+
+| Arm | Context dev | VOC v13 | COCO dev | min | vs LcPg8 (Ctx / VOC / COCO) |
+|---|---|---|---|---|---|
+| LcPg8 | +3.1 | −0.1 | +0.9 | −0.1 | |
+| RP8 retrieval positives | +2.2 | −1.8 | −0.2 | −1.8 | −0.9 / −1.7 / −1.1 |
+| RPc (no suppression) | −0.8 | −1.7 | −0.7 | −1.7 | |
+| TP8 top-5% in-photo positives | +1.6 | −2.7 | −0.6 | −2.7 | −1.5 / −2.6 / −1.5 |
+| WP8 final-map in-photo positives | +4.7 [+3.1, +5.8] | −0.6 | +0.6 | −0.6 | +1.6 / −0.5 / −0.3 |
+
+In-photo positives raise the gate on the true class (VOC 0.75 → 0.86) but also on the rest (0.32 → 0.36): AUC vs rest
+falls. Retrieval positives rank better on Context / COCO (AUC vs rest 0.871 → 0.896 RPc) but lower the gate overall.
