@@ -34,3 +34,15 @@ run (VOC val, COCO val2017, Context val) vs gm10 and iSeg, registered separately
 ## Diagnostics reported
 Per arm: gate AUC (true class pixels vs other listed classes' pixels; vs unlisted / background), mean gate on the true
 class, and the most-leaked class pairs; oracle arms give the headroom left in the gate (perfect gate; positives vs negatives).
+
+## Amendment 1 (2026-12-31, after round 1 selected nothing; before any round 2 scoring)
+
+Round 1 showed the positives are the bottleneck and that `L` helps Context but lowers separation from the rest.
+Round 2 arms (`code/xg140b.py`; positive fits `code/xpk140.py` on the same reference photos, current profile reproduced
+to 6e-8):
+- `mo10` profile = mean of each reference photo's top-10% queries (current: top 5%)
+- `P2`, `P4` gate = max over 2 / 4 positive prototypes (centroids of the top-5% queries), current negatives
+- `Lmin` suppress-only listed negatives: min(current gate, pairwise gate vs each other listed word's profile)
+- `P4Lmin`, `mo10Lmin` combinations
+Same dev sets, same selection rule (largest minimum gain over `cur`, needs ≥ +0.3), same fresh test; fresh sets
+still unscored.
