@@ -46,3 +46,16 @@ to 6e-8):
 - `P4Lmin`, `mo10Lmin` combinations
 Same dev sets, same selection rule (largest minimum gain over `cur`, needs ≥ +0.3), same fresh test; fresh sets
 still unscored.
+
+## Amendment 2 (2026-12-31, after round 2 selected nothing; before any round 3 scoring)
+
+Round 2 (`dev_round2.txt`): broader / multi-prototype positives give nothing (min −1.5 to −0.1); listed-word suppression
+again helps Context (+3.8 to +4.3) and costs VOC / COCO (−0.3 to −2.6). Leaking pairs all have profile cosine 0.85–0.97,
+so similarity cannot pick them; every leak list fits "the larger region (grass, table, platform, sofa) spills onto the
+smaller object on it" (as run 69: stuff words pulled to the foreground thing).
+Round 3 arms (`code/xg140c.py`):
+- `Lmin` (repeat), `Lc` Lmin gate in the competition only, `Lg2` pairwise gain 2
+- `LA` area-asymmetric suppression: word j is suppressed by listed word i only if j's current gate area > i's
+- `LAc` LA in the competition only
+- `S32` gate consensus over 8+up16 plus the three 32-res up modules
+Same dev sets, same rule (largest minimum gain over `cur`, needs ≥ +0.3), same fresh test; fresh sets still unscored.

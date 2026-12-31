@@ -1,0 +1,111 @@
+ctx ctx_dev: 200 images
+  P4Lmin isg     mIoU  54.3
+  mo10Lmin isg   mIoU  54.2
+  Lmin isg       mIoU  53.8
+  P2 isg         mIoU  51.5
+  mo10 isg       mIoU  50.2
+  P4 isg         mIoU  50.1
+  cur isg        mIoU  50.0
+  iSeg           mIoU  48.1
+  mo10 isg − cur isg: +0.2 [-0.6, +1.1]
+  P2 isg − cur isg: +1.5 [-0.0, +3.1]
+  P4 isg − cur isg: +0.1 [-1.5, +1.7]
+  Lmin isg − cur isg: +3.8 [+2.6, +5.1]
+  P4Lmin isg − cur isg: +4.3 [+3.0, +5.8]
+  mo10Lmin isg − cur isg: +4.2 [+3.0, +5.6]
+ctx_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.882        0.871        0.609            0.346    0.357
+  mo10                 0.882        0.873        0.646            0.388    0.394
+  P2                   0.896        0.868        0.628            0.375    0.397
+  P4                   0.884        0.853        0.609            0.384    0.406
+  Lmin                 0.932        0.868        0.512            0.199    0.256
+  P4Lmin                0.936        0.866        0.505            0.202    0.265
+  mo10Lmin                0.932        0.869        0.523            0.206    0.265
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+          platform on train          0.83 (4)
+      dining table on plate          0.78 (5)
+             grass on cow            0.77 (5)
+      dining table on food           0.75 (5)
+              road on sidewalk       0.75 (4)
+             grass on horse          0.72 (5)
+          sidewalk on road           0.72 (4)
+             light on ceiling        0.71 (5)
+            bottle on cup            0.70 (4)
+             plate on food           0.69 (4)
+               sky on aeroplane      0.68 (8)
+             light on wall           0.68 (6)
+voc voc_v13: 200 images
+  cur isg        mIoU  79.0
+  P2 isg         mIoU  78.9
+  Lmin isg       mIoU  78.3
+  mo10 isg       mIoU  77.4
+  iSeg           mIoU  77.0
+  P4Lmin isg     mIoU  76.6
+  mo10Lmin isg   mIoU  76.4
+  P4 isg         mIoU  76.4
+  mo10 isg − cur isg: -1.5 [-2.5, +0.7]
+  P2 isg − cur isg: -0.1 [-1.6, +1.1]
+  P4 isg − cur isg: -2.6 [-4.3, -1.2]
+  Lmin isg − cur isg: -0.7 [-1.6, +0.2]
+  P4Lmin isg − cur isg: -2.4 [-4.0, -1.1]
+  mo10Lmin isg − cur isg: -2.6 [-3.9, -0.0]
+voc_v13: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.961        0.974        0.752            0.354    0.317
+  mo10                 0.958        0.968        0.783            0.400    0.378
+  P2                   0.964        0.975        0.739            0.381    0.346
+  P4                   0.949        0.967        0.713            0.388    0.365
+  Lmin                 0.977        0.959        0.715            0.221    0.296
+  P4Lmin                0.977        0.955        0.682            0.225    0.332
+  mo10Lmin                0.978        0.950        0.733            0.230    0.344
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+             chair on sofa           0.81 (5)
+              sofa on chair          0.66 (5)
+             chair on potted plant   0.60 (3)
+             chair on dining table   0.56 (7)
+           bicycle on car            0.54 (3)
+              sofa on person         0.53 (4)
+           bicycle on person         0.51 (5)
+              sofa on potted plant   0.51 (4)
+            person on bicycle        0.50 (5)
+         motorbike on person         0.46 (5)
+      dining table on bottle         0.45 (3)
+               car on person         0.41 (9)
+coco coco_dev: 200 images
+  cur isg        mIoU  53.4
+  P2 isg         mIoU  53.3
+  Lmin isg       mIoU  53.2
+  P4Lmin isg     mIoU  52.6
+  P4 isg         mIoU  52.5
+  mo10Lmin isg   mIoU  52.3
+  iSeg           mIoU  52.2
+  mo10 isg       mIoU  52.0
+  mo10 isg − cur isg: -1.4 [-1.9, -0.3]
+  P2 isg − cur isg: -0.1 [-1.2, +1.2]
+  P4 isg − cur isg: -0.9 [-2.1, +0.4]
+  Lmin isg − cur isg: -0.3 [-0.8, +1.2]
+  P4Lmin isg − cur isg: -0.9 [-1.6, +0.7]
+  mo10Lmin isg − cur isg: -1.2 [-1.7, +0.4]
+coco_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.900        0.941        0.681            0.382    0.344
+  mo10                 0.890        0.924        0.721            0.434    0.409
+  P2                   0.901        0.936        0.682            0.411    0.377
+  P4                   0.894        0.926        0.657            0.419    0.390
+  Lmin                 0.946        0.916        0.616            0.231    0.303
+  P4Lmin                0.949        0.906        0.597            0.238    0.325
+  mo10Lmin                0.945        0.898        0.635            0.243    0.343
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+             chair on sofa           0.86 (3)
+              sink on toilet         0.83 (4)
+            toilet on sink           0.81 (4)
+               cup on bowl           0.73 (3)
+              sofa on chair          0.71 (3)
+      dining table on pizza          0.71 (3)
+      dining table on sandwich       0.64 (4)
+             chair on dining table   0.59 (5)
+            person on handbag        0.56 (6)
+      dining table on cup            0.54 (3)
+             chair on bed            0.54 (4)
+            person on backpack       0.52 (3)
