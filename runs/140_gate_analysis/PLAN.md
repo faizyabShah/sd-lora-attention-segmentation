@@ -81,3 +81,18 @@ only where i's own gate is high, suppression = min(gate_j, pairwise_ji + 1 − g
 Selection on the dev sets as before: largest minimum gain over `cur` among Lcg3 / LcPg2 / LcPg4 / LcPg8, needs ≥ +0.3.
 The selected arm is confirmed on the same three fresh sets (gain > 0 on each). Fresh scoring of round 5 arms happens only
 after the dev selection is committed; until then only `cur` and `Lcg2` are scored on the fresh sets.
+
+## Amendment 5 (2026-12-31, owner: "work more on the positives before we test LcPg8"; before any round 6 scoring)
+
+Round 6 (`code/xg140f.py`; raw reference positives saved by `code/xpk140r.py`). Positive changes, each used for the
+gate everywhere (seeds, joint column, competition) and with LcPg8's suppression on top:
+- `RP8` retrieval positives: per word and module, the 25% of the word's reference positive queries most similar to this
+  photo's top-10% gated-attention pixels; profile = their mean (reference knowledge, matched to this photo's appearance)
+- `RPc` RP without the suppression (isolates the positives)
+- `TP8` profile = (reference + this photo's top-5% gated-attention pixels) / 2
+- `WP8` profile = (reference + pixels the word wins in LcPg8's final walked, decoded map) / 2
+- `LcPg8` and `cur` in the same capture.
+Selection on the dev sets: largest minimum gain over `cur` among RP8 / RPc / TP8 / WP8, needs ≥ +0.3 (gains vs LcPg8
+reported too). Confirmation of a selected arm: NEW fresh sets Context train `conf3` and COCO train `coco_conf3` (200 each,
+disjoint from every earlier set, drawn only if needed) plus VOC `vconf` (its `cur` / Lcg2 scores were seen in amendment 4;
+disclosed). Pass: gain over `cur` > 0 on each.
