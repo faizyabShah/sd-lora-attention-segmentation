@@ -67,3 +67,17 @@ area-asymmetric `LA` and the 32-res gate `S32` are worse. Round 4 refines Lc onl
 `Lc` (repeat), `Lch` competition gate = (cur + Lmin) / 2, `Lcg2` / `Lcg1` pairwise gain 2 / 1, `LcJQ` JQ gate everywhere
 plus Lc on it. Same dev sets, same rule (needs min ≥ +0.3), same fresh test. This is the last dev round of run 140: if
 nothing passes, run 140 closes with the diagnosis and the fresh sets stay unscored.
+
+## Amendment 4 (2026-12-31, owner request after closing; before any scoring of these arms or the fresh sets)
+
+**(a) Owner exception: fresh test of `Lcg2`.** Lcg2 missed the dev rule (min +0.2 < +0.3); the owner asked for its fresh
+test anyway. This is an exception, not a registered promotion, and is reported as such. Fresh sets: Context `conf2`,
+COCO `coco_conf2`, VOC `vconf`. Lcg2 passes if its gain over `cur` is > 0 on each of the three.
+
+**(b) Round 5: fixes to Lcg2 (dev).** Lcg2's suppression acts wherever another listed word's profile wins, even where
+that word is absent, which removes true object pixels (gate on own drops). Arms (`code/xg140e.py`):
+`Lcg2`, `Lcg3` (pairwise gain 3), `LcPg2` / `LcPg4` / `LcPg8` presence-weighted suppression: listed word i suppresses j
+only where i's own gate is high, suppression = min(gate_j, pairwise_ji + 1 − gate_i), pairwise gain 2 / 4 / 8.
+Selection on the dev sets as before: largest minimum gain over `cur` among Lcg3 / LcPg2 / LcPg4 / LcPg8, needs ≥ +0.3.
+The selected arm is confirmed on the same three fresh sets (gain > 0 on each). Fresh scoring of round 5 arms happens only
+after the dev selection is committed; until then only `cur` and `Lcg2` are scored on the fresh sets.
