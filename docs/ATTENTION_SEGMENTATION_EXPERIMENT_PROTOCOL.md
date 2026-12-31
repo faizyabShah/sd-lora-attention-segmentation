@@ -8531,3 +8531,18 @@ The ungated maps are unchanged.
 **What it does not change:**
 - SD 2.1 still trails, against both the paper settings and the run 94 settings (runs 93 and 94 FAILED).
 - BRACE stays frozen.
+
+### 145. Multi-class method = gated competition (Faiz; recorded by Claude; 31 December 2026)
+
+**Decision (owner):** the multi-class segmentation method (true class list given, as in iSeg's setting) is run 139's gated competition (`gm10`), as frozen in `runs/139_gated_competition/PLAN.md`. Paper text comes later.
+
+**Method, per image with listed words w:**
+1. Single-prompt pass per word ("A photograph of a {w}", SD 1.5, t = 100, one noise draw): our gated seed B_w (paper 2 gate, run 94 settings, consensus 8+up16).
+2. One joint pass with iSeg's text ("a photograph of w1 and w2 ... and other object and background, "); the word's column read at our modules, gated per module by w's own gate → JG_w. A word cut by the 77-token limit uses B_w.
+3. MB_w = mm((B_w + JG_w) / 2).
+4. Gated competition: S_w = softmax over listed words of (G_w · MB_w / 0.1), times MB_w (G = the word's 64-res gate).
+5. iSeg's walk (8 iterations, entropy 0.015) on the word's single-prompt graph; iSeg's decoder (foreground if max > (1 − max)²).
+
+**Evidence:** beats iSeg (class list given) on VOC val +1.5 [+0.02, +2.9], COCO +1.7 [+0.5, +2.8], Context +2.1 [+1.3, +3.0] (`runs/139_gated_competition/result.md`). Ablation: no gate −10.5 / −4.8 / −8.2 and below iSeg on all three.
+
+**Not changed:** paper 2's single-class NEGATE method (section 144); BRACE stays frozen.
