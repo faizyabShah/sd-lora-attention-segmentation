@@ -59,3 +59,11 @@ Round 3 arms (`code/xg140c.py`):
 - `LAc` LA in the competition only
 - `S32` gate consensus over 8+up16 plus the three 32-res up modules
 Same dev sets, same rule (largest minimum gain over `cur`, needs ≥ +0.3), same fresh test; fresh sets still unscored.
+
+## Amendment 3 (2026-12-31, after round 3 selected nothing; before any round 4 scoring)
+
+Round 3 (`dev_round3.txt`): `Lc` (suppression in the competition only) Context +3.2, VOC −0.1, COCO +0.6 (min −0.1);
+area-asymmetric `LA` and the 32-res gate `S32` are worse. Round 4 refines Lc only (`code/xg140d.py`):
+`Lc` (repeat), `Lch` competition gate = (cur + Lmin) / 2, `Lcg2` / `Lcg1` pairwise gain 2 / 1, `LcJQ` JQ gate everywhere
+plus Lc on it. Same dev sets, same rule (needs min ≥ +0.3), same fresh test. This is the last dev round of run 140: if
+nothing passes, run 140 closes with the diagnosis and the fresh sets stay unscored.
