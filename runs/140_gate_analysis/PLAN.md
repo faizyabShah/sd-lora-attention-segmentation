@@ -103,3 +103,12 @@ In-photo positives (WP) help Context but raise the gate on the background. Round
 (`code/xg140g.py`), all with LcPg8's suppression: `WP8` (repeat), `B8` negatives += 2 centroids of pixels LcPg8's final map
 calls background, `WPB8` WP + B, `WP25B8` positives weight 0.25 + B. Same selection rule (vs `cur`, needs min ≥ +0.3) and
 the same confirmation as amendment 5.
+
+## Amendment 7 (2026-12-31, owner: test LcPg8 after the positives work; before scoring LcPg8 on any fresh set)
+
+**Owner exception: fresh test of `LcPg8`** (presence-weighted competition suppression, gain 8; round 5 dev
++3.1 / −0.1 / +0.9, below the +0.3 rule). Maps come from the round 5 capture (`xg140e`, same capture as `cur`) on Context
+`conf2`, COCO `coco_conf2`, VOC `vconf`; their `cur` and Lcg2 scores were already seen (amendment 4), LcPg8's were not.
+Criterion (proposed by Claude, owner exception): gain over `cur` > 0 on Context and COCO, and ≥ −0.3 on VOC (no loss;
+most VOC photos list 1–2 classes, so little to suppress). The strict reading (> 0 on all three) is reported too.
+A pass leads to a full real-set run vs gm10 and iSeg, registered separately; adoption is the owner's call.

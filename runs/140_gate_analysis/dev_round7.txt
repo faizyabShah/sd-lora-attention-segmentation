@@ -1,0 +1,99 @@
+ctx ctx_dev: 200 images
+  WP8 isg        mIoU  54.7
+  LcPg8 isg      mIoU  53.1
+  WPB8 isg       mIoU  52.6
+  WP25B8 isg     mIoU  51.7
+  B8 isg         mIoU  50.3
+  cur isg        mIoU  50.0
+  iSeg           mIoU  48.1
+  WP8 isg − LcPg8 isg: +1.6 [+0.5, +2.4]
+  B8 isg − LcPg8 isg: -2.7 [-3.6, -1.7]
+  WPB8 isg − LcPg8 isg: -0.5 [-1.3, +0.3]
+  WP25B8 isg − LcPg8 isg: -1.3 [-2.0, -0.4]
+  LcPg8 isg − cur isg: +3.1 [+2.1, +4.1]
+  WP8 isg − cur isg: +4.7 [+3.2, +5.9]
+  B8 isg − cur isg: +0.3 [-0.8, +1.8]
+  WPB8 isg − cur isg: +2.6 [+1.4, +3.7]
+  WP25B8 isg − cur isg: +1.7 [+0.7, +3.1]
+ctx_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.882        0.871        0.609            0.346    0.357
+  LcPg8                0.921        0.859        0.562            0.239    0.299
+  WP8                  0.942        0.853        0.686            0.207    0.334
+  B8                   0.880        0.833        0.518            0.237    0.271
+  WPB8                 0.922        0.844        0.651            0.199    0.294
+  WP25B8                0.914        0.843        0.626            0.208    0.290
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+          platform on train          0.83 (4)
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 48, in main
+    print(f"    {c:>14s} on {c2:<14s} {v:.2f} ({n})")
+BrokenPipeError: [Errno 32] Broken pipe
+voc voc_v13: 200 images
+  cur isg        mIoU  79.0
+  WPB8 isg       mIoU  78.9
+  LcPg8 isg      mIoU  78.9
+  WP25B8 isg     mIoU  78.7
+  WP8 isg        mIoU  78.4
+  B8 isg         mIoU  77.5
+  iSeg           mIoU  77.0
+  WP8 isg − LcPg8 isg: -0.5 [-2.2, +1.0]
+  B8 isg − LcPg8 isg: -1.4 [-3.0, +0.4]
+  WPB8 isg − LcPg8 isg: +0.0 [-1.0, +1.2]
+  WP25B8 isg − LcPg8 isg: -0.2 [-1.4, +1.1]
+  LcPg8 isg − cur isg: -0.1 [-0.3, +0.2]
+  WP8 isg − cur isg: -0.6 [-2.4, +1.0]
+  B8 isg − cur isg: -1.5 [-3.1, +0.4]
+  WPB8 isg − cur isg: -0.0 [-1.1, +1.0]
+  WP25B8 isg − cur isg: -0.3 [-1.4, +0.9]
+voc_v13: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.961        0.974        0.752            0.354    0.317
+  LcPg8                0.974        0.962        0.738            0.247    0.307
+  WP8                  0.979        0.952        0.856            0.224    0.360
+  B8                   0.945        0.976        0.642            0.249    0.160
+  WPB8                 0.970        0.971        0.793            0.210    0.177
+  WP25B8                0.966        0.974        0.762            0.222    0.172
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+             chair on sofa           0.81 (5)
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 48, in main
+    print(f"    {c:>14s} on {c2:<14s} {v:.2f} ({n})")
+BrokenPipeError: [Errno 32] Broken pipe
+coco coco_dev: 200 images
+  WP25B8 isg     mIoU  54.5
+  WPB8 isg       mIoU  54.5
+  LcPg8 isg      mIoU  54.3
+  WP8 isg        mIoU  54.0
+  B8 isg         mIoU  53.6
+  cur isg        mIoU  53.4
+  iSeg           mIoU  52.2
+  WP8 isg − LcPg8 isg: -0.3 [-0.9, +0.5]
+  B8 isg − LcPg8 isg: -0.7 [-1.9, +0.2]
+  WPB8 isg − LcPg8 isg: +0.1 [-0.4, +1.0]
+  WP25B8 isg − LcPg8 isg: +0.2 [-0.4, +1.1]
+  LcPg8 isg − cur isg: +0.9 [+0.2, +1.8]
+  WP8 isg − cur isg: +0.6 [-0.3, +1.9]
+  B8 isg − cur isg: +0.1 [-1.1, +1.4]
+  WPB8 isg − cur isg: +1.0 [+0.2, +2.3]
+  WP25B8 isg − cur isg: +1.1 [+0.2, +2.4]
+coco_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.900        0.941        0.681            0.382    0.344
+  LcPg8                0.940        0.920        0.651            0.257    0.324
+  WP8                  0.951        0.907        0.784            0.246    0.389
+  B8                   0.892        0.939        0.540            0.249    0.172
+  WPB8                 0.932        0.936        0.702            0.224    0.195
+  WP25B8                0.924        0.938        0.662            0.233    0.188
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+             chair on sofa           0.86 (3)
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 48, in main
+    print(f"    {c:>14s} on {c2:<14s} {v:.2f} ({n})")
+BrokenPipeError: [Errno 32] Broken pipe

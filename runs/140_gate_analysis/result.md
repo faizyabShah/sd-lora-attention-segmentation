@@ -91,3 +91,16 @@ dev gain does not reliably carry over. Fresh sets not scored for round 5 arms.
 
 In-photo positives raise the gate on the true class (VOC 0.75 → 0.86) but also on the rest (0.32 → 0.36): AUC vs rest
 falls. Retrieval positives rank better on Context / COCO (AUC vs rest 0.871 → 0.896 RPc) but lower the gate overall.
+
+## Round 7 (amendment 6; `dev_round7.txt`): in-photo background negatives — nothing selected
+
+| Arm | Context dev | VOC v13 | COCO dev | min | vs LcPg8 (Ctx / VOC / COCO) |
+|---|---|---|---|---|---|
+| LcPg8 | +3.1 | −0.1 | +0.9 | −0.1 | |
+| WP8 (repeat) | +4.7 | −0.6 | +0.6 | −0.6 | +1.6 / −0.5 / −0.3 |
+| B8 background negatives | +0.3 | −1.5 | +0.1 | −1.5 | −2.7 / −1.4 / −0.7 |
+| WPB8 WP + background negatives | +2.6 | −0.0 | +1.0 | −0.0 | −0.5 / +0.0 / +0.1 |
+| WP25B8 | +1.7 | −0.3 | +1.1 | −0.3 | −1.3 / −0.2 / +0.2 |
+
+Background negatives fix WP's background leak (gate on the rest 0.36 → 0.18 on VOC) but take away its Context gain.
+No positive-side change (7 label-free variants, rounds 6–7) improves on LcPg8 across the three sets.
