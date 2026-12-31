@@ -1,0 +1,13 @@
+ctx ctx_conf2: 200 images  (no iSeg for some images)
+  Lcg2 isg       mIoU  52.3
+  cur isg        mIoU  49.3
+  Lcg2 isg − cur isg: +3.0 [+1.4, +4.1]
+voc voc_vconf: 164 images
+  Lcg2 isg       mIoU  76.2
+  cur isg        mIoU  75.9
+  iSeg           mIoU  71.1
+  Lcg2 isg − cur isg: +0.3 [-0.4, +1.0]
+coco coco_conf2: 200 images  (no iSeg for some images)
+  cur isg        mIoU  57.6
+  Lcg2 isg       mIoU  57.2
+  Lcg2 isg − cur isg: -0.4 [-0.8, +0.8]

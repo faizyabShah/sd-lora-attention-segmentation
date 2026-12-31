@@ -1,0 +1,81 @@
+ctx ctx_dev: 200 images
+  LcPg8 isg      mIoU  53.1
+  LcPg4 isg      mIoU  53.0
+  Lcg3 isg       mIoU  52.8
+  LcPg2 isg      mIoU  52.3
+  Lcg2 isg       mIoU  51.9
+  cur isg        mIoU  50.0
+  iSeg           mIoU  48.1
+  Lcg2 isg − cur isg: +1.9 [+1.1, +2.8]
+  Lcg3 isg − cur isg: +2.8 [+1.9, +3.8]
+  LcPg2 isg − cur isg: +2.3 [+1.5, +3.1]
+  LcPg4 isg − cur isg: +3.0 [+2.1, +4.0]
+  LcPg8 isg − cur isg: +3.1 [+2.1, +4.1]
+ctx_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.882        0.871        0.609            0.346    0.357
+  Lcg2                 0.924        0.869        0.489            0.259    0.291
+  Lcg3                 0.930        0.868        0.505            0.229    0.275
+  LcPg2                0.913        0.868        0.580            0.305    0.336
+  LcPg4                0.919        0.864        0.574            0.273    0.320
+  LcPg8                0.921        0.859        0.562            0.239    0.299
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+          platform on train          0.83 (4)
+voc voc_v13: 200 images
+  Lcg2 isg       mIoU  79.1
+  cur isg        mIoU  79.0
+  LcPg2 isg      mIoU  79.0
+  LcPg4 isg      mIoU  78.9
+  LcPg8 isg      mIoU  78.9
+  Lcg3 isg       mIoU  78.8
+  iSeg           mIoU  77.0
+  Lcg2 isg − cur isg: +0.2 [-0.3, +0.7]
+  Lcg3 isg − cur isg: -0.1 [-0.8, +0.5]
+  LcPg2 isg − cur isg: -0.0 [-0.1, +0.1]
+  LcPg4 isg − cur isg: -0.0 [-0.2, +0.1]
+  LcPg8 isg − cur isg: -0.1 [-0.3, +0.2]
+voc_v13: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.961        0.974        0.752            0.354    0.317
+  Lcg2                 0.976        0.966        0.685            0.276    0.299
+  Lcg3                 0.977        0.961        0.705            0.249    0.298
+  LcPg2                0.972        0.970        0.743            0.316    0.314
+  LcPg4                0.974        0.966        0.741            0.281    0.311
+  LcPg8                0.974        0.962        0.738            0.247    0.307
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+             chair on sofa           0.81 (5)
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 48, in main
+    print(f"    {c:>14s} on {c2:<14s} {v:.2f} ({n})")
+BrokenPipeError: [Errno 32] Broken pipe
+coco coco_dev: 200 images
+  LcPg8 isg      mIoU  54.3
+  LcPg4 isg      mIoU  54.2
+  Lcg2 isg       mIoU  54.2
+  Lcg3 isg       mIoU  54.1
+  LcPg2 isg      mIoU  53.9
+  cur isg        mIoU  53.4
+  iSeg           mIoU  52.2
+  Lcg2 isg − cur isg: +0.7 [+0.1, +1.5]
+  Lcg3 isg − cur isg: +0.7 [+0.1, +1.8]
+  LcPg2 isg − cur isg: +0.4 [+0.1, +0.9]
+  LcPg4 isg − cur isg: +0.7 [+0.1, +1.5]
+  LcPg8 isg − cur isg: +0.9 [+0.2, +1.8]
+coco_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.900        0.941        0.681            0.382    0.344
+  Lcg2                 0.941        0.924        0.580            0.278    0.312
+  Lcg3                 0.944        0.919        0.604            0.254    0.309
+  LcPg2                0.930        0.931        0.659            0.320    0.336
+  LcPg4                0.936        0.927        0.657            0.289    0.331
+  LcPg8                0.940        0.920        0.651            0.257    0.324
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+             chair on sofa           0.86 (3)
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 48, in main
+    print(f"    {c:>14s} on {c2:<14s} {v:.2f} ({n})")
+BrokenPipeError: [Errno 32] Broken pipe

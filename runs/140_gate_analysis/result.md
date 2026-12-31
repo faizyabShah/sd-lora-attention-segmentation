@@ -59,3 +59,22 @@ COCO coco_conf2, VOC vconf) stay unscored.
   are highly similar (cosine 0.85–0.97).
 - Suppressing a word where another listed word's profile wins is worth +3 to +4 on Context; applied inside the
   competition only and softened (gain 2) it is positive on all three dev sets (+1.9 / +0.2 / +0.7) but below the bar.
+
+## Amendment 4 results
+
+**(a) Lcg2 fresh test (owner exception): FAILED.** Gain over `cur` (`fresh_lcg2.txt`):
+Context conf2 +3.0 [+1.4, +4.1], VOC vconf +0.3 [−0.4, +1.0], COCO coco_conf2 −0.4 [−0.8, +0.8]. Needs > 0 on all three.
+
+**(b) Round 5 (dev; `dev_round5.txt`): nothing selected.**
+
+| Arm | Context dev | VOC v13 | COCO dev | min |
+|---|---|---|---|---|
+| Lcg2 (repeat) | +1.9 | +0.2 | +0.7 | +0.2 |
+| Lcg3 | +2.8 | −0.1 | +0.7 | −0.1 |
+| LcPg2 presence-weighted, gain 2 | +2.3 | −0.0 [−0.1, +0.1] | +0.4 | −0.0 |
+| LcPg4 | +3.0 [+2.1, +4.0] | −0.0 [−0.2, +0.1] | +0.7 [+0.1, +1.5] | −0.0 |
+| LcPg8 | +3.1 [+2.1, +4.1] | −0.1 [−0.3, +0.2] | +0.9 [+0.2, +1.8] | −0.1 |
+
+Presence weighting does what it was meant to: VOC becomes neutral (most VOC photos list 1–2 classes, so there is little
+to suppress) while Context keeps +3. But no arm reaches +0.3 on VOC, and Lcg2's fresh COCO result (−0.4) shows the COCO
+dev gain does not reliably carry over. Fresh sets not scored for round 5 arms.
