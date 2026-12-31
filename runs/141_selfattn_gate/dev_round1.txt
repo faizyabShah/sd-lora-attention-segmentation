@@ -1,0 +1,102 @@
+ctx ctx_dev: 200 images
+  LcPg8 isg      mIoU  53.1
+  SAp8 isg       mIoU  52.5
+  cur isg        mIoU  50.0
+  SAx isg        mIoU  49.7
+  SAp isg        mIoU  49.6
+  SAp2 isg       mIoU  49.2
+  SAseg isg      mIoU  49.1
+  iSeg           mIoU  48.1
+  SAw isg        mIoU  46.5
+  SAp8 isg − LcPg8 isg: -0.6 [-1.3, +0.5]
+  LcPg8 isg − cur isg: +3.1 [+2.1, +4.1]
+  SAp isg − cur isg: -0.4 [-1.2, +0.1]
+  SAp2 isg − cur isg: -0.8 [-1.9, -0.1]
+  SAw isg − cur isg: -3.5 [-4.7, -2.6]
+  SAx isg − cur isg: -0.3 [-0.7, +0.0]
+  SAseg isg − cur isg: -0.9 [-2.3, +0.5]
+  SAp8 isg − cur isg: +2.5 [+1.6, +3.6]
+ctx_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.882        0.871        0.609            0.346    0.357
+  LcPg8                0.921        0.859        0.562            0.239    0.299
+  SAp                  0.901        0.894        0.569            0.354    0.370
+  SAp2                 0.900        0.895        0.541            0.360    0.377
+  SAw                  0.898        0.879        0.612            0.234    0.281
+  SAx                  0.894        0.885        0.588            0.349    0.362
+  SAseg                0.874        0.841        0.570            0.351    0.379
+  SAp8                 0.941        0.885        0.514            0.250    0.300
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 46, in main
+    print(f"  most-leaked pairs ({a}): gate of word on the other class's pixels (n images)")
+BrokenPipeError: [Errno 32] Broken pipe
+voc voc_v13: 200 images
+  SAx isg        mIoU  79.6
+  SAp isg        mIoU  79.2
+  SAp8 isg       mIoU  79.0
+  cur isg        mIoU  79.0
+  LcPg8 isg      mIoU  78.9
+  SAp2 isg       mIoU  77.4
+  iSeg           mIoU  77.0
+  SAseg isg      mIoU  76.3
+  SAw isg        mIoU  76.0
+  SAp8 isg − LcPg8 isg: +0.1 [-1.1, +1.3]
+  LcPg8 isg − cur isg: -0.1 [-0.3, +0.2]
+  SAp isg − cur isg: +0.2 [-1.3, +1.5]
+  SAp2 isg − cur isg: -1.5 [-3.5, +0.1]
+  SAw isg − cur isg: -3.0 [-4.8, -0.4]
+  SAx isg − cur isg: +0.7 [-0.3, +1.5]
+  SAseg isg − cur isg: -2.7 [-5.0, -0.9]
+  SAp8 isg − cur isg: +0.1 [-1.4, +1.3]
+voc_v13: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.961        0.974        0.752            0.354    0.317
+  LcPg8                0.974        0.962        0.738            0.247    0.307
+  SAp                  0.964        0.984        0.679            0.372    0.330
+  SAp2                 0.958        0.982        0.628            0.383    0.339
+  SAw                  0.950        0.981        0.734            0.243    0.161
+  SAx                  0.964        0.982        0.713            0.362    0.322
+  SAseg                0.884        0.952        0.663            0.380    0.326
+  SAp8                 0.982        0.969        0.663            0.284    0.318
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 46, in main
+    print(f"  most-leaked pairs ({a}): gate of word on the other class's pixels (n images)")
+BrokenPipeError: [Errno 32] Broken pipe
+coco coco_dev: 200 images
+  LcPg8 isg      mIoU  54.3
+  SAp8 isg       mIoU  53.5
+  cur isg        mIoU  53.4
+  SAx isg        mIoU  53.1
+  SAp isg        mIoU  52.8
+  iSeg           mIoU  52.2
+  SAp2 isg       mIoU  51.9
+  SAw isg        mIoU  51.3
+  SAseg isg      mIoU  50.1
+  SAp8 isg − LcPg8 isg: -0.9 [-1.4, -0.2]
+  LcPg8 isg − cur isg: +0.9 [+0.3, +1.9]
+  SAp isg − cur isg: -0.7 [-1.2, +0.1]
+  SAp2 isg − cur isg: -1.6 [-2.3, -0.5]
+  SAw isg − cur isg: -2.1 [-2.9, -1.2]
+  SAx isg − cur isg: -0.4 [-0.6, -0.1]
+  SAseg isg − cur isg: -3.3 [-4.5, -1.9]
+  SAp8 isg − cur isg: +0.0 [-0.7, +1.0]
+coco_dev: 200 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.900        0.941        0.681            0.382    0.344
+  LcPg8                0.940        0.920        0.651            0.257    0.324
+  SAp                  0.899        0.953        0.615            0.391    0.353
+  SAp2                 0.888        0.948        0.571            0.394    0.359
+  SAw                  0.873        0.945        0.646            0.298    0.204
+  SAx                  0.902        0.950        0.646            0.385    0.347
+  SAseg                0.805        0.912        0.596            0.404    0.351
+  SAp8                 0.948        0.930        0.581            0.286    0.330
+Traceback (most recent call last):
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 52, in <module>
+    main()
+  File "/home/shafa/sg_comp/tmp/cs/xga140.py", line 46, in main
+    print(f"  most-leaked pairs ({a}): gate of word on the other class's pixels (n images)")
+BrokenPipeError: [Errno 32] Broken pipe

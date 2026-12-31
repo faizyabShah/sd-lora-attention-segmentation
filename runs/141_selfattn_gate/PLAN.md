@@ -20,3 +20,10 @@ the six SA arms, needs ≥ +0.3 mIoU (isg decoder). Confirmation of a selected a
 (seed-2026 shuffle [600:800]) and COCO `coco_conf3` (200 new train2017 images disjoint from all earlier sets), drawn only
 if needed, plus VOC `vconf` (its `cur` score was seen in run 140; no unused VOC train images remain). Pass: gain over `cur`
 > 0 on each. A pass leads to a full real-set run, registered separately; adoption is the owner's call.
+
+## Amendment 1 (2026-12-31, after round 1 selected nothing; before any round 2 scoring)
+
+Round 1: self-attention improves the gate's ranking (AUC vs rest up on all sets) but lowers its level. Round 2 keeps the
+level (`code/xg141b.py`): `SApr` / `SAp2r` one / two propagation steps rescaled to the word's own gate range (min / max),
+`SAxr` support rescaled, `SAmax` max(G, A2·G), `SAx` repeat, `SApr8` SApr + LcPg8. Same dev sets, same rule (largest
+minimum gain over `cur`, needs ≥ +0.3), same fresh test. Last dev round of run 141.
