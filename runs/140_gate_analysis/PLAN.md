@@ -1,0 +1,36 @@
+# Run 140: what the gate does in the multi-class method, and gate changes (registered 2026-12-31, before scoring)
+
+Owner request: analyse the gate (positives, negatives) in the adopted multi-class method (protocol 145, gated competition
+`gm10`) and try to improve it. Everything else in gm10 is fixed: only the gate changes, and it is used where gm10 uses it
+(seed, joint column, competition). One noise draw, isg decoder, standard mIoU (classes + background).
+
+Code: `code/xg140.py` (capture). The `cur` arm reproduces run 139's dev gm10 (max diff ≤ 0.0015 on 4 smoke images).
+
+## Arms
+Diagnostic (use ground truth, never a method): `oG` perfect gate (true area fraction), `oP` in-image true positive
+profile, `oN` in-image true negatives (4 centroids of off-class queries), `oPN` both.
+
+Label-free candidates:
+- `L` other listed words' profiles added as negatives
+- `IN` in-image negatives: mean query of pixels each other listed word wins under cur (pre-walk, > 0.5)
+- `IP` profile = (reference profile + mean query of pixels the word wins) / 2
+- `INP` IN + IP
+- `g2`, `g8` sigmoid gain 2 / 8 (current 4)
+- `JQ` mean of the single-prompt gate and the same gate on the joint-prompt pass's queries
+
+## Sets
+Dev (run 139's dev sets, train images): Context `dev`, VOC `v13`, COCO `coco_dev` (200 each).
+Fresh confirmation (captured now, scored only after the selection is committed): Context `conf2`, COCO `coco_conf2`
+(both never scored), VOC `vconf` (run 139's VOC fresh set; never used to choose a gate). VOC train has no unused images.
+
+## Selection (dev)
+Among the label-free arms, pick the one with the largest minimum gain over `cur` across the three dev sets. It is
+selected only if that minimum is ≥ +0.3 mIoU; otherwise nothing is selected and run 140 reports the diagnosis only.
+
+## Confirmation (fresh)
+The selected arm passes if its gain over `cur` is > 0 on each of the three fresh sets. Passing leads to a full real-set
+run (VOC val, COCO val2017, Context val) vs gm10 and iSeg, registered separately. Adoption is the owner's call.
+
+## Diagnostics reported
+Per arm: gate AUC (true class pixels vs other listed classes' pixels; vs unlisted / background), mean gate on the true
+class, and the most-leaked class pairs; oracle arms give the headroom left in the gate (perfect gate; positives vs negatives).
