@@ -27,3 +27,9 @@ Round 1: self-attention improves the gate's ranking (AUC vs rest up on all sets)
 level (`code/xg141b.py`): `SApr` / `SAp2r` one / two propagation steps rescaled to the word's own gate range (min / max),
 `SAxr` support rescaled, `SAmax` max(G, A2·G), `SAx` repeat, `SApr8` SApr + LcPg8. Same dev sets, same rule (largest
 minimum gain over `cur`, needs ≥ +0.3), same fresh test. Last dev round of run 141.
+
+## Fresh sets drawn (2026-12-31, after SApr8's selection was committed, before any fresh capture)
+Context `conf3` = seed-2026 shuffle [600:800] (200 images, mean 4.5 classes; disjoint from Context dev / conf / conf2;
+7 of its photos are also in the VOC-task set `voc_conf`). COCO `coco_conf3` = next 200 train2017 images after `coco_conf2`
+in the same shuffle (mean 1.9 classes; disjoint from all earlier COCO sets; replay of the earlier sets verified).
+Builders: `code/make3.py`, `code/make_coco3.py`.
