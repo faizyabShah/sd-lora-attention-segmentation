@@ -63,7 +63,7 @@ def miou(I, U, nobg=False):
 
 if __name__ == "__main__":
     files = sorted(OURS.glob("*.npz")); assert len(files) == len(list(ISEG.glob("*.npz"))), (len(files), len(list(ISEG.glob("*.npz"))))
-    with Pool(32) as p:
+    with Pool(int(__import__("os").environ.get("NP", "32"))) as p:
         R = p.map(one, files, chunksize=8)
     P = {}
     for k in R[0]:
