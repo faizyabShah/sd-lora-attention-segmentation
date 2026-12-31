@@ -1,0 +1,18 @@
+ctx xl_ctx_conf: 200 images
+  gm10 isg       mIoU  48.9
+  iSeg           mIoU  48.6
+  base isg       mIoU  43.2
+  gm10 isg − iSeg: +0.3 [-1.9, +3.3]
+  gm10 isg − base isg: +5.7 [+3.4, +8.7]
+voc xl_voc_vconf: 164 images
+  gm10 isg       mIoU  75.9
+  base isg       mIoU  74.5
+  iSeg           mIoU  71.1
+  gm10 isg − iSeg: +4.8 [+1.2, +8.0]
+  gm10 isg − base isg: +1.4 [-0.6, +3.6]
+coco xl_coco_conf: 200 images
+  gm10 isg       mIoU  49.9
+  iSeg           mIoU  49.4
+  base isg       mIoU  46.9
+  gm10 isg − iSeg: +0.6 [-1.2, +3.2]
+  gm10 isg − base isg: +3.0 [+1.7, +4.7]

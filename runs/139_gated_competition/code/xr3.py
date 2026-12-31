@@ -1,4 +1,4 @@
-"""Run 139d: gate competition x seed competition on the mean (single + joint) seed.\nRun 139c: pre-walk competition variants (cXX = softmax over listed words of gated seeds / tau, times seed).\nRun 139b: gate x joint prompt (iSeg's shared softmax) on Context / VOC dev. One noise draw.
+"""Run 139 full real sets: arms base / gm10 (frozen method) / cm10, K = 1; --data real:voc|coco|context.\nRun 139d: gate competition x seed competition on the mean (single + joint) seed.\nRun 139c: pre-walk competition variants (cXX = softmax over listed words of gated seeds / tau, times seed).\nRun 139b: gate x joint prompt (iSeg's shared softmax) on Context / VOC dev. One noise draw.
 Per image: single-prompt pass per listed word (our gate + our seed + graph), then ONE joint pass with iSeg's text
 "a photograph of w1 and w2 ... and other object and background, " (Context: no extra context words).
 Arms (all walked with iSeg's walk 8 / 0.015 on the word's single-prompt graph; background row = walk of 1 - max gate):
@@ -95,7 +95,7 @@ def main():
                     continue
                 mod = pipe.unet.get_submodule(m); k = mod.to_k(pe.float())[0].view(77, mod.heads, -1).transpose(0, 1).float()
                 pr = torch.cat([(rec.q[m][:, i:i + 1024] @ k.transpose(-1, -2) * rec.scale[m]).softmax(-1).mean(0) for i in range(0, rec.q[m].shape[1], 1024)])
-                cols[m] = torch.stack([pr[:, t].mean(-1) for t in TK])          # [C, N]
+                cols[m] = torch.stack([pr[:, t].mean(-1) if t else torch.zeros_like(pr[:, 0]) for t in TK])          # [C, N]
             rec.clear()
             Wl = {16: 0.7, 32: 0.3}; cnt = {s: sum(1 for m in cols if side[m] == s) for s in Wl}
             B = torch.stack([x["seed"] for x in P]); G = torch.stack([x["G"].clamp(0, 1) for x in P])
@@ -103,19 +103,18 @@ def main():
             for j, x in enumerate(P):
                 ms, Gm = x["ms"], x["Gm"]
                 JG.append(S92.mm(sum(up64(cols[m][j] * (Gm[m].clamp(0, 1) if m in Gm else 1), side[m]) for m in ms) / len(ms)))
-            JG = torch.stack(JG); MB = torch.stack([S92.mm(v) for v in (B + JG) / 2])
+            JG = torch.stack([JG[j] if TK[j] else B[j] for j in range(len(P))]); ntr = sum(1 for t in TK if not t)   # word cut by the 77-token limit: single-prompt seed
+            JG = torch.nan_to_num(JG); MB = torch.stack([S92.mm(v) for v in (B + JG) / 2])
             Gmax = G.max(0).values; bgs = S92.mm(1 - Gmax)
             cp = lambda X, t: (X / t).softmax(0) * X
             sm = lambda X, t: (X / t).softmax(0)
-            SD = {"base": B, "cm10": cp(MB, 0.1), "cm05": cp(MB, 0.05), "gc10": sm(G, 0.1) * B,
-                  "gcm10": sm(G, 0.1) * MB, "gcm20": sm(G, 0.2) * MB, "gcm20c": sm(G, 0.2) * cp(MB, 0.1), "gcm10c": sm(G, 0.1) * cp(MB, 0.1),
-                  "gm10": sm(G * MB, 0.1) * MB, "gm05": sm(G * MB, 0.05) * MB}
+            SD = {"base": B, "gm10": sm(G * MB, 0.1) * MB, "cm10": cp(MB, 0.1)}
             arms = {k: [S92.mm(ers(P[j]["A2"], S92.mm(v[j])[None]))[0] for j in range(len(P))] for k, v in SD.items()}
             bg = S92.mm(ers(P[0]["A2"], bgs[None]))[0]
             res = {k_: torch.stack(v + [bg]).half().cpu().numpy() for k_, v in arms.items()}
         np.savez_compressed(o, cls=np.array(qcls), **res)
         torch.cuda.empty_cache()
-        print(a.data, name, qcls, f"{time.perf_counter() - t0:.1f}s", flush=True)
+        print(a.data, name, qcls, f"{time.perf_counter() - t0:.1f}s", "truncated", ntr, flush=True)
 
 
 if __name__ == "__main__":
