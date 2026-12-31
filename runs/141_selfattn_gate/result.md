@@ -1,4 +1,4 @@
-# Run 141 result (in progress)
+# Run 141 result: SApr8 selected on dev, fresh test FAILED narrowly (VOC −0.1)
 
 ## Round 1 (`dev_round1.txt`): nothing selected
 
@@ -32,3 +32,14 @@ and the competition uses the gate's level, so mIoU falls. Segments (16 k-means) 
 
 Rule (largest minimum ≥ +0.3): **SApr8 selected** (vs LcPg8: −0.6 / +0.4 / −0.4). Next: registered fresh test on new
 Context `conf3`, COCO `coco_conf3`, VOC `vconf`.
+
+## Fresh test (`fresh.txt`): FAILED (needs > 0 on each)
+
+| Fresh set | cur | SApr8 | gain [95% CI] |
+|---|---:|---:|---|
+| Context conf3 (new) | 50.7 | 54.1 | **+3.3** [+2.2, +4.6] |
+| VOC vconf | 75.9 | 75.8 | −0.1 [−1.3, +1.5] |
+| COCO coco_conf3 (new) | 53.9 | 54.7 | +0.7 [−0.5, +1.5] |
+
+Context and COCO gains hold on new photos; VOC is flat (−0.1, CI centred on zero), which fails the registered rule.
+gm10 stays the method unless the owner decides otherwise.
