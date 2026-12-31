@@ -1,0 +1,205 @@
+Context dev: 200 images
+  iSeg             mIoU  48.1  (59 cls  48.7)
+  K8_g0W1 isg      mIoU  42.4  (59 cls  42.7)
+  K1_g0W1 isg      mIoU  42.3  (59 cls  42.6)
+  K8_g1W1 isg      mIoU  42.1  (59 cls  42.5)
+  K1_g1W1 isg      mIoU  42.1  (59 cls  42.5)
+  K8_g0W1 nobg     mIoU  42.0  (59 cls  42.7)
+  K1_g0W1 nobg     mIoU  41.9  (59 cls  42.7)
+  K1_g1W1 nobg     mIoU  41.8  (59 cls  42.5)
+  K8_g1W1 nobg     mIoU  41.7  (59 cls  42.5)
+  K8_g0W2 isg      mIoU  41.3  (59 cls  41.6)
+  K8_g1W2 isg      mIoU  41.3  (59 cls  41.6)
+  K8_g0W2 nobg     mIoU  40.9  (59 cls  41.6)
+  K8_g1W2 nobg     mIoU  40.7  (59 cls  41.4)
+  K1_g1W2 isg      mIoU  40.6  (59 cls  40.9)
+  K1_g0W2 isg      mIoU  40.5  (59 cls  40.8)
+  K1_g1W2 nobg     mIoU  40.3  (59 cls  41.0)
+  K1_g0W2 nobg     mIoU  40.2  (59 cls  40.9)
+  K1_g0W1 bgc      mIoU  37.5  (59 cls  37.9)
+  K8_g0W1 bgc      mIoU  37.5  (59 cls  37.8)
+  K1_g1W1 bgc      mIoU  37.4  (59 cls  37.7)
+  K8_g1W1 bgc      mIoU  37.2  (59 cls  37.5)
+  K8_g0W2 bgc      mIoU  35.8  (59 cls  36.2)
+  K8_g1W2 bgc      mIoU  35.8  (59 cls  36.1)
+  K8_nogW1 nobg    mIoU  35.6  (59 cls  36.3)
+  K1_g1W2 bgc      mIoU  35.1  (59 cls  35.4)
+  K1_g0W2 bgc      mIoU  35.0  (59 cls  35.4)
+  K1_nogW1 nobg    mIoU  34.9  (59 cls  35.5)
+  K8_nogW2 nobg    mIoU  34.7  (59 cls  35.3)
+  K1_nogW2 nobg    mIoU  33.5  (59 cls  34.1)
+  K8_nogW1 isg     mIoU  33.5  (59 cls  33.8)
+  K1_nogW1 isg     mIoU  32.5  (59 cls  32.9)
+  K8_nogW2 isg     mIoU  32.0  (59 cls  32.3)
+  K1_nogW2 isg     mIoU  31.8  (59 cls  32.2)
+  K8_nogW1 bgc     mIoU  30.3  (59 cls  30.6)
+  K1_nogW1 bgc     mIoU  29.2  (59 cls  29.5)
+  K1_nogW2 bgc     mIoU  28.7  (59 cls  28.9)
+  K8_nogW2 bgc     mIoU  28.5  (59 cls  28.8)
+class            ours  iSeg   diff  (union k-px)
+  cow             25.3  88.7  -63.4  157
+  train           10.9  60.9  -50.0  521
+  food            13.8  62.1  -48.3  65
+  sheep           27.2  68.7  -41.5  102
+  horse           49.6  90.3  -40.7  228
+  grass           24.6  64.1  -39.5  2510
+  bus             45.2  72.4  -27.2  421
+  track           15.4  42.5  -27.1  111
+  plate           14.0  39.8  -25.8  89
+  sign            22.3  45.4  -23.2  73
+  flower           0.0  21.0  -21.0  31
+  truck           19.0  39.6  -20.6  28
+  tree            42.6  61.1  -18.6  2803
+  rock            56.0  73.8  -17.8  134
+  keyboard         0.0  17.1  -17.1  3
+  curtain         36.1  52.9  -16.8  320
+  platform         7.0  23.6  -16.6  197
+  light           14.5  27.8  -13.3  54
+  dog             73.9  87.0  -13.1  1788
+  aeroplane       59.1  71.8  -12.7  342
+  motorbike       55.6  67.4  -11.8  118
+  bedclothes      54.2  62.0   -7.8  324
+  sidewalk        24.6  32.4   -7.8  100
+  bicycle         60.1  67.0   -6.9  268
+  book            13.8  19.7   -5.9  61
+  chair           56.0  61.5   -5.5  934
+  dining table    33.2  38.0   -4.8  750
+  ground          56.8  60.3   -3.6  2610
+  potted plant    63.2  66.7   -3.6  186
+  window          33.0  36.1   -3.0  283
+  mountain        51.0  53.4   -2.4  537
+  shelves         16.3  18.6   -2.3  129
+  cat             88.2  89.9   -1.7  1192
+  bed             76.6  76.9   -0.2  153
+  computer         0.0   0.0   +0.0  28
+  mouse            0.0   0.0   +0.0  0
+  ceiling         46.8  46.8   +0.0  479
+  floor           68.1  67.1   +1.0  1378
+  bench           72.4  70.8   +1.6  5
+  cup             34.2  31.5   +2.7  109
+  cabinet         38.6  35.6   +3.0  351
+  sky             35.7  30.9   +4.8  3260
+  boat            47.5  41.7   +5.8  313
+  wood            36.0  29.7   +6.2  127
+  road            70.8  64.6   +6.3  1108
+  background      23.4  16.4   +7.0  10396
+  sofa            81.7  74.6   +7.1  761
+  cloth           35.6  27.4   +8.2  252
+  door            53.5  43.7   +9.9  387
+  car             62.7  50.2  +12.4  1070
+  person          76.1  62.5  +13.6  3055
+  fence           48.9  35.2  +13.7  455
+  bird            59.0  41.2  +17.8  323
+  wall            65.8  48.0  +17.8  3072
+  bottle          62.6  43.7  +19.0  281
+  bag             33.5  14.2  +19.2  154
+  building        55.8  34.2  +21.6  2220
+  tv              71.1  41.9  +29.2  158
+  water           81.0  25.9  +55.1  1916
+ctx xj_ctx_dev: 200 images
+  iSeg           mIoU  48.1
+  comp isg       mIoU  47.7
+  comp nobg      mIoU  47.3
+  jg isg         mIoU  45.5
+  jg nobg        mIoU  45.1
+  geo isg        mIoU  44.2
+  geo nobg       mIoU  43.7
+  jig nobg       mIoU  43.5
+  base isg       mIoU  42.2
+  comp bgc       mIoU  42.2
+  base nobg      mIoU  41.9
+  jig isg        mIoU  40.2
+  jg bgc         mIoU  40.0
+  geo bgc        mIoU  39.4
+  ju nobg        mIoU  38.9
+voc xj_voc_v13: 200 images
+  comp isg       mIoU  79.1
+  base isg       mIoU  78.4
+  geo isg        mIoU  78.0
+  jg isg         mIoU  77.6
+  iSeg           mIoU  77.0
+  jg bgc         mIoU  76.9
+  comp bgc       mIoU  76.8
+  geo bgc        mIoU  76.6
+  base bgc       mIoU  76.5
+  jig bgc        mIoU  75.6
+  ju bgc         mIoU  72.7
+  jiu bgc        mIoU  69.7
+  jig isg        mIoU  69.6
+  ju isg         mIoU  66.1
+  jiu isg        mIoU  59.5
+ctx xk_ctx_dev: 200 images
+  gc10 isg       mIoU  50.6
+  c03 isg        mIoU  49.4
+  cs10 isg       mIoU  49.2
+  c05 isg        mIoU  49.1
+  cm10 isg       mIoU  49.1
+  cj10 isg       mIoU  48.8
+  gc20 isg       mIoU  48.8
+  iSeg           mIoU  48.1
+  c10 isg        mIoU  47.7
+  c20 isg        mIoU  45.6
+  base isg       mIoU  42.2
+  cb10 isg       mIoU  40.9
+voc xk_voc_v13: 200 images
+  c20 isg        mIoU  79.2
+  cm10 isg       mIoU  79.2
+  cj10 isg       mIoU  79.1
+  c10 isg        mIoU  79.1
+  gc20 isg       mIoU  78.6
+  c05 isg        mIoU  78.5
+  base isg       mIoU  78.5
+  gc10 isg       mIoU  78.3
+  c03 isg        mIoU  78.1
+  iSeg           mIoU  77.0
+  cb10 isg       mIoU  74.8
+  cs10 isg       mIoU  21.4
+coco xk_coco_dev: 200 images
+  cj10 isg       mIoU  53.2
+  cm10 isg       mIoU  53.2
+  gc20 isg       mIoU  53.0
+  iSeg           mIoU  52.2
+  gc10 isg       mIoU  52.1
+  c10 isg        mIoU  51.9
+  c20 isg        mIoU  51.6
+  c05 isg        mIoU  51.3
+  c03 isg        mIoU  51.1
+  cb10 isg       mIoU  49.3
+  base isg       mIoU  48.1
+  cs10 isg       mIoU  25.6
+ctx xl_ctx_dev: 200 images
+  gcm10 isg      mIoU  51.1
+  gm05 isg       mIoU  51.0
+  gc10 isg       mIoU  50.6
+  gm10 isg       mIoU  50.0
+  cm05 isg       mIoU  49.7
+  gcm10c isg     mIoU  49.6
+  gcm20c isg     mIoU  49.2
+  gcm20 isg      mIoU  49.2
+  cm10 isg       mIoU  49.1
+  iSeg           mIoU  48.1
+  base isg       mIoU  42.3
+voc xl_voc_v13: 200 images
+  gm05 isg       mIoU  79.4
+  cm10 isg       mIoU  79.2
+  gm10 isg       mIoU  79.0
+  gcm20c isg     mIoU  78.7
+  cm05 isg       mIoU  78.7
+  gcm10c isg     mIoU  78.5
+  base isg       mIoU  78.4
+  gc10 isg       mIoU  78.3
+  gcm20 isg      mIoU  78.2
+  gcm10 isg      mIoU  78.0
+  iSeg           mIoU  77.0
+coco xl_coco_dev: 200 images
+  gm10 isg       mIoU  53.4
+  gcm20 isg      mIoU  53.4
+  gcm20c isg     mIoU  53.3
+  cm10 isg       mIoU  53.2
+  gcm10c isg     mIoU  53.1
+  gm05 isg       mIoU  53.1
+  gcm10 isg      mIoU  52.7
+  cm05 isg       mIoU  52.4
+  iSeg           mIoU  52.2
+  gc10 isg       mIoU  52.1
+  base isg       mIoU  48.1
