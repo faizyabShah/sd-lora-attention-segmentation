@@ -1,0 +1,42 @@
+voc 1409
+coco 4571
+context 5104
+0
+voc: 1409 images, 20 classes + background
+  base bgc    mIoU  77.2  Task1  76.3
+  base isg    mIoU  76.7  Task1  75.5
+  gm10 bgc    mIoU  77.7  Task1  76.9
+  gm10 isg    mIoU  78.1  Task1  77.0
+  cm10 bgc    mIoU  77.8  Task1  76.9
+  cm10 isg    mIoU  77.4  Task1  76.5
+  iSeg given  mIoU  76.6  Task1  76.2
+  PRIMARY gm10 isg − iSeg given: +1.5 [+0.0, +2.9]
+  gm10 isg − base isg: +1.4 [+0.9, +1.9]
+  cm10 isg − iSeg given: +0.9 [-0.5, +2.2]
+  base isg − iSeg given: +0.1 [-1.4, +1.6]
+coco: 4571 images, 80 classes + background
+  base bgc    mIoU  51.6  Task1  50.1
+  base isg    mIoU  51.5  Task1  50.4
+  gm10 bgc    mIoU  53.2  Task1  52.3
+  gm10 isg    mIoU  53.8  Task1  53.8
+  cm10 bgc    mIoU  53.0  Task1  52.1
+  cm10 isg    mIoU  53.5  Task1  53.3
+  iSeg given  mIoU  52.1  Task1  52.3
+  PRIMARY gm10 isg − iSeg given: +1.7 [+0.5, +2.8]
+  gm10 isg − base isg: +2.3 [+1.8, +3.0]
+  cm10 isg − iSeg given: +1.4 [+0.2, +2.4]
+  base isg − iSeg given: -0.6 [-2.0, +0.4]
+context: 5104 images, 59 classes + background
+  base bgc    mIoU  41.1  (no bg  41.5)  Task1  40.1
+  base isg    mIoU  46.1  (no bg  46.5)  Task1  44.3
+  gm10 bgc    mIoU  46.9  (no bg  47.4)  Task1  47.8
+  gm10 isg    mIoU  52.9  (no bg  53.4)  Task1  53.5
+  cm10 bgc    mIoU  45.2  (no bg  45.6)  Task1  46.5
+  cm10 isg    mIoU  51.1  (no bg  51.6)  Task1  51.9
+  iSeg given  mIoU  50.8  (no bg  51.4)  Task1  49.8
+  PRIMARY gm10 isg − iSeg given: +2.1 [+1.3, +3.0]
+  gm10 isg − base isg: +6.8 [+6.2, +7.4]
+  cm10 isg − iSeg given: +0.3 [-0.6, +1.2]
+  base isg − iSeg given: -4.7 [-5.5, -3.9]
+
+[exited with code 0]
