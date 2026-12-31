@@ -1,4 +1,4 @@
-# Run 140 result: CLOSED, no gate change selected (diagnosis only)
+# Run 140 result: CLOSED, no gate change selected or confirmed (diagnosis only)
 
 ## Round 1 (dev; PLAN.md) — no arm selected
 
@@ -104,3 +104,11 @@ falls. Retrieval positives rank better on Context / COCO (AUC vs rest 0.871 → 
 
 Background negatives fix WP's background leak (gate on the rest 0.36 → 0.18 on VOC) but take away its Context gain.
 No positive-side change (7 label-free variants, rounds 6–7) improves on LcPg8 across the three sets.
+
+## Amendment 7: LcPg8 fresh test (owner exception) — FAILED
+
+Gain over `cur` (`fresh_lcpg8.txt`): Context conf2 +3.5 [+1.9, +4.9], VOC vconf +0.3 [−0.8, +1.9],
+COCO coco_conf2 −0.8 [−1.4, +0.7]. Fails both the exception criterion (COCO must be > 0) and the strict one.
+
+Like Lcg2 (COCO −0.4 fresh), the COCO dev gain of listed-word suppression does not carry to fresh COCO photos; the
+Context gain does (+3.0 / +3.5 fresh). Run 140 ends with gm10 unchanged.
