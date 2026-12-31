@@ -1,4 +1,4 @@
-# Run 140 result (in progress)
+# Run 140 result: CLOSED, no gate change selected (diagnosis only)
 
 ## Round 1 (dev; PLAN.md) — no arm selected
 
@@ -26,3 +26,36 @@ Mean gate on the true class only 0.61 / 0.75 / 0.68. The positives are the main 
 gap; the reference profile is the mean of each photo's top-5% most-attended queries). Most-leaked pairs are co-occurring
 classes: platform→train, dining table→plate/food, grass→cow/horse, road↔sidewalk, chair↔sofa, sink↔toilet, cup→bowl.
 L raises AUC vs other listed classes (0.88→0.93 Context) but lowers AUC vs the rest (0.97→0.96 VOC, 0.94→0.91 COCO).
+
+## Rounds 2–4 (amendments 1–3) — no arm selected
+
+Gain over `cur` (mIoU, isg; [95% CI] where useful). Full output: `dev_round2.txt` … `dev_round4.txt`.
+
+| Arm | Context dev | VOC v13 | COCO dev | min |
+|---|---|---|---|---|
+| mo10 broader positives (top 10%) | +0.2 | −1.5 | −1.4 | −1.5 |
+| P2 / P4 positive prototypes | +1.5 / +0.1 | −0.1 / −2.6 | −0.1 / −0.9 | −0.1 / −2.6 |
+| Lmin suppress-only listed negatives | +3.8 [+2.6, +5.1] | −0.7 | −0.3 | −0.7 |
+| P4Lmin / mo10Lmin | +4.3 / +4.2 | −2.4 / −2.6 | −0.9 / −1.2 | −2.6 |
+| Lg2 (Lmin, pairwise gain 2) | +3.3 | −0.4 | +0.0 | −0.4 |
+| LA area-asymmetric suppression | +2.5 | −0.0 | −1.0 | −1.0 |
+| LAc (LA in the competition only) | +2.3 | −0.2 | −0.2 | −0.2 |
+| S32 gate + 32-res modules | −1.0 | −3.2 | −1.6 | −3.2 |
+| Lc Lmin in the competition only | +3.2 [+2.2, +4.2] (repeat +3.1) | −0.1 | +0.6 | −0.1 |
+| Lch competition gate (cur + Lmin)/2 | +1.7 | +0.0 | +0.5 | +0.0 |
+| **Lcg2** Lc with pairwise gain 2 | +1.9 [+1.1, +2.8] | +0.2 [−0.3, +0.7] | +0.7 [+0.1, +1.5] | **+0.2** |
+| Lcg1 Lc with pairwise gain 1 | +0.1 | +0.3 | +0.7 | +0.1 |
+| LcJQ | +3.1 | −0.1 | +0.6 | −0.1 |
+
+Best minimum +0.2 (Lcg2) < +0.3: nothing selected; per amendment 3 run 140 closes and the fresh sets (Context conf2,
+COCO coco_conf2, VOC vconf) stay unscored.
+
+## What we learned about the gate
+- Headroom is large: a perfect gate adds +26.6 / +11.3 / +16.3 (Context / VOC / COCO dev).
+- Positives are the bottleneck: this photo's true positive profile alone recovers +21 / +7 / +9. Reference positives
+  are each photo's top-5% most-attended queries; broadening them (10%) or splitting them into prototypes does not help,
+  and positives estimated from our own predictions (IP) do not either.
+- Leaks are co-occurring pairs (grass→cow, table→plate/food, platform→train, chair↔sofa, sink↔toilet); their profiles
+  are highly similar (cosine 0.85–0.97).
+- Suppressing a word where another listed word's profile wins is worth +3 to +4 on Context; applied inside the
+  competition only and softened (gain 2) it is positive on all three dev sets (+1.9 / +0.2 / +0.7) but below the bar.
