@@ -1,0 +1,36 @@
+voc: 1409 images, 20 classes + background
+  cur bgc     mIoU  77.7  Task1  76.9
+  cur isg     mIoU  78.1  Task1  77.0
+  LcPg8 bgc   mIoU  77.7  Task1  76.9
+  LcPg8 isg   mIoU  77.9  Task1  77.0
+  SApr8 bgc   mIoU  77.8  Task1  76.7
+  SApr8 isg   mIoU  77.1  Task1  76.4
+  iSeg given  mIoU  76.6  Task1  76.2
+  PRIMARY SApr8 isg − cur isg: -1.0 [-1.5, -0.6]
+  SApr8 isg − iSeg given: +0.5 [-0.9, +1.9]
+  cur isg − iSeg given: +1.5 [+0.1, +2.9]
+  LcPg8 isg − cur isg: -0.2 [-0.4, +0.0]
+coco: 4571 images, 80 classes + background
+  cur bgc     mIoU  53.2  Task1  52.3
+  cur isg     mIoU  53.8  Task1  53.8
+  LcPg8 bgc   mIoU  53.1  Task1  52.6
+  LcPg8 isg   mIoU  53.5  Task1  54.0
+  SApr8 bgc   mIoU  52.5  Task1  51.9
+  SApr8 isg   mIoU  52.7  Task1  53.4
+  iSeg given  mIoU  52.1  Task1  52.3
+  PRIMARY SApr8 isg − cur isg: -1.2 [-1.4, -0.6]
+  SApr8 isg − iSeg given: +0.6 [-0.5, +1.9]
+  cur isg − iSeg given: +1.7 [+0.5, +2.8]
+  LcPg8 isg − cur isg: -0.3 [-0.6, +0.2]
+context: 5104 images, 59 classes + background
+  cur bgc     mIoU  46.9  (no bg  47.4)  Task1  47.8
+  cur isg     mIoU  52.9  (no bg  53.4)  Task1  53.5
+  LcPg8 bgc   mIoU  48.6  (no bg  49.2)  Task1  49.3
+  LcPg8 isg   mIoU  55.5  (no bg  56.1)  Task1  56.4
+  SApr8 bgc   mIoU  50.0  (no bg  50.6)  Task1  49.9
+  SApr8 isg   mIoU  55.7  (no bg  56.3)  Task1  56.4
+  iSeg given  mIoU  50.8  (no bg  51.4)  Task1  49.8
+  PRIMARY SApr8 isg − cur isg: +2.9 [+2.5, +3.2]
+  SApr8 isg − iSeg given: +5.0 [+4.2, +5.7]
+  cur isg − iSeg given: +2.1 [+1.2, +3.0]
+  LcPg8 isg − cur isg: +2.7 [+2.4, +3.0]
