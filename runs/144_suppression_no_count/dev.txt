@@ -1,0 +1,92 @@
+ctx ctx: 800 images  (no iSeg for some images)
+  PC isg         mIoU  53.8
+  LcPg8 isg      mIoU  53.6
+  CWn isg        mIoU  52.9
+  CWp isg        mIoU  52.8
+  WS isg         mIoU  52.4
+  CW isg         mIoU  52.4
+  CWnS isg       mIoU  52.2
+  CWS isg        mIoU  51.7
+  cur isg        mIoU  50.6
+  LcPg8 isg − cur isg: +3.0 [+2.3, +3.7]
+  CWp isg − cur isg: +2.2 [+1.7, +2.7]
+  CW isg − cur isg: +1.8 [+1.4, +2.3]
+  CWn isg − cur isg: +2.3 [+1.8, +2.9]
+  CWnS isg − cur isg: +1.6 [+1.2, +2.0]
+  WS isg − cur isg: +1.8 [+1.2, +2.6]
+  CWS isg − cur isg: +1.2 [+0.8, +1.5]
+  PC isg − cur isg: +3.2 [+2.6, +4.0]
+ctx: 800 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.884        0.871        0.603            0.346    0.357
+  LcPg8                0.916        0.856        0.552            0.239    0.294
+  CWp                  0.904        0.873        0.589            0.325    0.346
+  CW                   0.902        0.873        0.594            0.331    0.350
+  CWn                  0.904        0.870        0.588            0.322    0.344
+  CWnS                 0.897        0.870        0.592            0.330    0.348
+  WS                   0.911        0.856        0.559            0.249    0.299
+  CWS                  0.895        0.872        0.597            0.337    0.352
+  PC                   0.932        0.872        0.514            0.145    0.208
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+voc voc: 364 images  (no iSeg for some images)
+  CWn isg        mIoU  78.2
+  CWp isg        mIoU  78.2
+  CW isg         mIoU  78.2
+  CWnS isg       mIoU  78.1
+  CWS isg        mIoU  78.1
+  LcPg8 isg      mIoU  78.0
+  WS isg         mIoU  77.9
+  PC isg         mIoU  77.9
+  cur isg        mIoU  77.9
+  LcPg8 isg − cur isg: +0.1 [-0.4, +0.9]
+  CWp isg − cur isg: +0.3 [-0.2, +1.1]
+  CW isg − cur isg: +0.3 [-0.2, +0.9]
+  CWn isg − cur isg: +0.3 [-0.2, +1.1]
+  CWnS isg − cur isg: +0.2 [-0.0, +0.5]
+  WS isg − cur isg: +0.0 [-0.3, +0.4]
+  CWS isg − cur isg: +0.2 [-0.0, +0.5]
+  PC isg − cur isg: +0.0 [-0.6, +0.9]
+voc: 364 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.948        0.970        0.745            0.362    0.318
+  LcPg8                0.956        0.951        0.728            0.251    0.307
+  CWp                  0.956        0.966        0.740            0.347    0.316
+  CW                   0.956        0.968        0.741            0.351    0.317
+  CWn                  0.954        0.966        0.740            0.347    0.317
+  CWnS                 0.955        0.969        0.743            0.351    0.317
+  WS                   0.959        0.956        0.732            0.258    0.308
+  CWS                  0.954        0.969        0.743            0.354    0.317
+  PC                   0.962        0.950        0.716            0.174    0.276
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+coco coco: 800 images  (no iSeg for some images)
+  CW isg         mIoU  55.6
+  LcPg8 isg      mIoU  55.6
+  CWp isg        mIoU  55.5
+  PC isg         mIoU  55.5
+  CWn isg        mIoU  55.5
+  cur isg        mIoU  55.4
+  WS isg         mIoU  55.4
+  CWS isg        mIoU  55.4
+  CWnS isg       mIoU  55.4
+  LcPg8 isg − cur isg: +0.2 [-0.6, +1.2]
+  CWp isg − cur isg: +0.1 [-0.4, +0.9]
+  CW isg − cur isg: +0.2 [-0.3, +0.9]
+  CWn isg − cur isg: +0.0 [-0.6, +1.0]
+  CWnS isg − cur isg: -0.1 [-0.3, +0.4]
+  WS isg − cur isg: -0.0 [-0.5, +0.6]
+  CWS isg − cur isg: -0.0 [-0.2, +0.3]
+  PC isg − cur isg: +0.0 [-0.6, +1.0]
+coco: 800 images
+  arm    AUC vs other listed  AUC vs rest  gate on own  on other listed  on rest
+  cur                  0.908        0.941        0.687            0.363    0.338
+  LcPg8                0.942        0.925        0.660            0.255    0.320
+  CWp                  0.929        0.938        0.677            0.338    0.334
+  CW                   0.927        0.939        0.679            0.343    0.335
+  CWn                  0.929        0.936        0.675            0.334    0.334
+  CWnS                 0.924        0.938        0.681            0.342    0.335
+  WS                   0.939        0.928        0.666            0.264    0.322
+  CWS                  0.922        0.940        0.683            0.348    0.336
+  PC                   0.950        0.927        0.641            0.176    0.268
+  most-leaked pairs (cur): gate of word on the other class's pixels (n images)
+
+[exited with code 0]
